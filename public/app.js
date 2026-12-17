@@ -19,8 +19,9 @@ let cloudState = 'Đang kết nối…'; let pushed = -1; let busy = false;
 function saveLocal() { localStorage.setItem(KEY, JSON.stringify(sim.toSave())); }
 function load(save) { sim = new Sim(save); view.setSim(sim); saveLocal(); shown = {}; if (sim.offline) showAway(sim.offline); }
 
+const TEST = location.hostname === 'localhost'; // tab thử khi dev: không đẩy tiệm thử lên mây
 async function sync() {
-  if (busy) return; busy = true;
+  if (busy || TEST) return; busy = true;
   const mine = code;
   try {
     // Máy khác đã chơi xa hơn với cùng mã → lấy bản đó
@@ -97,11 +98,31 @@ function showUpgrades() {
   let body = '';
   if (tab === 'branch') {
     const goal = sim.branchGoal; const ok = sim.earnedHere >= goal;
-    body = `<p class="text-[#3a2018]">Đang ở chi nhánh <b>${esc(branchName(sim.branch))}</b>, tiền bán hàng nhân <b>${sim.mult.toFixed(1)}</b> lần.</p>
-      <p class="mt-2 text-sm text-[#7a5f4c]">Mở chi nhánh mới: chuyển sang khung cảnh <b>${esc(branchName(sim.branch + 1))}</b>, làm lại tiệm từ đầu nhưng mọi món bán đắt hơn (nhân ${(sim.mult + 0.6).toFixed(1)}). Tiệm hiện tại được giữ trong tổng tiền đã kiếm.</p>
-      <div class="mt-3 h-3 rounded-full bg-[#ecd9bc] overflow-hidden"><div class="h-full bg-[#2f8a45]" style="width:${Math.min(100, sim.earnedHere / goal * 100)}%"></div></div>
+    const next = esc(branchName(sim.branch + 1)); const m2 = (sim.mult + 0.6).toFixed(1);
+    const li = (t) => `<li class="flex gap-2"><span aria-hidden="true" class="mt-2 w-1.5 h-1.5 shrink-0 rounded-full bg-current"></span><span>${t}</span></li>`;
+    body = `<p class="text-[#3a2018]">Đang ở chi nhánh <b>${esc(branchName(sim.branch))}</b>, tiền bán được nhân <b>${sim.mult.toFixed(1)}</b> lần.</p>
+      <p class="mt-3 font-bold text-[#3a2018]">Mở chi nhánh mới là gì?</p>
+      <p class="text-sm text-[#7a5f4c]">Khi tiệm này đã mua gần hết, bạn chuyển sang mở tiệm ở nơi khác và chơi lại từ đầu, nhưng kiếm tiền nhanh hơn.</p>
+      <div class="mt-3 grid gap-2 text-sm">
+        <div class="rounded-xl bg-[#e3f1df] p-3 text-[#24572f]"><p class="font-bold">Được</p><ul class="mt-1 space-y-0.5">
+          ${li(`Khung cảnh mới: <b>${next}</b>`)}
+          ${li(`Mọi món bán đắt hơn: nhân <b>${m2}</b> lần (bánh, món phụ, giao hàng, gửi xe)`)}
+          ${li('Bỏ qua phần hướng dẫn, có sẵn 100 xu để bắt đầu')}</ul></div>
+        <div class="rounded-xl bg-[#fbe3dc] p-3 text-[#8a2a1a]"><p class="font-bold">Mất (làm lại từ đầu)</p><ul class="mt-1 space-y-0.5">
+          ${li('Tiền đang có, các ô đã mở, nhân viên, máy móc')}
+          ${li('Mọi nâng cấp (bếp, thực đơn, nội thất, ngoại thất…)')}
+          ${li('Số sao quay về 3.4')}
+          ${li('Tiệm cũ không chạy tiếp, không gửi tiền về')}</ul></div>
+        <div class="rounded-xl bg-[#f3e2c6] p-3 text-[#3a2018]"><p class="font-bold">Giữ nguyên</p><ul class="mt-1 space-y-0.5">
+          ${li('Tên tiệm và mã tiệm')}
+          ${li('Tổng tiền đã kiếm, số khách đã phục vụ')}
+          ${li('Hệ số nhân tiền cộng dồn qua mỗi chi nhánh')}</ul></div>
+      </div>
+      <p class="mt-3 text-sm font-semibold text-[#3a2018]">Điều kiện: kiếm đủ ${fmt(goal)} xu ở chi nhánh này${ok ? '' : ' (mỗi chi nhánh sau cần gấp đôi)'}</p>
+      <div class="mt-1 h-3 rounded-full bg-[#ecd9bc] overflow-hidden" role="progressbar" aria-label="Tiến độ mở chi nhánh" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(goal, sim.earnedHere)}"><div class="h-full bg-[#2f8a45]" style="width:${Math.min(100, sim.earnedHere / goal * 100)}%"></div></div>
       <p class="mt-1 text-sm text-[#7a5f4c] tabular-nums">Đã kiếm ở đây ${fmt(sim.earnedHere)} / ${fmt(goal)} xu</p>
-      <button data-act="branch" ${ok ? '' : 'disabled'} class="${BTN} mt-3 bg-brand text-white disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]">Mở chi nhánh mới</button>`;
+      <button data-act="branch" ${ok ? '' : 'disabled'} class="${BTN} mt-3 bg-brand text-white disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]">${ok ? 'Mở chi nhánh mới' : 'Chưa đủ tiền để mở'}</button>
+      ${ok ? '<p class="mt-1 text-center text-xs text-[#7a5f4c]">Bấm 2 lần để chắc chắn</p>' : ''}`;
   } else {
     let rows = UPGRADES.filter((u) => u.tab === tab).map((u) => {
       const l = sim.lv(u.id); const c = sim.upCost(u.id); const lock = sim.upLocked(u.id);
@@ -151,7 +172,7 @@ $('sheetBody').addEventListener('click', async (e) => {
   const act = b.dataset.act;
   if (act === 'close') closeSheet();
   if (act === 'branch') {
-    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Bấm lần nữa để chuyển sang chi nhánh mới'; return; }
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Bấm lần nữa: bỏ tiệm này, mở chi nhánh mới'; return; }
     load(sim.branchSave()); closeSheet(); sync();
   }
   if (act === 'sound') { setSound(!soundOn()); b.textContent = soundOn() ? 'Tắt âm thanh' : 'Bật âm thanh'; }
