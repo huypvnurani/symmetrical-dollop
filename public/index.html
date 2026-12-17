@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <!-- Không zoom: maximum-scale + user-scalable=no (Android). iOS bỏ qua dòng này → nozoom.js lo phần còn lại -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>YuhPizza – Tiệm pizza của tôi</title>
+  <meta name="description" content="Game mở tiệm pizza: nhào bột, nướng bánh, bán hàng, dọn bàn rồi thuê người làm" />
+
+  <!-- PWA ("Thêm vào màn hình chính"). ?v=__BUILD__ do deploy.sh thay để icon/manifest luôn mới -->
+  <link rel="manifest" href="manifest.json?v=__BUILD__" />
+  <meta name="theme-color" content="#d9432f" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=__BUILD__" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=__BUILD__" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="YuhPizza" />
+
+  <!-- Chặn zoom càng sớm càng tốt (trước khi app tải) -->
+  <script src="nozoom.js?v=__BUILD__"></script>
+
+  <!-- Tailwind Play CDN: không cần build. Màu thương hiệu = "brand" (bg-brand, text-brand, …) -->
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { DEFAULT: '#d9432f', fg: '#ffffff' } } } },
+    };
+  </script>
+  <!-- Three.js (đồ hoạ 3D), ghim version -->
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" />
+  <link rel="stylesheet" href="base.css?v=__BUILD__" />
+
+  <script type="module" src="app.js?v=__BUILD__"></script>
+</head>
+<body class="bg-[#8cc36a] text-slate-900 fixed inset-0 overflow-hidden">
+  <canvas id="stage" class="touch-none-all absolute inset-0 w-full h-full" aria-label="Tiệm pizza"></canvas>
+
+  <!-- Cần điều khiển: hiện ở chỗ ngón tay chạm -->
+  <div id="stick" class="hidden pointer-events-none absolute w-28 h-28 -ml-14 -mt-14 rounded-full border-4 border-white/60 bg-black/15">
+    <div id="knob" class="absolute left-1/2 top-1/2 w-12 h-12 -ml-6 -mt-6 rounded-full bg-white/90 shadow"></div>
+  </div>
+
+  <!-- Thanh trên -->
+  <header class="pointer-events-none absolute inset-x-0 top-0 safe-top">
+    <div class="px-4 pt-2 flex items-center gap-2">
+      <button id="btnMenu" aria-label="Cài đặt" class="pointer-events-auto w-12 h-12 grid place-items-center rounded-2xl bg-[#3a2018]/80 text-white active:opacity-70">
+        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <div class="flex-1"></div>
+      <div class="flex items-center h-12 pl-2 pr-4 rounded-2xl bg-[#3a2018]/80 text-white">
+        <svg viewBox="0 0 24 24" class="w-8 h-8 mr-2" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e09a12" /><circle cx="12" cy="12" r="8" fill="#ffd04a" /></svg>
+        <span id="money" class="text-2xl font-extrabold tabular-nums" aria-label="Số xu">0</span>
+      </div>
+    </div>
+    <div class="mt-3 flex justify-center px-6">
+      <p id="hint" class="hidden rounded-2xl bg-white px-4 py-2 text-center font-semibold text-[#3a2018] shadow-md"></p>
+    </div>
+  </header>
+
+  <!-- Nút nâng cấp -->
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 safe-bottom flex justify-end px-4">
+    <button id="btnUp" class="pointer-events-auto relative mb-2 flex items-center gap-2 rounded-2xl bg-brand text-brand-fg font-bold px-5 h-14 shadow-lg active:opacity-80">
+      <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" /></svg>
+      Nâng cấp
+      <span id="upDot" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#ffc22e] border-2 border-white"></span>
+    </button>
+  </div>
+
+  <!-- Bảng trượt dưới lên, dùng chung cho nâng cấp / cài đặt / thông báo -->
+  <div id="shade" class="hidden absolute inset-0 bg-black/45">
+    <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" class="absolute inset-x-0 bottom-0 max-w-xl mx-auto max-h-[85%] flex flex-col rounded-t-3xl bg-[#fff7ea] safe-bottom">
+      <div class="flex items-center px-5 pt-4 pb-2">
+        <h2 id="sheetTitle" class="flex-1 text-xl font-extrabold text-[#3a2018]"></h2>
+        <button id="btnClose" aria-label="Đóng" class="w-11 h-11 -mr-2 grid place-items-center rounded-full text-[#3a2018] active:bg-black/10">
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div id="sheetBody" class="overflow-y-auto px-5 pb-3"></div>
+    </section>
+  </div>
+
+  <p id="fatal" class="hidden absolute inset-0 grid place-items-center p-8 text-center font-semibold bg-[#fff7ea]"></p>
+  <noscript><p style="padding:24px">Cần bật JavaScript để chơi YuhPizza.</p></noscript>
+</body>
+</html>
