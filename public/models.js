@@ -162,7 +162,7 @@ const SHIRTS = [0x4d7fd0, 0xe0a030, 0x7a5bb5, 0x46a06b, 0xd86a8b, 0x50697d];
 const HAIRS = [0x3b2a22, 0x6b3f22, 0x1f1b1e, 0xa8652e, 0x7d7571];
 const SKINS = [0xf3bd94, 0xe3a274, 0xb97a50, 0xf7cfae];
 const pick = (a, s) => a[Math.floor(s * 997) % a.length];
-const OUTFIT = { waiter: 0x2b2b33, farmer: 0x6f8f3a, guard: 0x2f5d9c, mascot: C.red };
+const OUTFIT = { shipper: C.red, waiter: 0x2b2b33, farmer: 0x6f8f3a, guard: 0x2f5d9c, mascot: C.red };
 export function person(kind, seed, vip) {
   const g = new THREE.Group(); const cook = ['player', 'cashier', 'chef', 'runner', 'cleaner'].includes(kind);
   const skin = cook ? C.skin : pick(SKINS, seed); const hair = pick(HAIRS, seed * 3.1);
@@ -184,6 +184,7 @@ export function person(kind, seed, vip) {
     if (seed > 0.5 && kind === 'customer') b.ball(0.13, hair, 0, 1.36, -0.24); // búi tóc
     if (vip) b.cyl(0.24, 0.24, 0.05, C.goldD, 0, 1.4, 0, 14).cyl(0.17, 0.17, 0.3, C.gold, 0, 1.42, 0, 14).box(0.08, 0.3, 0.04, C.gold, 0, 0.45, 0.25, 0, 0.02);
     if (kind === 'farmer') b.cyl(0.46, 0.5, 0.04, 0xe8c873, 0, 1.38, 0, 16).cyl(0.2, 0.24, 0.2, 0xe8c873, 0, 1.4, 0, 12);
+    if (kind === 'shipper') b.ball(0.31, C.red, 0, 1.27, -0.06, 14).box(0.46, 0.05, 0.12, C.white, 0, 1.36, 0.22, 0, 0.02); // mũ bảo hiểm
     if (kind === 'guard') b.cyl(0.3, 0.3, 0.12, 0x23477a, 0, 1.38, 0, 14).box(0.3, 0.04, 0.2, C.dark, 0, 1.37, 0.24, 0, 0.02);
     if (kind === 'waiter') b.box(0.12, 0.08, 0.04, C.red, 0, 0.82, 0.22, 0, 0.02).box(0.38, 0.32, 0.06, C.white, 0, 0.18, 0.24, 0, 0.02);
     if (kind === 'mascot') b.add(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 16), C.crust, 0, 0.55, 0.3, Math.PI / 2).add(new THREE.CylinderGeometry(0.35, 0.35, 0.02, 16), C.cheese, 0, 0.55, 0.34, Math.PI / 2);
@@ -263,9 +264,11 @@ export function scooter(color = C.red) {
   b.box(0.42, 0.35, 1.2, color, 0, 0.3, 0, 0, 0.12).box(0.4, 0.14, 0.6, C.dark, 0, 0.65, -0.2, 0, 0.06).box(0.2, 0.7, 0.18, color, 0, 0.3, 0.5, 0, 0.06).box(0.7, 0.06, 0.06, C.dark, 0, 1.0, 0.52, 0, 0.02);
   return b.mesh();
 }
-export function deliveryBike() { // xe giao: thêm thùng hàng
-  const m = scooter(C.red); const b = new Build().box(0.55, 0.45, 0.55, C.white, 0, 0.72, -0.5, 0, 0.06).box(0.57, 0.12, 0.57, C.red, 0, 0.95, -0.5, 0, 0.03).mesh();
-  const g = new THREE.Group(); g.add(m, b); return g;
+export function deliveryBike() { // xe giao: thùng hàng phía sau + người giao ngồi lái
+  const m = scooter(C.red); const box = new Build().box(0.55, 0.45, 0.55, C.white, 0, 0.72, -0.78, 0, 0.06).box(0.57, 0.12, 0.57, C.red, 0, 0.95, -0.78, 0, 0.03).mesh();
+  const rider = person('shipper', 0.4); rider.position.set(0, 0.36, -0.2);
+  const u = rider.userData; u.legs.forEach((l) => { l.rotation.x = -1.35; }); u.arms.forEach((a) => { a.rotation.x = -1.15; });
+  const g = new THREE.Group(); g.add(m, box, rider); return g;
 }
 export function mill() {
   const g = new THREE.Group(); const b = new Build();
