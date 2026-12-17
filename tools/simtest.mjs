@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 // public/ không có package.json type=module nên nạp qua data URL
 const src = readFileSync(new URL('../public/sim.js', import.meta.url), 'utf8');
-const { Sim, PADS, UPGRADES, newSave } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+const { Sim, PADS, UPGRADES, DISHES, newSave } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
 
 const MIN = +(process.argv[2] || 40);
 const DT = 1 / 30;
@@ -19,9 +19,12 @@ function decide() {
   const pad = sim.openPads().filter((q) => sim.money >= q.cost - (sim.paid[q.id] || 0)).sort((a, b) => a.cost - b.cost)[0];
   if (pad) return pad.at;
   if (p.item === 'trash' && (p.n >= sim.capOf(p) || !sim.tables.some((t) => t.seats.some((s) => s.trash)))) return [-7.4, 1.2];
+  if (p.item === 'wheat') return z(sim.mill);
+  if (p.item && p.item !== 'pizza' && p.item !== 'raw' && p.item !== 'dough') return [-7.4, 1.2];
+  if (sim.mixer.starved && !sim.has('farmer')) return z(sim.fields[0]);
   if (p.item === 'pizza') return z(sim.counter);
   if (p.item === 'raw') return z(sim.ovens.reduce((a, b) => (b.in.n < a.in.n ? b : a)));
-  if (p.item === 'dough') return z(sim.prep);
+  if (p.item === 'dough') return sim.prep.in.n >= sim.prep.in.max ? [-7.4, 1.2] : z(sim.prep); // bàn đầy → bỏ bớt
   const cash = sim.cashPiles.filter((c) => c.n > 0).sort((a, b) => b.n - a.n)[0];
   if (cash && cash.n > 3 * sim.price) return [cash.x, cash.z];
   const dirty = sim.tables.find((t) => t.seats.filter((s) => s.trash).length > (p.item === 'trash' ? 0 : 1));
@@ -50,12 +53,15 @@ for (let t = 0; t < MIN * 60; t += DT) {
     if (!path.length) sim._stuck = 0;
   }
   sim.update(DT, inp);
+  if (sim.inZone(p, sim.bin) && p.item && p.item !== 'trash') p.still = 2; // bỏ đồ thừa
+  for (const d of DISHES) if (!sim.has(d.id) && sim.money > d.cost * 1.5) sim.buyDish(d.id);
   // Mua nâng cấp khi dư tiền
   for (const u of UPGRADES) { const c = sim.upCost(u.id); const pads = sim.openPads(); if (c && sim.money > c && (!pads.length || c < Math.min(...pads.map((q) => q.cost)) * 0.6)) sim.buyUpgrade(u.id); }
   for (const e of sim.events) if (e.type === 'unlock') { log.push(`${(t / 60).toFixed(1).padStart(5)}' ${e.id.padEnd(10)} +${((t - last) / 60).toFixed(1)}'  rate ${sim.rate.toFixed(1)}/s`); last = t; }
   sim.events.length = 0;
   if (sim.served !== lastServed) { lastServed = sim.served; lastServeT = t; }
   maxGap = Math.max(maxGap, t - lastServeT);
+  if (t - lastServeT > 90 && !sim._dbg) { sim._dbg = 1; console.log('KẸT', { x: p.x.toFixed(2), z: p.z.toFixed(2), item: p.item, n: p.n, goal, path: path && path.slice(0, 3), money: sim.money, queue: sim.queue.length, counter: sim.counter.in.n, ovens: sim.ovens.map((o) => [o.in.n, o.out.n]), prep: [sim.prep.in.n, sim.prep.out.n], mixer: sim.mixer.out.n }); }
   assert(sim.money >= 0 && Number.isInteger(sim.money), 'tiền sai: ' + sim.money);
   assert(Number.isFinite(p.x + p.z), 'toạ độ sai');
   for (const c of sim.customers) assert(Number.isFinite(c.x + c.z), 'khách lạc');

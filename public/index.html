@@ -49,12 +49,17 @@
       <button id="btnMenu" aria-label="Cài đặt" class="pointer-events-auto w-12 h-12 grid place-items-center rounded-2xl bg-[#3a2018]/80 text-white active:opacity-70">
         <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
+      <div class="flex items-center h-12 px-3 rounded-2xl bg-[#3a2018]/80 text-white" aria-label="Số sao đánh giá">
+        <svg viewBox="0 0 24 24" class="w-6 h-6 mr-1" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#ffc22e" stroke="#e09a12" stroke-width="1.2" stroke-linejoin="round" /></svg>
+        <span id="stars" class="text-lg font-extrabold tabular-nums">3.4</span>
+      </div>
       <div class="flex-1"></div>
       <div class="flex items-center h-12 pl-2 pr-4 rounded-2xl bg-[#3a2018]/80 text-white">
         <svg viewBox="0 0 24 24" class="w-8 h-8 mr-2" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e09a12" /><circle cx="12" cy="12" r="8" fill="#ffd04a" /></svg>
         <span id="money" class="text-2xl font-extrabold tabular-nums" aria-label="Số xu">0</span>
       </div>
     </div>
+    <div class="mt-2 flex justify-center"><p id="rush" role="status" class="hidden rounded-full bg-brand px-4 py-1 text-sm font-bold text-white shadow animate-pulse">Giờ cao điểm: khách đông gấp đôi</p></div>
     <div class="mt-3 flex justify-center px-6">
       <p id="hint" class="hidden rounded-2xl bg-white px-4 py-2 text-center font-semibold text-[#3a2018] shadow-md"></p>
     </div>

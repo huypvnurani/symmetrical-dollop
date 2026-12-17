@@ -48,19 +48,24 @@ function rbox(w, h, d, r) {
 }
 
 // ---------- món đồ (gốc ở đáy) ----------
-function pizzaGeo(baked) {
+// Màu nhân theo loại bánh: cà chua, phô mai, xúc xích, hải sản, thập cẩm
+const TOPS = [[C.sauce, 0xe8553a], [C.cheese, 0xffe08a], [C.pep, C.pep], [0xf08a6a, 0xf4f1ea], [C.pep, 0x3a3a2e, 0x4fa04a, 0xc9a26b]];
+export function pizzaGeo(baked, tier = 2) {
   const b = new Build();
   b.cyl(0.4, 0.38, 0.07, baked ? C.crust : C.dough, 0, 0, 0, 18);
   b.add(new THREE.TorusGeometry(0.37, 0.045, 6, 18), baked ? C.crust : C.dough, 0, 0.07, 0, Math.PI / 2);
-  b.cyl(0.34, 0.34, 0.03, baked ? C.cheese : C.sauce, 0, 0.065, 0, 18);
-  for (let i = 0; i < 6; i++) {
-    const a = i * 1.047 + 0.3; const r = i % 2 ? 0.22 : 0.14;
-    b.cyl(0.062, 0.062, 0.022, baked ? C.pep : C.cheese, Math.cos(a) * r, 0.09, Math.sin(a) * r, 8);
+  b.cyl(0.34, 0.34, 0.03, baked ? (tier === 0 ? 0xe2683f : C.cheese) : C.sauce, 0, 0.065, 0, 18);
+  const tops = TOPS[tier] || TOPS[2]; const n = tier === 1 ? 9 : tier >= 3 ? 8 : 6;
+  for (let i = 0; i < n; i++) {
+    const a = i * Math.PI * 2 / n + 0.3; const r = i % 2 ? 0.22 : 0.13;
+    const col = baked ? tops[i % tops.length] : C.cheese;
+    if (tier === 3 && baked && i % 2) b.add(new THREE.TorusGeometry(0.05, 0.02, 5, 10), col, Math.cos(a) * r, 0.095, Math.sin(a) * r, Math.PI / 2);
+    else b.cyl(tier === 1 ? 0.05 : 0.062, tier === 1 ? 0.05 : 0.062, 0.022, col, Math.cos(a) * r, 0.09, Math.sin(a) * r, 8);
   }
   b.box(0.08, 0.02, 0.05, C.basil, 0.04, 0.095, 0.02, 0.5, 0.008).box(0.08, 0.02, 0.05, C.basil, -0.2, 0.095, -0.12, 1.4, 0.008);
   return b.geo();
 }
-export const ITEM_H = { dough: 0.23, raw: 0.115, pizza: 0.115, trash: 0.16, coin: 0.075 };
+export const ITEM_H = { dough: 0.23, raw: 0.115, pizza: 0.115, trash: 0.16, coin: 0.075, drink: 0.36, icecream: 0.36, chicken: 0.24, wheat: 0.2, flour: 0.28 };
 export function itemGeos() {
   const dough = new THREE.SphereGeometry(0.27, 12, 8); dough.scale(1, 0.5, 1);
   return {
@@ -68,6 +73,11 @@ export function itemGeos() {
     raw: pizzaGeo(false), pizza: pizzaGeo(true),
     trash: new Build().cyl(0.36, 0.26, 0.05, C.white, 0, 0, 0, 14).box(0.22, 0.07, 0.15, C.crust, 0.05, 0.05, 0.04, 0.6, 0.02).box(0.16, 0.08, 0.14, 0xe9e2d6, -0.12, 0.05, -0.06, 1.1, 0.03).geo(),
     coin: new Build().cyl(0.2, 0.2, 0.06, C.gold, 0, 0, 0, 14).cyl(0.13, 0.13, 0.012, C.goldD, 0, 0.057, 0, 12).geo(),
+    drink: new Build().cyl(0.15, 0.11, 0.3, 0xe8453a, 0, 0, 0, 12).cyl(0.155, 0.155, 0.05, C.white, 0, 0.3, 0, 12).box(0.035, 0.3, 0.035, C.white, 0.04, 0.3, 0, 0, 0.01).box(0.2, 0.06, 0.02, C.white, 0, 0.12, 0.13, 0, 0.01).geo(),
+    icecream: new Build().cyl(0.15, 0.06, 0.24, 0xd9a35b, 0, 0, 0, 10).ball(0.15, 0xffc6d9, 0, 0.27, 0, 10).ball(0.12, 0xfff3d6, 0, 0.36, 0, 10).ball(0.04, C.red, 0, 0.47, 0, 6).geo(),
+    chicken: new Build().box(0.42, 0.2, 0.32, C.red, 0, 0, 0, 0, 0.03).box(0.44, 0.04, 0.34, C.white, 0, 0.08, 0, 0, 0.01).ball(0.09, 0xc4762a, -0.08, 0.24, 0, 8).ball(0.09, 0xb5651f, 0.09, 0.23, 0.04, 8).ball(0.08, 0xd08a3a, 0.02, 0.27, -0.06, 8).geo(),
+    wheat: new Build().cyl(0.09, 0.12, 0.42, 0xe3b94f, 0, 0, 0, 8).box(0.36, 0.06, 0.14, 0xb98a2e, 0, 0.16, 0, 0, 0.02).ball(0.13, 0xf0cf6a, 0, 0.4, 0, 8).geo(),
+    flour: new Build().box(0.5, 0.26, 0.36, C.white, 0, 0, 0, 0, 0.1).box(0.3, 0.1, 0.37, C.red, 0, 0.08, 0, 0, 0.02).geo(),
   };
 }
 
@@ -152,11 +162,13 @@ const SHIRTS = [0x4d7fd0, 0xe0a030, 0x7a5bb5, 0x46a06b, 0xd86a8b, 0x50697d];
 const HAIRS = [0x3b2a22, 0x6b3f22, 0x1f1b1e, 0xa8652e, 0x7d7571];
 const SKINS = [0xf3bd94, 0xe3a274, 0xb97a50, 0xf7cfae];
 const pick = (a, s) => a[Math.floor(s * 997) % a.length];
-export function person(kind, seed) {
-  const g = new THREE.Group(); const staff = kind !== 'customer';
-  const skin = staff ? C.skin : pick(SKINS, seed); const hair = pick(HAIRS, seed * 3.1);
-  const shirt = kind === 'player' ? C.white : staff ? C.teal : pick(SHIRTS, seed * 1.7);
-  const pants = staff ? C.dark : pick([0x3d4b63, 0x6b5848, 0x2f3a3f], seed * 2.3);
+const OUTFIT = { waiter: 0x2b2b33, farmer: 0x6f8f3a, guard: 0x2f5d9c, mascot: C.red };
+export function person(kind, seed, vip) {
+  const g = new THREE.Group(); const cook = ['player', 'cashier', 'chef', 'runner', 'cleaner'].includes(kind);
+  const skin = cook ? C.skin : pick(SKINS, seed); const hair = pick(HAIRS, seed * 3.1);
+  const shirt = vip ? 0x2a2a35 : kind === 'player' ? C.white : cook ? C.teal : OUTFIT[kind] || pick(SHIRTS, seed * 1.7);
+  const pants = cook || vip ? C.dark : kind === 'farmer' ? 0x5a6fa0 : pick([0x3d4b63, 0x6b5848, 0x2f3a3f], seed * 2.3);
+  const staff = cook;
   const b = new Build();
   b.cyl(0.21, 0.29, 0.5, shirt, 0, 0.34, 0, 14).ball(0.215, shirt, 0, 0.83, 0);
   if (staff) b.box(0.4, 0.4, 0.08, kind === 'player' ? C.red : C.cream, 0, 0.34, 0.235, 0, 0.03); // tạp dề
@@ -169,7 +181,12 @@ export function person(kind, seed) {
     else b.add(new THREE.SphereGeometry(0.3, 14, 8, 0, 6.3, 1.2, 1), hair, 0, 1.17, -0.03);
   } else {
     b.add(new THREE.SphereGeometry(0.315, 14, 8, 0, 6.3, 0, 1.35), hair, 0, 1.19, -0.03, -0.35);
-    if (seed > 0.5) b.ball(0.13, hair, 0, 1.36, -0.24); // búi tóc
+    if (seed > 0.5 && kind === 'customer') b.ball(0.13, hair, 0, 1.36, -0.24); // búi tóc
+    if (vip) b.cyl(0.24, 0.24, 0.05, C.goldD, 0, 1.4, 0, 14).cyl(0.17, 0.17, 0.3, C.gold, 0, 1.42, 0, 14).box(0.08, 0.3, 0.04, C.gold, 0, 0.45, 0.25, 0, 0.02);
+    if (kind === 'farmer') b.cyl(0.46, 0.5, 0.04, 0xe8c873, 0, 1.38, 0, 16).cyl(0.2, 0.24, 0.2, 0xe8c873, 0, 1.4, 0, 12);
+    if (kind === 'guard') b.cyl(0.3, 0.3, 0.12, 0x23477a, 0, 1.38, 0, 14).box(0.3, 0.04, 0.2, C.dark, 0, 1.37, 0.24, 0, 0.02);
+    if (kind === 'waiter') b.box(0.12, 0.08, 0.04, C.red, 0, 0.82, 0.22, 0, 0.02).box(0.38, 0.32, 0.06, C.white, 0, 0.18, 0.24, 0, 0.02);
+    if (kind === 'mascot') b.add(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 16), C.crust, 0, 0.55, 0.3, Math.PI / 2).add(new THREE.CylinderGeometry(0.35, 0.35, 0.02, 16), C.cheese, 0, 0.55, 0.34, Math.PI / 2);
   }
   g.add(b.mesh());
   const limb = (x, y, w, h, c, hand) => {
@@ -181,20 +198,26 @@ export function person(kind, seed) {
 }
 
 // ---------- mặt bằng ----------
-export function floor(x0, x1, z0, z1, split) {
+export function floor(x0, x1, z0, z1, split, T = {}) {
+  const tile = T.tile || C.tile; const tileB = T.tileB || C.tileB; const kit = T.kitchen || C.kitchen; const kitB = T.kitchenB || C.kitchenB;
   const b = new Build();
   b.box(x1 - x0, 0.3, z1 - z0, C.woodD, (x0 + x1) / 2, -0.32, (z0 + z1) / 2, 0, 0.05);
   for (let x = x0, i = 0; x < x1; x++, i++) for (let z = z0, j = 0; z < z1 - 0.01; z++, j++) {
     const d = Math.min(1, z1 - z); const odd = (i + j) % 2;
-    const col = split === 'yard' ? (odd ? 0xd9b48a : 0xcfa678) : z < split ? (odd ? C.kitchen : C.kitchenB) : (odd ? C.tile : C.tileB);
+    const col = split === 'yard' ? (odd ? T.yard || 0xd9b48a : T.yardB || 0xcfa678) : z < split ? (odd ? kit : kitB) : (odd ? tile : tileB);
     const pg = new THREE.PlaneGeometry(1, d); b.add(pg, col, x + 0.5, 0, z + d / 2, -Math.PI / 2);
   }
   return b.mesh(false);
 }
-export function walls() {
+export function walls(wall = C.wall, trim = C.red, base = C.teal) {
   const b = new Build();
-  b.box(22.4, 2.3, 0.3, C.wall, 1, 0, -9.15, 0, 0.04).box(22.5, 0.16, 0.42, C.red, 1, 2.3, -9.15, 0, 0.05).box(22.3, 0.5, 0.06, C.teal, 1, 0, -8.98, 0, 0.02);
-  b.box(0.3, 2.3, 17.6, C.wall, -10.15, 0, -0.35, 0, 0.04).box(0.42, 0.16, 17.7, C.red, -10.15, 2.3, -0.35, 0, 0.05).box(0.06, 0.5, 17.4, C.teal, -9.98, 0, -0.35, 0, 0.02);
+  b.box(22.4, 2.3, 0.3, wall, 1, 0, -9.15, 0, 0.04).box(22.5, 0.16, 0.42, trim, 1, 2.3, -9.15, 0, 0.05).box(22.3, 0.5, 0.06, base, 1, 0, -8.98, 0, 0.02);
+  // tường trái có cửa sau (z -2.2…-0.6) ra nông trại
+  for (const [z0, z1] of [[-9.3, -2.2], [-0.6, 8.6]]) {
+    const L = z1 - z0; const zc = (z0 + z1) / 2;
+    b.box(0.3, 2.3, L, wall, -10.15, 0, zc, 0, 0.04).box(0.42, 0.16, L, trim, -10.15, 2.3, zc, 0, 0.05).box(0.06, 0.5, L - 0.2, base, -9.98, 0, zc, 0, 0.02);
+  }
+  b.box(0.42, 0.4, 1.8, trim, -10.15, 1.9, -1.4, 0, 0.05); // khung cửa
   // cửa sổ + tranh trên tường trái, kệ trên tường bếp
   for (const z of [-5.6, 3.4, 6.6]) b.box(0.08, 1.1, 1.7, C.white, -9.98, 0.85, z, 0, 0.03).box(0.1, 0.9, 0.7, 0x9fd8ea, -9.96, 0.95, z - 0.38, 0, 0.02).box(0.1, 0.9, 0.7, 0x9fd8ea, -9.96, 0.95, z + 0.38, 0, 0.02);
   for (const x of [-7.5, -3.5, 4]) {
@@ -216,5 +239,92 @@ export function tree(s = 1) {
 export function fence(len) {
   const b = new Build(); b.box(len, 0.1, 0.08, C.white, 0, 0.62, 0, 0, 0.03).box(len, 0.1, 0.08, C.white, 0, 0.3, 0, 0, 0.03);
   for (let x = -len / 2; x <= len / 2 + 0.01; x += len / Math.round(len)) b.box(0.14, 0.85, 0.12, C.white, x, 0, 0, 0, 0.04);
+  return b.mesh();
+}
+
+// ---------- máy mới, xe, trang trí ----------
+const DISH_COL = { drink: [0xe8453a, 0x9fe0d8], icecream: [0xf7a8c4, 0xfff3d6], chicken: [0xe0a030, 0x8a5128] };
+export function sideMachine(id) {
+  const [a, c] = DISH_COL[id]; const b = new Build();
+  b.box(1.2, 0.95, 1.4, a, 0, 0, 0, 0, 0.08).box(0.2, 0.05, 1.3, C.steel, 0.55, 0.95, 0, 0, 0.02);
+  if (id === 'drink') b.box(0.7, 1.1, 1.2, a, -0.2, 0.95, 0, 0, 0.1).box(0.06, 0.6, 0.9, c, 0.16, 1.2, 0, 0, 0.03).cyl(0.06, 0.06, 0.2, C.steelD, 0.25, 1.5, -0.3, 8).cyl(0.06, 0.06, 0.2, C.steelD, 0.25, 1.5, 0.3, 8);
+  if (id === 'icecream') b.box(0.8, 0.5, 1.3, C.white, -0.15, 0.95, 0, 0, 0.1).ball(0.25, a, -0.2, 1.6, -0.3, 10).ball(0.25, c, -0.2, 1.6, 0.3, 10).cyl(0.2, 0.08, 0.4, 0xd9a35b, -0.2, 1.1, 0, 10);
+  if (id === 'chicken') b.box(0.9, 0.35, 1.2, C.steel, -0.1, 0.95, 0, 0, 0.05).box(0.7, 0.05, 1.0, 0xc4762a, -0.1, 1.28, 0, 0, 0.02).box(0.08, 0.9, 1.3, c, -0.55, 0.95, 0, 0, 0.03);
+  return b.mesh();
+}
+export function shelf() {
+  const b = new Build();
+  b.box(1.3, 0.9, 1.9, C.woodL, 0, 0, 0, 0, 0.06).box(1.4, 0.1, 2, C.red, 0, 0.9, 0, 0, 0.03).box(0.1, 1.6, 1.9, C.red, 0.6, 0.9, 0, 0, 0.03);
+  return b.mesh();
+}
+export function scooter(color = C.red) {
+  const b = new Build();
+  b.add(new THREE.TorusGeometry(0.22, 0.08, 6, 12), C.dark, 0, 0.3, -0.55, 0, Math.PI / 2).add(new THREE.TorusGeometry(0.22, 0.08, 6, 12), C.dark, 0, 0.3, 0.55, 0, Math.PI / 2);
+  b.box(0.42, 0.35, 1.2, color, 0, 0.3, 0, 0, 0.12).box(0.4, 0.14, 0.6, C.dark, 0, 0.65, -0.2, 0, 0.06).box(0.2, 0.7, 0.18, color, 0, 0.3, 0.5, 0, 0.06).box(0.7, 0.06, 0.06, C.dark, 0, 1.0, 0.52, 0, 0.02);
+  return b.mesh();
+}
+export function deliveryBike() { // xe giao: thêm thùng hàng
+  const m = scooter(C.red); const b = new Build().box(0.55, 0.45, 0.55, C.white, 0, 0.72, -0.5, 0, 0.06).box(0.57, 0.12, 0.57, C.red, 0, 0.95, -0.5, 0, 0.03).mesh();
+  const g = new THREE.Group(); g.add(m, b); return g;
+}
+export function mill() {
+  const g = new THREE.Group(); const b = new Build();
+  b.cyl(0.85, 1.05, 2.4, 0xf1e4cc, 0, 0, 0, 10).add(new THREE.ConeGeometry(1.05, 1, 10), C.brick, 0, 2.9, 0).box(0.6, 0.9, 0.1, C.woodD, 0, 0, 1.0, 0, 0.04);
+  b.box(0.7, 0.35, 0.5, C.wood, 0, 0, 1.25, 0, 0.04); // máng đổ lúa
+  g.add(b.mesh());
+  const pipe = new Build().cyl(0.13, 0.13, 3.6, C.steel, 0, 0, 0, 8).mesh(); pipe.rotation.z = Math.PI / 2; pipe.position.set(2.7, 1.7, 0.6); g.add(pipe);
+  const blades = new Build(); for (let i = 0; i < 4; i++) blades.add(new THREE.BoxGeometry(0.28, 1.6, 0.05), C.white, Math.sin(i * Math.PI / 2) * 0.85, Math.cos(i * Math.PI / 2) * 0.85, 0, 0, 0, -i * Math.PI / 2);
+  blades.cyl(0.14, 0.14, 0.2, C.woodD, 0, -0.1, 0, 8);
+  const bm = blades.mesh(); bm.position.set(0, 2.6, 1.05); g.add(bm); g.userData.blades = bm;
+  return g;
+}
+export function field() {
+  const b = new Build();
+  b.box(5, 0.12, 3.8, 0x8a5a33, 0, -0.06, 0, 0, 0.04);
+  for (let x = -2.2; x <= 2.21; x += 0.55) for (let z = -1.6; z <= 1.61; z += 0.53) {
+    const h = 0.55 + ((x * 7 + z * 13) % 0.2);
+    b.cyl(0.04, 0.05, h, 0x8fae3e, x, 0.05, z, 5).add(new THREE.ConeGeometry(0.1, 0.3, 6), 0xe3b94f, x, h + 0.18, z);
+  }
+  return b.mesh();
+}
+export function cart() {
+  const b = new Build();
+  b.box(1.1, 0.3, 1.5, C.wood, 0, 0.3, 0, 0, 0.04).add(new THREE.TorusGeometry(0.25, 0.06, 6, 12), C.woodD, 0.58, 0.28, 0, 0, Math.PI / 2).add(new THREE.TorusGeometry(0.25, 0.06, 6, 12), C.woodD, -0.58, 0.28, 0, 0, Math.PI / 2);
+  return b.mesh();
+}
+export function booth() {
+  const b = new Build();
+  b.box(1.6, 1.1, 1.2, 0x2f5d9c, 0, 0, 0, 0, 0.06).box(1.5, 0.7, 1.1, 0x9fd8ea, 0, 1.1, 0, 0, 0.03).box(1.9, 0.15, 1.5, C.white, 0, 1.8, 0, 0, 0.05);
+  return b.mesh();
+}
+export function lot(level) { // bãi đỗ: nền + vạch kẻ theo số hàng
+  const b = new Build(); const rows = 1 + level;
+  b.box(7, 0.06, rows * 2.4 + 0.4, 0x6d6f73, 22.75, -0.1, 1.4 + (rows - 1) * 1.2, 0, 0.02);
+  for (let r = 0; r < rows; r++) for (let i = 0; i <= 6; i++) b.box(0.06, 0.02, 1.8, C.white, 19.45 + i * 1.1, -0.04, 1.4 + r * 2.4, 0, 0.005);
+  return b.mesh(false);
+}
+export function lamp() { const b = new Build(); b.cyl(0.02, 0.02, 1.4, C.dark, 0, 2.0, 0, 6).cyl(0.12, 0.42, 0.35, 0xf2c14e, 0, 1.75, 0, 14).ball(0.12, 0xfff6c8, 0, 1.75, 0, 8); return b.mesh(false); }
+export function speaker() { const b = new Build(); b.box(0.5, 0.8, 0.45, C.dark, 0, 0, 0, 0, 0.05).cyl(0.16, 0.16, 0.04, 0x55555f, 0, 0.45, 0.24, 12); const m = b.mesh(); return m; }
+export function flowerBed(len = 3) {
+  const b = new Build(); b.box(len, 0.35, 0.7, C.brick, 0, 0, 0, 0, 0.05).box(len - 0.1, 0.05, 0.6, 0x6b4a2e, 0, 0.33, 0, 0, 0.02);
+  const cols = [0xff6b8a, 0xffd23f, 0xffffff, 0xb76bff];
+  for (let i = 0; i < len * 3; i++) b.ball(0.12, i % 2 ? 0x4f9a4c : cols[i % 4], -len / 2 + 0.2 + i * 0.33, 0.45, (i % 3 - 1) * 0.15, 6);
+  return b.mesh();
+}
+export function streetLamp() { const b = new Build(); b.cyl(0.07, 0.1, 3.2, C.dark, 0, 0, 0, 8).box(0.8, 0.08, 0.1, C.dark, 0.35, 3.1, 0, 0, 0.02).ball(0.2, 0xfff1b0, 0.7, 2.95, 0, 8); return b.mesh(); }
+export function signBoard() { const b = new Build(); b.cyl(0.09, 0.09, 2.6, C.dark, -1.3, 0, 0, 8).cyl(0.09, 0.09, 2.6, C.dark, 1.3, 0, 0, 8); return b.mesh(); }
+export function palm(s = 1) {
+  const b = new Build(); for (let i = 0; i < 6; i++) b.cyl(0.16 - i * 0.012, 0.18 - i * 0.012, 0.5, 0xa0743f, i * 0.06, i * 0.5, 0, 8);
+  for (let i = 0; i < 6; i++) b.add(new THREE.BoxGeometry(1.6, 0.06, 0.4), 0x4fa04a, 0.3 + Math.cos(i) * 0.7, 3.05, Math.sin(i) * 0.7, 0.25, -i, 0);
+  const m = b.mesh(); m.scale.setScalar(s); return m;
+}
+export function pine(s = 1, snow) {
+  const b = new Build(); b.cyl(0.14, 0.2, 0.8, C.woodD, 0, 0, 0, 8);
+  for (let i = 0; i < 3; i++) b.add(new THREE.ConeGeometry(1.1 - i * 0.28, 1.2, 9), i === 2 && snow ? 0xf4f8fa : 0x2f6f45, 0, 1.3 + i * 0.75, 0);
+  const m = b.mesh(); m.scale.setScalar(s); return m;
+}
+export function building(w, h, d, col) {
+  const b = new Build(); b.box(w, h, d, col, 0, 0, 0, 0, 0.08);
+  for (let y = 1; y < h - 0.6; y += 1.4) for (let x = -w / 2 + 0.7; x < w / 2 - 0.4; x += 1.2) b.box(0.6, 0.7, 0.05, 0xffe9a0, x, y, d / 2, 0, 0.02);
   return b.mesh();
 }

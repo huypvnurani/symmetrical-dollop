@@ -1,11 +1,21 @@
 // Vẽ tiệm bằng Three.js: đọc trạng thái từ Sim mỗi khung hình, không tự quyết định luật chơi.
 import * as THREE from 'three';
 import * as M from './models.js';
-import { FLOOR, PADS } from './sim.js';
+import { FLOOR, PADS, DISHES, branchName } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 const FLY = 0.24; // giây bay của món đồ
 const COIN_MAX = 60;
+
+// Khung cảnh từng chi nhánh (chi nhánh thứ 5 quay lại cảnh đầu)
+const THEMES = [
+  { grass: 0x8cc36a, path: 0xd8cbb4, tree: 'round' },
+  { grass: 0xeed9a4, path: 0xd9c08a, tree: 'palm', tile: 0xd6ecf2, tileB: 0xb9dbe6, yard: 0xf2e2b8, yardB: 0xe6d29f, wall: 0xe8f4f8, trim: 0x2f8fc4, base: 0xf2c14e, sea: true },
+  { grass: 0x5f7a8f, path: 0x3e4752, tree: 'building', tile: 0x6b5a80, tileB: 0x5a4a6e, yard: 0x7d6f8f, yardB: 0x6f6182, wall: 0x4a3f5e, trim: 0xff5fa2, base: 0x2fd0c8, dusk: true },
+  { grass: 0xeef3f5, path: 0xcfd8dc, tree: 'pine', tile: 0xe8d2b0, tileB: 0xd9bf98, wall: 0x9c6b45, trim: 0xf4f8fa, base: 0x6b4a2e, snow: true },
+];
+const PAINT = [null, 0xf7d6e0, 0xd9ecd0, 0xfff1b8];
+const SCOOTER_COLS = [0xe8453a, 0x4d7fd0, 0x46a06b, 0xf2c14e, 0x7a5bb5, 0x50697d];
 
 // Chữ / hình vẽ trên canvas → texture
 function canvasTex(w, h, draw) {
@@ -20,6 +30,34 @@ function coinIcon(ctx, x, y, r) {
   ctx.fillStyle = '#e09a12'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
   ctx.fillStyle = '#ffd04a'; ctx.beginPath(); ctx.arc(x, y, r * 0.74, 0, 7); ctx.fill();
 }
+const moodKey = (m) => (m >= 70 ? 'happy' : m >= 40 ? 'ok' : 'sad');
+const MOOD_COL = { happy: '#3fae55', ok: '#f2b632', sad: '#e2513c' };
+// Mặt khách vẽ bằng canvas (không dùng emoji)
+function face(ctx, x, y, r, key) {
+  ctx.fillStyle = MOOD_COL[key]; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.lineWidth = r * 0.12; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.fillStyle = '#3a2018';
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(x + s * r * 0.34, y - r * 0.18, r * 0.11, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#3a2018'; ctx.lineWidth = r * 0.13; ctx.lineCap = 'round'; ctx.beginPath();
+  if (key === 'happy') ctx.arc(x, y + r * 0.08, r * 0.42, 0.2 * Math.PI, 0.8 * Math.PI);
+  else if (key === 'ok') { ctx.moveTo(x - r * 0.36, y + r * 0.35); ctx.lineTo(x + r * 0.36, y + r * 0.35); }
+  else ctx.arc(x, y + r * 0.72, r * 0.42, 1.2 * Math.PI, 1.8 * Math.PI);
+  ctx.stroke();
+}
+// Hình nhỏ của món phụ cho bong bóng gọi món
+function dishIcon(ctx, id, x, y) {
+  if (id === 'drink') {
+    ctx.fillStyle = '#e8453a'; ctx.beginPath(); ctx.moveTo(x - 20, y - 24); ctx.lineTo(x + 20, y - 24); ctx.lineTo(x + 14, y + 28); ctx.lineTo(x - 14, y + 28); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(x - 22, y - 30, 44, 8); ctx.fillRect(x + 4, y - 46, 5, 18);
+  } else if (id === 'icecream') {
+    ctx.fillStyle = '#d9a35b'; ctx.beginPath(); ctx.moveTo(x - 18, y - 4); ctx.lineTo(x + 18, y - 4); ctx.lineTo(x, y + 32); ctx.fill();
+    ctx.fillStyle = '#ffc6d9'; ctx.beginPath(); ctx.arc(x, y - 12, 19, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(x, y - 28, 13, 0, 7); ctx.fill();
+  } else {
+    ctx.fillStyle = '#d9432f'; ctx.fillRect(x - 24, y - 2, 48, 30); ctx.fillStyle = '#fff'; ctx.fillRect(x - 24, y + 6, 48, 5);
+    ctx.fillStyle = '#c4762a'; for (const [dx, dy] of [[-10, -8], [10, -10], [0, -18]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, 11, 0, 7); ctx.fill(); }
+  }
+}
 
 export class View {
   constructor(canvas, sim) {
@@ -27,10 +65,10 @@ export class View {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-    const s = this.scene = new THREE.Scene(); s.background = new THREE.Color(M.C.grass);
+    const s = this.scene = new THREE.Scene();
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 120);
     this.look = new THREE.Vector3(sim.player.x, 0, sim.player.z);
-    s.add(new THREE.HemisphereLight(0xfff6e6, 0xc9a98a, 2.1));
+    this.hemi = new THREE.HemisphereLight(0xfff6e6, 0xc9a98a, 2.1); s.add(this.hemi);
     const sun = this.sun = new THREE.DirectionalLight(0xffe9c4, 2.2); sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
     s.add(sun, sun.target);
@@ -38,7 +76,7 @@ export class View {
     // Món đồ: mỗi loại 1 InstancedMesh
     this.inst = {};
     for (const [k, g] of Object.entries(M.itemGeos())) {
-      const m = new THREE.InstancedMesh(g, M.mat, k === 'coin' ? 700 : 260);
+      const m = new THREE.InstancedMesh(g, M.mat, k === 'coin' ? 900 : 300);
       m.castShadow = true; m.frustumCulled = false; m.count = 0; s.add(m); this.inst[k] = m;
     }
     this.m4 = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.v = new THREE.Vector3(); this.one = new THREE.Vector3(1, 1, 1); this.up = new THREE.Vector3(0, 1, 0);
@@ -50,8 +88,9 @@ export class View {
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.56, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 }));
     this.ring.rotation.x = -Math.PI / 2; s.add(this.ring);
 
-    this.bubbleTex = {};
+    this.tex = {}; // texture dùng chung (mặt khách, món phụ, bong bóng)
     this.bubble = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true })); this.bubble.renderOrder = 10; this.bubble.center.set(0.5, 0); s.add(this.bubble);
+    this.floatTex = new Map();
     this.setSim(sim);
     this.resize();
     addEventListener('resize', () => this.resize());
@@ -60,21 +99,31 @@ export class View {
   // Dựng lại toàn cảnh theo tiến trình (lúc mở game hoặc nạp bản lưu khác)
   setSim(sim) {
     this.sim = sim;
-    if (this.world) this.scene.remove(this.world);
+    if (this.world) { this.scene.remove(this.world); for (const f of this.floats || []) this.scene.remove(f.s); }
+    const T = this.theme = THEMES[sim.branch % THEMES.length];
+    this.scene.background = new THREE.Color(T.grass);
+    this.hemi.intensity = T.dusk ? 1.5 : 2.1; this.sun.intensity = T.dusk ? 1.4 : 2.2; this.sun.color.setHex(T.dusk ? 0xffc8a0 : 0xffe9c4);
     const w = this.world = new THREE.Group(); this.scene.add(w);
-    this.people = new Map(); this.fly = []; this.pads = new Map(); this.pops = []; this.zones = []; this.hidden = new Map(); this.time = 0;
+    this.people = new Map(); this.fly = []; this.pads = new Map(); this.pops = []; this.zones = []; this.hidden = new Map(); this.time = 0; this.floats = [];
     const put = (o, x, z, ry = 0) => { o.position.x = x; o.position.z = z; o.rotation.y = ry; w.add(o); return o; };
     this.put = put;
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshLambertMaterial({ color: M.C.grass }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: T.grass }));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.14; ground.receiveShadow = true; w.add(ground);
-    const path = new THREE.Mesh(new THREE.PlaneGeometry(6, 160), new THREE.MeshLambertMaterial({ color: M.C.path }));
+    if (T.sea) { const sea = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), new THREE.MeshLambertMaterial({ color: 0x5cc4e0 })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.12, -48); w.add(sea); }
+    const path = new THREE.Mesh(new THREE.PlaneGeometry(6, 200), new THREE.MeshLambertMaterial({ color: T.path }));
     path.rotation.x = -Math.PI / 2; path.position.set(16, -0.13, 0); path.receiveShadow = true; w.add(path);
-    const step = new M.Build().box(2, 0.12, 4, M.C.path, 13, -0.14, 2.4).mesh(false); w.add(step);
-    w.add(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z0, FLOOR.z1, -2), M.walls());
+    w.add(new M.Build().box(2, 0.12, 4, T.path, 13, -0.14, 2.4).mesh(false));
+    w.add(new M.Build().box(1.2, 0.1, 1.6, T.path, -10.6, -0.13, -1.4).mesh(false)); // bậc cửa sau
+    w.add(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z0, FLOOR.z1, -2, T));
+    this.wallMesh = null; this.paintWalls();
     put(M.fence(8.6), 11.9, -4.4, Math.PI / 2); put(M.fence(4), 11.9, 6.3, Math.PI / 2);
-    put(M.plant(1.1), 11.2, 0.7); put(M.plant(1.1), 11.2, 4.4); put(M.plant(), -9.3, 7.6); put(M.plant(0.9), 11.2, -8.2);
-    for (const [x, z, s] of [[21, -8, 1.5], [22, 3, 1.2], [21, 13, 1.6], [-14, 2, 1.5], [-13.5, 12, 1.3], [-4, 19, 1.4], [5, 20, 1.2], [4, -13, 1.6], [-8, -13, 1.3]]) put(M.tree(s), x, z, x);
+    put(M.plant(1.1), 11.2, 0.7); put(M.plant(1.1), 11.2, 4.4); put(M.plant(0.9), 11.2, -8.2);
+    const trees = [[29, -8, 1.5], [29, 4, 1.2], [28, 15, 1.6], [-14, 12, 1.5], [-20, 12, 1.3], [-4, 19, 1.4], [5, 20, 1.2], [4, -13, 1.6], [-8, -13, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [16, -15, 1.3], [-18, -13, 1.4]];
+    for (const [x, z, s] of trees) {
+      const o = T.tree === 'palm' ? M.palm(s) : T.tree === 'pine' ? M.pine(s, T.snow) : T.tree === 'building' ? M.building(3 + s * 2, 3 + s * 3, 3, [0x6c5b8a, 0x4b6584, 0x8a5b6c][Math.round(s * 10) % 3]) : M.tree(s);
+      put(o, x, z, T.tree === 'building' ? 0 : x);
+    }
 
     this.hook = put(M.mixer(), sim.mixer.box[0], sim.mixer.box[1]).userData.hook;
     put(M.prep(), sim.prep.box[0], sim.prep.box[1]);
@@ -83,11 +132,19 @@ export class View {
     for (const st of [sim.mixer, sim.prep, sim.counter]) this.zone(st);
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(), sim.tables[0].x, sim.tables[0].z);
-    this.belts = {};
+    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.blades = null; this.board = null; this.lotMesh = null;
+    this.decor = new THREE.Group(); w.add(this.decor);
     for (const id of sim.unlocked) this.addUnlocked(id, false);
     if (!sim.has('yard')) this.edge = put(M.fence(22), 1, FLOOR.z1 - 0.1);
+    this.buildDecor();
     this.syncPads();
+    this.tier = -1;
     this.look.set(sim.player.x, 0, sim.player.z);
+  }
+  paintWalls() {
+    const T = this.theme; const p = PAINT[this.sim.lv('paint')];
+    if (this.wallMesh) this.world.remove(this.wallMesh);
+    this.wallMesh = M.walls(p || T.wall || M.C.wall, T.trim || M.C.red, T.base || M.C.teal); this.world.add(this.wallMesh);
   }
 
   zone(st) { // viền nét đứt: chỗ đứng để làm việc
@@ -96,7 +153,7 @@ export class View {
     const idx = []; for (let i = 0; i < 14; i++) { const o = i * 4; idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); }
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); geo.setIndex(idx);
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
-    this.put(m, st.zone.x, st.zone.z).position.y = 0.015; this.zones.push({ m, st });
+    this.put(m, st.zone.x, st.zone.z).position.y = 0.015; m.scale.setScalar(Math.min(1, st.zone.r / 1.3)); this.zones.push({ m, st });
   }
   addOven(o) { const g = this.put(M.oven(), o.box[0], o.box[1]); this.ovens.push({ g, o }); this.zone(o); return g; }
 
@@ -106,8 +163,26 @@ export class View {
     else if (id === 'oven2') o = this.addOven(sim.ovens[1]);
     else if (id === 'belt1') { o = this.put(M.belt(2.1), -3.9, -6); this.belts.belt1 = o; }
     else if (id === 'belt2') this.makeBelt2();
+    else if (DISHES.some((d) => d.id === id)) { const s = sim.sides.find((q) => q.id === id); o = this.put(M.sideMachine(id), s.box[0], s.box[1]); this.zone(s); }
+    else if (id === 'farm' || id === 'farm2') {
+      const f = sim.fields.find((q) => q.id === id);
+      o = this.put(M.field(), f.x, f.z); this.put(M.cart(), f.box[0], f.box[1]); this.zone(f);
+      if (id === 'farm') { this.put(M.fence(15.4), -18.1, -8.9); this.put(M.fence(16.6), -25.8, -0.5, Math.PI / 2); this.put(M.fence(15.4), -18.1, 8.2); }
+    } else if (id === 'mill') { o = this.put(M.mill(), sim.mill.box[0], sim.mill.box[1]); this.blades = o.userData.blades; this.zone(sim.mill); }
+    else if (id === 'delivery') {
+      o = this.put(M.shelf(), sim.deliv.box[0], sim.deliv.box[1]); this.zone(sim.deliv);
+      this.board = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); this.board.renderOrder = 9; this.board.center.set(0.5, 0);
+      this.boardTex = canvasTex(256, 128, (ctx, list) => {
+        ctx.fillStyle = 'rgba(58,32,24,.85)'; ctx.beginPath(); ctx.roundRect(4, 4, 248, 120, 24); ctx.fill();
+        ctx.fillStyle = '#fff'; font(ctx, 26); ctx.fillText('Đơn giao', 128, 30);
+        font(ctx, 46); ctx.fillText(list.length ? list.join('  ·  ') : 'chưa có', 128, 82);
+      });
+      this.board.material.map = this.boardTex; this.board.position.set(10.9, 2.6, -6.3); this.board.scale.set(2.2, 1.1, 1); this.world.add(this.board); this.boardKey = null;
+      for (const b of sim.deliv.bikes) this.addBike(b);
+    } else if (id === 'bike2' && sim.deliv && sim.deliv.bikes[1] && this.bikes.length < 2) this.addBike(sim.deliv.bikes[1]);
+    else if (id === 'parking') { o = this.put(M.booth(), 20.4, -3.9); this.buildLot(); }
     else if (id === 'yard') {
-      o = this.put(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z1, FLOOR.yardZ1, 'yard'), 0, 0);
+      o = this.put(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z1, FLOOR.yardZ1, 'yard', this.theme), 0, 0);
       if (this.edge) { this.world.remove(this.edge); this.edge = null; }
       this.put(M.fence(22), 1, FLOOR.yardZ1 - 0.1); this.put(M.fence(5.4), -9.9, 11.3, Math.PI / 2); this.put(M.fence(5.4), 11.9, 11.3, Math.PI / 2);
       this.put(M.plant(1.2), -9.2, 13.3); this.put(M.plant(1.2), 11.2, 13.3);
@@ -115,10 +190,55 @@ export class View {
     if (id === 'oven2' && this.belts.belt2) this.makeBelt2();
     if (o && anim) this.pops.push({ o, t: 0 });
   }
+  addBike(b) { const g = this.put(M.deliveryBike(), 13.6, -6.3 + b.i * 1.7); this.bikes.push({ g, b }); }
+  buildLot() {
+    const sim = this.sim; if (!sim.lot) return;
+    if (this.lotMesh) this.world.remove(this.lotMesh);
+    this.lotMesh = M.lot(sim.lv('lot')); this.world.add(this.lotMesh);
+    while (this.slots.length < sim.lot.slots.length) {
+      const s = sim.lot.slots[this.slots.length];
+      const g = this.put(M.scooter(SCOOTER_COLS[s.i % SCOOTER_COLS.length]), s.x, s.z); g.visible = false; this.slots.push({ g, s, k: 0 });
+    }
+  }
   makeBelt2() {
     if (this.belts.belt2) this.world.remove(this.belts.belt2);
     const x1 = this.sim.ovens[this.sim.ovens.length - 1].x - 0.9; const x0 = -1;
     this.belts.belt2 = this.put(M.belt(x1 - x0), (x0 + x1) / 2, -7.6);
+  }
+
+  // Trang trí theo cấp nội thất / ngoại thất
+  buildDecor() {
+    const sim = this.sim; const d = this.decor; const lv = (id) => sim.lv(id);
+    d.clear(); this.mascots = [];
+    const add = (o, x, z, ry = 0) => { o.position.x = x; o.position.z = z; o.rotation.y = ry; d.add(o); return o; };
+    // Đèn treo
+    if (lv('lamp')) for (const t of sim.tables) add(M.lamp(), t.x, t.z).position.y = 0.4;
+    if (lv('lamp') >= 2) for (const [x, z] of [[1, -1.6], [-1.5, -3], [6, -3]]) add(M.lamp(), x, z).position.y = 0.4;
+    if (lv('lamp') >= 3) for (let x = -8; x <= 10; x += 2) add(new M.Build().ball(0.09, [0xffd23f, 0xff6b8a, 0x6bd3ff][Math.abs(x / 2) % 3], 0, 2.6 - Math.abs(Math.sin(x)) * 0.25, 0, 6).mesh(false), x, 3.4);
+    // Cây cảnh
+    const plants = [[11.2, 5.6], [-6.6, 7.8], [3.6, 7.8], [8.6, 7.8], [-1.5, 7.8], [11.2, -1.2], [6.6, 3.3], [-1.6, 3.3], [3.5, 3.3]];
+    plants.slice(0, lv('plants') * 3).forEach(([x, z], i) => add(M.plant(0.8 + (i % 3) * 0.15), x, z));
+    // Loa nhạc
+    [[-9.5, 2.5], [11.3, 4.7], [11.3, 7.9]].slice(0, lv('music')).forEach(([x, z], i) => add(M.speaker(), x, z, x < 0 ? Math.PI / 2 : -Math.PI / 2).scale.setScalar(i === 2 ? 1.4 : 1));
+    // Biển hiệu ngoài đường
+    if (lv('sign')) {
+      const tex = canvasTex(512, 200, (ctx) => {
+        ctx.fillStyle = '#d9432f'; ctx.beginPath(); ctx.roundRect(6, 6, 500, 188, 36); ctx.fill();
+        ctx.lineWidth = 10; ctx.strokeStyle = lv('sign') >= 3 ? '#ffd23f' : '#fff'; ctx.stroke();
+        ctx.fillStyle = '#fff'; font(ctx, 92); ctx.fillText('YuhPizza', 256, 86); font(ctx, 38); ctx.fillStyle = '#ffe9a0'; ctx.fillText(branchName(sim.branch), 256, 154);
+      }); tex.userData.redraw();
+      const post = add(M.signBoard(), 13.9, -1.2, Math.PI / 4); post.scale.setScalar(0.8 + lv('sign') * 0.25);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.2), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+      m.position.set(0, 2.6, 0.1); post.add(m);
+    }
+    // Bồn hoa
+    [[12.6, -6, Math.PI / 2], [12.6, -2.5, Math.PI / 2], [12.6, 6.2, Math.PI / 2], [12.6, 9.6, Math.PI / 2], [-6, 14.6, 0], [6, 14.6, 0]].slice(0, lv('flowers') * 2).forEach(([x, z, r]) => add(M.flowerBed(3), x, z, r));
+    // Đèn đường
+    [[19.4, -7], [19.4, 0], [12.8, -0.6], [19.4, 7], [19.4, 13], [12.8, -8.8]].slice(0, lv('lights') * 2).forEach(([x, z]) => add(M.streetLamp(), x, z, x > 16 ? Math.PI : 0));
+    // Người phát tờ rơi
+    [[16.5, -2.5], [16.2, 7.5], [17, -9], [16.8, 12.5]].slice(0, lv('flyer')).forEach(([x, z], i) => {
+      this.mascots.push(add(M.person('mascot', 0.3 + i * 0.2), x, z, -Math.PI / 4));
+    });
   }
 
   // ---------- ô mở khoá ----------
@@ -147,10 +267,32 @@ export class View {
   event(e) {
     if (e.type === 'move') {
       const pend = e.to.id || e.to.max ? e.to : null;
-      if (this.fly.length < 120) { this.fly.push({ item: e.item, a: this.spot(e.from, e.item, 1), to: e.to, t: 0, pend }); if (pend) this.hidden.set(pend, (this.hidden.get(pend) || 0) + 1); }
+      if (this.fly.length < 140) { this.fly.push({ item: e.item, a: this.spot(e.from, e.item, 1), to: e.to, t: 0, pend }); if (pend) this.hidden.set(pend, (this.hidden.get(pend) || 0) + 1); }
     } else if (e.type === 'coin' || e.type === 'pay') {
-      if (this.fly.length < 120) this.fly.push({ item: 'coin', a: this.spot(e.from, 'coin', 0), to: e.to, t: 0, coin: true });
+      if (this.fly.length < 140) this.fly.push({ item: 'coin', a: this.spot(e.from, 'coin', 0), to: e.to, t: 0, coin: true });
     } else if (e.type === 'unlock') { this.addUnlocked(e.id); this.syncPads(); }
+    else if (e.type === 'upgrade') {
+      if (e.id === 'paint') this.paintWalls();
+      else if (e.id === 'lot') this.buildLot();
+      else if (['lamp', 'plants', 'music', 'sign', 'flowers', 'lights', 'flyer'].includes(e.id)) this.buildDecor();
+    } else if (e.type === 'sale' || e.type === 'tip') this.floatText('+' + e.v, e.mood, e.at.x, 1.6, e.at.z);
+    else if (e.type === 'angry') this.floatText('Bỏ về', 0, e.who.x, 2.2, e.who.z);
+    else if (e.type === 'vip') this.floatText('VIP', 100, e.who.x, 2.4, e.who.z);
+  }
+  floatText(text, mood, x, y, z) {
+    if (this.floats.length > 24) return;
+    const key = moodKey(mood ?? 70); const id = text + key;
+    let tex = this.floatTex.get(id);
+    if (!tex) {
+      if (this.floatTex.size > 150) { for (const t of this.floatTex.values()) t.dispose(); this.floatTex.clear(); }
+      tex = canvasTex(256, 96, (ctx) => {
+        face(ctx, 44, 48, 30, key);
+        font(ctx, 54); ctx.lineWidth = 9; ctx.strokeStyle = '#3a2018'; ctx.textAlign = 'left'; ctx.strokeText(text, 86, 52);
+        ctx.fillStyle = text === 'VIP' ? '#ffc22e' : '#fff'; ctx.fillText(text, 86, 52);
+      }); tex.userData.redraw(); this.floatTex.set(id, tex);
+    }
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })); s.renderOrder = 12;
+    s.position.set(x, y, z); s.scale.set(1.6, 0.6, 1); this.scene.add(s); this.floats.push({ s, t: 0 });
   }
   // Vị trí đỉnh chồng (người hoặc kệ); extra = số món tính thêm
   spot(o, item, extra) {
@@ -170,7 +312,7 @@ export class View {
     return v.set(p.x + (k % c - (c - 1) / 2) * gap, p.y + Math.floor(i / (c * c)) * h, p.z + (Math.floor(k / c) - (c - 1) / 2) * gap);
   }
   item(kind, x, y, z, ry = 0, s = 1) {
-    const m = this.inst[kind]; if (m.count >= m.instanceMatrix.count) return;
+    const m = this.inst[kind]; if (!m || m.count >= m.instanceMatrix.count) return;
     this.q.setFromAxisAngle(this.up, ry); this.one.setScalar(s);
     m.setMatrixAt(m.count++, this.m4.compose(this.v.set(x, y, z), this.q, this.one));
   }
@@ -179,6 +321,11 @@ export class View {
   render(dt) {
     const sim = this.sim; this.time += dt; const t = this.time;
     for (const m of Object.values(this.inst)) m.count = 0;
+    // Đổi hình bánh khi lên công thức mới
+    if (this.tier !== sim.tier) {
+      this.tier = sim.tier;
+      for (const [k, baked] of [['pizza', true], ['raw', false]]) { const old = this.inst[k].geometry; this.inst[k].geometry = M.pizzaGeo(baked, sim.tier); old.dispose(); }
+    }
 
     // Đồ đang bay
     for (const f of this.fly) {
@@ -190,7 +337,10 @@ export class View {
 
     // Chồng đồ trên kệ
     const v = new THREE.Vector3();
-    for (const p of [sim.mixer.out, sim.prep.in, sim.prep.out, sim.counter.in, ...sim.ovens.flatMap((o) => [o.in, o.out])]) {
+    const piles = [sim.mixer.out, sim.prep.in, sim.prep.out, sim.counter.in, ...sim.ovens.flatMap((o) => [o.in, o.out]), ...sim.sides.map((s) => s.out), ...sim.fields.map((f) => f.out)];
+    if (sim.mill) piles.push(sim.mill.in, sim.mixer.in);
+    if (sim.deliv) piles.push(sim.deliv.in);
+    for (const p of piles) {
       const n = p.n - (this.hidden.get(p) || 0);
       for (let i = 0; i < n; i++) { this.slot(p, i, v); this.item(p.item, v.x, v.y, v.z, i * 1.3); }
     }
@@ -199,6 +349,7 @@ export class View {
     for (const tb of sim.tables) for (const s of tb.seats) {
       if (s.food) this.item('pizza', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dx, 0.78);
       if (s.trash) this.item('trash', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dz * 2, 0.85);
+      if (s.who && s.who.sideOk && s.who.side) this.item(s.who.side, tb.x + s.dx * 0.55, 0.86, tb.z + s.dz * 0.55, 0, 0.8);
     }
     for (const c of sim.cashPiles) {
       const n = Math.min(COIN_MAX, Math.ceil(c.n / Math.max(1, sim.price / 5)));
@@ -210,11 +361,34 @@ export class View {
 
     // Máy móc
     if (sim.mixer.on) this.hook.rotation.y += dt * 9;
+    if (this.blades && sim.mill.on) this.blades.rotation.z += dt * 2.5;
     for (const { g, o } of this.ovens) g.userData.mouth.material.color.setHex(o.on ? 0xff7a1f : 0x3a1a12).multiplyScalar(o.on ? 0.85 + Math.sin(t * 11) * 0.15 : 1);
     for (const b of Object.values(this.belts)) b.userData.tick(t);
     for (const p of this.pops) { p.t += dt / 0.4; const k = Math.min(1, p.t); p.o.scale.setScalar(1 + Math.sin(k * Math.PI * 1.5) * 0.18 * (1 - k) - (1 - k) ** 3 * 0.7); if (k === 1) p.o.scale.setScalar(1); }
     this.pops = this.pops.filter((p) => p.t < 1);
     for (const { m, st } of this.zones) { const on = sim.inZone(sim.player, st); m.material.color.setHex(on ? 0xffc22e : 0xffffff); if (on) m.rotation.y += dt; }
+    this.mascots.forEach((g, i) => { const u = g.userData; u.arms[1].rotation.x = -2.4 + Math.sin(t * 6 + i) * 0.5; u.arms[0].rotation.x = Math.sin(t * 3 + i) * 0.3; g.position.y = Math.abs(Math.sin(t * 3 + i)) * 0.08; });
+
+    // Xe giao hàng: chạy ra đường rồi quay về
+    for (const { g, b } of this.bikes) {
+      const px = 13.6; const pz = -6.3 + b.i * 1.7;
+      if (b.state !== 'out') { g.position.set(px, 0, pz); g.rotation.y = 0; continue; }
+      const k = b.t / b.T; let x; let z; let ry;
+      if (k < 0.1) { const q = k / 0.1; x = px + (16.6 - px) * q; z = pz; ry = Math.PI / 2; }
+      else if (k < 0.5) { const q = (k - 0.1) / 0.4; x = 16.6; z = pz - q * 45; ry = Math.PI; }
+      else if (k < 0.9) { const q = (k - 0.5) / 0.4; x = 15.4; z = pz - 45 + q * 45; ry = 0; }
+      else { const q = (k - 0.9) / 0.1; x = 15.4 + (px - 15.4) * q; z = pz; ry = -Math.PI / 2; }
+      g.position.set(x, Math.abs(Math.sin(t * 20)) * 0.02, z); g.rotation.y = ry;
+    }
+    if (this.board) {
+      const list = sim.deliv.orders.map((o) => o.n); const key = list.join(',');
+      if (this.boardKey !== key) { this.boardKey = key; this.boardTex.userData.redraw(list); }
+    }
+    // Xe khách trong bãi
+    for (const s of this.slots) {
+      s.k += ((s.s.who ? 1 : 0) - s.k) * Math.min(1, dt * 5);
+      s.g.visible = s.k > 0.02; s.g.scale.setScalar(Math.max(0.01, s.k));
+    }
 
     // Ô mở khoá
     for (const [id, p] of this.pads) {
@@ -229,9 +403,14 @@ export class View {
     this.bubble.visible = !!show;
     if (show) {
       const key = head.noSeat ? 'full' : String(head.want - head.got);
-      this.bubble.material.map = this.bubbleTex[key] ||= this.makeBubble(key); this.bubble.material.needsUpdate = this.bubbleKey !== key; this.bubbleKey = key;
-      this.bubble.position.set(head.x, 1.75, head.z); this.bubble.scale.set(key === 'full' ? 2.3 : 1.7, 1.06, 1);
+      this.bubble.material.map = this.tex['b' + key] ||= this.makeBubble(key); this.bubble.material.needsUpdate = this.bubbleKey !== key; this.bubbleKey = key;
+      this.bubble.position.set(head.x, 2.05, head.z); this.bubble.scale.set(key === 'full' ? 2.3 : 1.7, 1.06, 1);
     }
+
+    // Chữ bay lên (tiền, bỏ về, VIP)
+    for (const f of this.floats) { f.t += dt / 1.3; f.s.position.y += dt * 0.9; f.s.material.opacity = Math.min(1, (1 - f.t) * 3); }
+    for (const f of this.floats) if (f.t >= 1) { this.scene.remove(f.s); f.s.material.dispose(); }
+    this.floats = this.floats.filter((f) => f.t < 1);
 
     // Mũi tên
     const h = sim.hint(); this.arrow.visible = !!h && h.x != null;
@@ -256,13 +435,32 @@ export class View {
     });
     t.userData.redraw(); return t;
   }
+  // Biểu tượng trên đầu khách: mặt theo độ vui, hoặc món phụ đang gọi
+  headTex(key) {
+    if (this.tex[key]) return this.tex[key];
+    const dish = key.startsWith('d:');
+    const t = canvasTex(128, 128, (ctx) => {
+      if (dish) {
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(6, 6, 116, 100, 30); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(50, 104); ctx.lineTo(64, 124); ctx.lineTo(78, 104); ctx.fill();
+        dishIcon(ctx, key.slice(2), 64, 58);
+      } else face(ctx, 64, 64, 44, key);
+    });
+    t.userData.redraw(); return (this.tex[key] = t);
+  }
 
   drawPeople(dt, t) {
     const sim = this.sim; const seen = new Set();
     for (const a of [sim.player, ...sim.staff, ...sim.customers]) {
       seen.add(a.id);
       let g = this.people.get(a.id);
-      if (!g) { g = M.person(a.kind, a.seed); g.rotation.y = a.dir; this.world.add(g); this.people.set(a.id, g); g.userData.ph = a.seed * 9; g.userData.lean = 0; }
+      if (!g) {
+        g = M.person(a.kind, a.seed, a.vip); g.rotation.y = a.dir; this.world.add(g); this.people.set(a.id, g); g.userData.ph = a.seed * 9; g.userData.lean = 0;
+        if (a.kind === 'customer') {
+          const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); s.renderOrder = 8; s.center.set(0.5, 0);
+          s.position.y = a.vip ? 2.05 : 1.75; s.scale.set(0.55, 0.55, 1); g.add(s); g.userData.icon = s;
+        }
+      }
       const u = g.userData; const sit = a.state === 'eat';
       let d = a.dir - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * Math.min(1, dt * 14);
       if (a.moving) u.ph += dt * sim.speedOf(a) * 2.9;
@@ -273,6 +471,17 @@ export class View {
       const carry = a.n > 0;
       u.arms[0].rotation.x = carry ? -1.35 : sit || work ? -1.1 + Math.sin(t * 9 + u.ph) * 0.35 : -sw;
       u.arms[1].rotation.x = carry ? -1.35 : sit || work ? -1.1 - Math.sin(t * 9 + u.ph) * 0.35 : sw;
+      if (u.icon) {
+        // Đang chờ món phụ → hiện món; đang xếp hàng hoặc bỏ về → hiện mặt theo độ vui
+        const want = a.state === 'eat' && a.side && !a.sideOk;
+        const head = sim.queue[0] === a && a.ready; // người đầu hàng đã có bong bóng số bánh
+        u.icon.visible = want || ((a.state === 'queue' && !head) || a.angry);
+        if (u.icon.visible) {
+          const key = want ? 'd:' + a.side : moodKey(a.mood);
+          if (u.iconKey !== key) { u.iconKey = key; u.icon.material.map = this.headTex(key); u.icon.material.needsUpdate = true; }
+          u.icon.scale.setScalar(want ? 0.8 + Math.sin(t * 6) * 0.05 : 0.55);
+        }
+      }
       // Chồng đồ trên tay: càng cao càng ngả về sau khi chạy
       if (carry) {
         u.lean += ((a.moving ? 1 : 0) - u.lean) * Math.min(1, dt * 6);
@@ -283,7 +492,7 @@ export class View {
         }
       } else u.lean = 0;
     }
-    for (const [id, g] of this.people) if (!seen.has(id)) { this.world.remove(g); g.traverse((o) => o.geometry?.dispose()); this.people.delete(id); }
+    for (const [id, g] of this.people) if (!seen.has(id)) { this.world.remove(g); g.traverse((o) => { o.geometry?.dispose(); if (o.isSprite) o.material.dispose(); }); this.people.delete(id); }
   }
 
   resize() {

@@ -1,5 +1,5 @@
 import { registerPWA } from './pwa.js';
-import { Sim, UPGRADES, newSave } from './sim.js';
+import { Sim, UPGRADES, DISHES, TABS, PADS, newSave, branchName } from './sim.js';
 import { View } from './view.js';
 import { play, unlockSound, soundOn, setSound } from './sound.js';
 import { newCode, showCode, cleanCode, pull, push } from './cloud.js';
@@ -79,16 +79,45 @@ $('btnClose').onclick = closeSheet;
 $('shade').onclick = (e) => { if (e.target === $('shade')) closeSheet(); };
 
 const BTN = 'w-full rounded-xl py-3 font-semibold active:opacity-80';
+const NEED = { ...Object.fromEntries(PADS.map((p) => [p.id, p.name])), ...Object.fromEntries(DISHES.map((d) => [d.id, d.name])), mill: 'Cối xay bột', farm2: 'Ruộng lúa mì thứ 2' };
+let tab = 'kitchen';
+const buyBtn = (attr, c, name, ok = true) => `<button ${attr} ${!ok || sim.money < c ? 'disabled' : ''} class="w-24 h-12 shrink-0 rounded-xl bg-[#2f8a45] text-white font-bold tabular-nums active:opacity-80 disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(name)}, ${c} xu">${fmt(c)} xu</button>`;
+const row = (title, sub, right) => `<li class="flex items-center gap-3 py-3 border-b border-[#ecd9bc] last:border-0"><div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018]">${title}</p><p class="text-sm text-[#7a5f4c]">${sub}</p></div>${right}</li>`;
+const lockNote = (n) => `<span class="w-24 shrink-0 text-center text-xs font-semibold text-[#8a6a55]">Cần mở ${esc(NEED[n] || n)}</span>`;
+// Nhận xét nhanh: đang dư bánh hay thiếu bánh → nên nâng mục nào
+function advice() {
+  const st = sim.stat; const pile = sim.counter.in.n + sim.ovens.reduce((a, o) => a + o.out.n, 0);
+  if (sim.queue.length >= 5 && sim.counter.in.n < 2) return 'Khách đang chờ đông mà quầy hết bánh: nên nâng <b>Bếp</b> hoặc thuê thêm người.';
+  if (pile > 25 && sim.queue.length <= 2) return 'Bánh đang dư mà ít khách: nên nâng <b>Ngoại thất</b> để có thêm khách, hoặc mở <b>Giao hàng</b>.';
+  if (sim.rating < 55) return 'Khách chưa vui lắm: nâng <b>Nội thất</b>, dọn bàn nhanh và bán nhanh để khách boa nhiều hơn.';
+  return `Làm ra ~${Math.round(st.makeRate)} bánh/phút, bán ~${Math.round(st.sellRate)} bánh/phút.`;
+}
 function showUpgrades() {
-  const rows = UPGRADES.map((u) => {
-    const l = sim.lv(u.id); const c = sim.upCost(u.id);
-    const btn = c == null
-      ? '<span class="w-24 text-center font-semibold text-[#8a6a55]">Tối đa</span>'
-      : `<button data-up="${u.id}" ${sim.money < c ? 'disabled' : ''} class="w-24 h-12 rounded-xl bg-[#2f8a45] text-white font-bold tabular-nums active:opacity-80 disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(u.name)}, ${c} xu">${fmt(c)} xu</button>`;
-    return `<li class="flex items-center gap-3 py-3 border-b border-[#ecd9bc] last:border-0"><div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018]">${esc(u.name)}</p>
-      <p class="text-sm text-[#7a5f4c]">${u.show(l)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${u.show(l + 1)}</b>`}</p></div>${btn}</li>`;
-  }).join('');
-  openSheet('up', 'Nâng cấp', `<ul>${rows}</ul>`);
+  const tabs = TABS.map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="shrink-0 h-10 px-4 rounded-full font-semibold ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}">${name}</button>`).join('');
+  let body = '';
+  if (tab === 'branch') {
+    const goal = sim.branchGoal; const ok = sim.earnedHere >= goal;
+    body = `<p class="text-[#3a2018]">Đang ở chi nhánh <b>${esc(branchName(sim.branch))}</b>, tiền bán hàng nhân <b>${sim.mult.toFixed(1)}</b> lần.</p>
+      <p class="mt-2 text-sm text-[#7a5f4c]">Mở chi nhánh mới: chuyển sang khung cảnh <b>${esc(branchName(sim.branch + 1))}</b>, làm lại tiệm từ đầu nhưng mọi món bán đắt hơn (nhân ${(sim.mult + 0.6).toFixed(1)}). Tiệm hiện tại được giữ trong tổng tiền đã kiếm.</p>
+      <div class="mt-3 h-3 rounded-full bg-[#ecd9bc] overflow-hidden"><div class="h-full bg-[#2f8a45]" style="width:${Math.min(100, sim.earnedHere / goal * 100)}%"></div></div>
+      <p class="mt-1 text-sm text-[#7a5f4c] tabular-nums">Đã kiếm ở đây ${fmt(sim.earnedHere)} / ${fmt(goal)} xu</p>
+      <button data-act="branch" ${ok ? '' : 'disabled'} class="${BTN} mt-3 bg-brand text-white disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]">Mở chi nhánh mới</button>`;
+  } else {
+    let rows = UPGRADES.filter((u) => u.tab === tab).map((u) => {
+      const l = sim.lv(u.id); const c = sim.upCost(u.id); const lock = sim.upLocked(u.id);
+      const right = c == null ? '<span class="w-24 shrink-0 text-center font-semibold text-[#8a6a55]">Tối đa</span>' : lock ? lockNote(lock) : buyBtn(`data-up="${u.id}"`, c, u.name);
+      return row(esc(u.name), `${u.show(l, sim)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${u.show(l + 1, sim)}</b>`}`, right);
+    });
+    if (tab === 'menu') rows = rows.concat(DISHES.map((d) => sim.has(d.id)
+      ? row(esc(d.name), `Đang bán, ${sim.sidePrice(d.id)} xu/phần`, '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>')
+      : row('Món mới: ' + esc(d.name), `Thêm máy ${esc(d.name.toLowerCase())}, khách ngồi ăn sẽ gọi thêm, mang tới bàn để bán`, sim.dishLocked(d.id) ? lockNote('table2') : buyBtn(`data-dish="${d.id}"`, d.cost, d.name))));
+    body = `<ul>${rows.join('')}</ul>`;
+  }
+  const stars = sim.stars.toFixed(1);
+  openSheet('up', 'Nâng cấp', `
+    <div class="rounded-2xl bg-[#f3e2c6] px-3 py-2 text-sm text-[#3a2018]"><b>${stars} sao</b> · ${advice()}</div>
+    <div role="tablist" class="mt-3 -mx-5 px-5 flex gap-2 overflow-x-auto pb-1">${tabs}</div>
+    <div class="mt-1">${body}</div>`);
 }
 $('btnUp').onclick = () => { unlockSound(); showUpgrades(); };
 
@@ -114,8 +143,14 @@ function showAway(v) {
 $('sheetBody').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.up) { if (sim.buyUpgrade(b.dataset.up)) { saveLocal(); showUpgrades(); } return; }
+  if (b.dataset.dish) { if (sim.buyDish(b.dataset.dish)) { saveLocal(); showUpgrades(); } return; }
+  if (b.dataset.tab) { tab = b.dataset.tab; const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; return; }
   const act = b.dataset.act;
   if (act === 'close') closeSheet();
+  if (act === 'branch') {
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Bấm lần nữa để chuyển sang chi nhánh mới'; return; }
+    load(sim.branchSave()); closeSheet(); sync();
+  }
   if (act === 'sound') { setSound(!soundOn()); b.textContent = soundOn() ? 'Tắt âm thanh' : 'Bật âm thanh'; }
   if (act === 'copy') { try { await navigator.clipboard.writeText(showCode(code)); b.textContent = 'Đã chép'; } catch { b.textContent = 'Không chép được'; } }
   if (act === 'reset') {
@@ -141,11 +176,14 @@ function set(k, v, fn) { if (shown[k] !== v) { shown[k] = v; fn(v); } }
 function hud() {
   set('money', fmt(sim.money), (v) => { $('money').textContent = v; });
   set('hint', sim.hint()?.text || '', (v) => { $('hint').textContent = v; $('hint').classList.toggle('hidden', !v); });
-  set('dot', UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money; }), (v) => $('upDot').classList.toggle('hidden', !v));
+  set('dot', UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }), (v) => $('upDot').classList.toggle('hidden', !v));
+  set('stars', sim.stars.toFixed(1), (v) => { $('stars').textContent = v; });
+  set('rush', sim.rush > 0, (v) => $('rush').classList.toggle('hidden', !v));
 }
 function sounds(e) {
   if (e.type === 'move' && e.who === sim.player) play('pop', sim.player.n);
   else if (e.type === 'coin' || e.type === 'pay' || e.type === 'sale' || e.type === 'unlock' || e.type === 'upgrade') play(e.type);
+  else if (e.type === 'rush' || e.type === 'vip') play('unlock');
 }
 
 let view;
