@@ -50,21 +50,21 @@ export const PADS = [
   { id: 'cleaner', lv: 1, name: 'Dọn bàn', cost: 150, at: [-5.2, 1.4] },
   { id: 'belt1', lv: 2, name: 'Băng chuyền', cost: 220, at: [-3.9, -5.9] },
   { id: 'runner', lv: 2, name: 'Bưng bánh', cost: 320, at: [6.4, -1.3] },
-  { id: 'guard', lv: 2, name: 'Người giữ xe', cost: 350, at: [20.4, -2.6], need: ['parking'] },
+  { id: 'guard', lv: 3, name: 'Người giữ xe', cost: 350, at: [20.4, -2.6], need: ['parking'] },
   { id: 'farm', lv: 3, name: 'Ruộng lúa mì', cost: 400, at: [-18, -5.5] },
   { id: 'waiter', lv: 2, name: 'Phục vụ bàn', cost: 400, at: [-6.6, 3], need: ['drink'] },
   { id: 'belt2', lv: 3, name: 'Băng chuyền', cost: 480, at: [1.2, -5.9] },
-  { id: 'parking', lv: 2, name: 'Bãi giữ xe', cost: 500, at: [22.8, 2.6] },
+  { id: 'parking', lv: 3, name: 'Bãi giữ xe', cost: 500, at: [22.8, 2.6] },
   { id: 'farmer', lv: 4, name: 'Nông dân', cost: 500, at: [-14.4, -1.4], need: ['mill'] },
   { id: 'mill', lv: 4, name: 'Cối xay bột', cost: 600, at: [-12.2, -6.6], need: ['farm'] },
   { id: 'oven2', lv: 3, name: 'Lò nướng', cost: 700, at: [8, -5.4] },
-  { id: 'delivery', lv: 3, name: 'Giao hàng', cost: 900, at: [10.9, -6.3] },
+  { id: 'delivery', lv: 4, name: 'Giao hàng', cost: 900, at: [10.9, -6.3] },
   { id: 'yard', lv: 4, name: 'Mở sân', cost: 1500, at: [-1.5, 7.4], need: ['table3'] },
   { id: 'table4', lv: 4, name: 'Bàn ăn', cost: 1200, at: [-4, 11], need: ['yard'] },
   { id: 'farm2', lv: 5, name: 'Ruộng lúa mì', cost: 1600, at: [-18, 2], need: ['farm'] },
   { id: 'table5', lv: 5, name: 'Bàn ăn', cost: 1800, at: [1, 11], need: ['yard'] },
   { id: 'cleaner2', lv: 4, name: 'Dọn bàn', cost: 2200, at: [-5.2, -0.8], need: ['cleaner'] },
-  { id: 'bike2', lv: 4, name: 'Xe giao 2', cost: 2400, at: [10.6, -2.1], need: ['delivery'] },
+  { id: 'bike2', lv: 5, name: 'Xe giao 2', cost: 2400, at: [10.6, -2.1], need: ['delivery'] },
   { id: 'runner2', lv: 5, name: 'Bưng bánh', cost: 2800, at: [8.4, -0.5], need: ['runner'] },
   { id: 'table6', lv: 6, name: 'Bàn ăn', cost: 3500, at: [6, 11], need: ['yard'] },
   { id: 'manager', lv: 6, name: 'Quản lý', cost: 6000, at: [10, 6.6] },
@@ -74,7 +74,8 @@ const PAD = Object.fromEntries(PADS.map((p) => [p.id, p]));
 export const SHOP_LV = [0, 3, 7, 11, 16, 22]; // cần mở bao nhiêu ô/món để lên cấp 1…6
 export const shopNeed = (max, k) => Math.min(SHOP_LV.length, 1 + Math.floor((k - 1) * SHOP_LV.length / max));
 
-const MIX_T = 1.0; // giây nhào ra 1 phần bột
+const MIX_T = 1.0;  // giây nhào ra 1 phần bột
+const MIX_CAP = 2; // bột mua sẵn chỉ nâng máy nhào tới cấp này
 const ovenT = (l) => 1.5 * 0.88 ** l;
 const tripT = (l) => 18 * 0.85 ** l;
 // Nội thất: mỗi cấp cộng độ vui lúc khách vào. Ngoại thất: mỗi cấp thêm % khách.
@@ -86,7 +87,7 @@ export const TABS = [['kitchen', 'Bếp'], ['menu', 'Thực đơn'], ['staff', '
 const vui = (id) => (l) => (l ? `khách vui hơn +${l * INSIDE[id]}` : 'chưa có');
 const dong = (id) => (l) => (l ? `thêm ${Math.round(l * OUTSIDE[id] * 100)}% khách` : 'chưa có');
 export const UPGRADES = [
-  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào khoẻ hơn', max: 6, base: 80, k: 1.85, show: (l) => `${(MIX_T * 0.85 ** l).toFixed(1)} giây/bột` },
+  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào khoẻ hơn', max: 6, base: 80, k: 1.85, show: (l, s) => `${(MIX_T * (s && s.mill ? 0.8 : 1) * 0.85 ** l).toFixed(2)} giây/bột${l >= MIX_CAP && !(s && s.mill) ? ' (bột mua sẵn chỉ tới đây)' : ''}` },
   { id: 'prepSpd', tab: 'kitchen', name: 'Bàn topping rộng hơn', max: 6, base: 100, k: 1.85, show: (l) => `phủ nhanh hơn ${l * 18}%` },
   { id: 'oven', tab: 'kitchen', name: 'Lò nóng hơn', max: 8, base: 120, k: 1.8, show: (l) => `${ovenT(l).toFixed(1)} giây/bánh` },
   { id: 'farmSpd', tab: 'kitchen', name: 'Phân bón cho ruộng', need: 'farm', max: 5, base: 300, k: 1.9, show: (l) => `lúa lớn nhanh hơn ${l * 25}%` },
@@ -180,12 +181,14 @@ export class Sim {
     return ['mixerAuto', 'belt1', 'chef', 'belt2', 'runner', 'cashier', 'cleaner'].every((i) => this.has(i)) && (!this.has('mill') || this.has('farmer'));
   }
   upCost(id) { const u = UP[id]; const l = this.lv(id); return l >= u.max ? null : Math.round(u.base * u.k ** l / 5) * 5; }
+  // Bột mua sẵn: máy nhào chỉ nhanh tới cấp 2. Có cối xay (bột tự xay) mới nâng tiếp được và nhanh thêm 20%.
+  get mixT() { return this.mill ? MIX_T * 0.8 * 0.85 ** this.lv('mixer') : MIX_T * 0.85 ** Math.min(MIX_CAP, this.lv('mixer')); }
   get shopLv() { let l = 1; while (l < SHOP_LV.length && this.unlocked.size >= SHOP_LV[l]) l++; return l; }
   get shopNext() { return this.shopLv < SHOP_LV.length ? SHOP_LV[this.shopLv] - this.unlocked.size : 0; } // còn mấy ô nữa lên cấp
   // Còn thiếu gì mới mua được nâng cấp này (null = mua được; 'shop:3' = cần tiệm cấp 3)
   upLocked(id) {
     const u = UP[id]; const k = this.lv(id) + 1;
-    const n = id === 'price' ? RECIPE_NEED[tierOf(k)] : u.need;
+    const n = id === 'price' ? RECIPE_NEED[tierOf(k)] : id === 'mixer' && k > MIX_CAP ? 'mill' : u.need;
     if (n && !this.has(n)) return n;
     const lvNeed = shopNeed(u.max, k);
     return k <= u.max && this.shopLv < lvNeed ? 'shop:' + lvNeed : null;
@@ -559,7 +562,7 @@ export class Sim {
     const mix = (this.here.has(mixer) ? 1 : 0) + (this.has('mixerAuto') ? 1 : 0);
     mixer.on = mix > 0 && mixer.out.n < mixer.out.max && flourOk;
     mixer.starved = mix > 0 && !flourOk;
-    if (mixer.on && (mixer.t += dt * mix) >= MIX_T * 0.85 ** this.lv('mixer')) {
+    if (mixer.on && (mixer.t += dt * mix) >= this.mixT) {
       mixer.t = 0; mixer.out.n++;
       if (mill) { if (mixer.use <= 0) { mixer.in.n--; mixer.use = 3; } mixer.use--; }
       this.emit('made', { item: 'dough', at: mixer.out });
