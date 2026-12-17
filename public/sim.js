@@ -846,6 +846,20 @@ export class Sim {
     ];
     if (this.tut < done.length && done[this.tut]()) { this.tut++; this.emit('tut', {}); }
   }
+  // Mục tiêu kế tiếp sau phần hướng dẫn: luôn nói rõ cần làm gì để tiệm lên cấp
+  goal() {
+    const lvl = this.shopNext ? `Tiệm cấp ${this.shopLv} · mở thêm ${this.shopNext} ô nữa để lên cấp ${this.shopLv + 1}\n` : `Tiệm cấp ${this.shopLv} (cao nhất)\n`;
+    const pad = this.openPads().map((q) => ({ q, left: q.cost - (this.paid[q.id] || 0) })).sort((a, b) => a.left - b.left)[0];
+    const dish = DISHES.filter((d) => !this.has(d.id) && !this.dishLocked(d.id)).sort((a, b) => a.cost - b.cost)[0];
+    if (pad && (!dish || pad.left <= dish.cost)) {
+      return this.money >= pad.left ? { text: lvl + `Đứng lên ô ${pad.q.name} để mở`, x: pad.q.at[0], z: pad.q.at[1] }
+        : { text: lvl + `Kiếm thêm ${pad.left - this.money} xu để mở ${pad.q.name}` };
+    }
+    if (dish) return { text: lvl + (this.money >= dish.cost ? `Mua món ${dish.name} trong Nâng cấp → Thực đơn` : `Kiếm thêm ${dish.cost - this.money} xu để mua món ${dish.name}`) };
+    const up = UPGRADES.filter((u) => !this.upLocked(u.id) && this.upCost(u.id) != null).sort((a, b) => this.upCost(a.id) - this.upCost(b.id))[0];
+    return { text: lvl + (up ? `Đã mở hết ô, nâng cấp tiếp: ${up.name} (${this.upCost(up.id)} xu)` : 'Đã nâng hết! Mở chi nhánh mới trong Nâng cấp → Chi nhánh') };
+  }
+
   hint() {
     const p = this.player; const at = (text, x, z) => ({ text, x, z });
     const { mixer, prep, ovens: [oven], counter, mill } = this;
@@ -885,9 +899,7 @@ export class Sim {
           return at('Hết bột xay! Ra ruộng lấy lúa mì', f.zone.x, f.zone.z);
         }
         if (this.rush > 0) return { text: 'Giờ cao điểm! Khách đông gấp đôi' };
-        // Chỉ vào ô rẻ nhất khi đã đủ tiền
-        const pad = this.openPads().map((q) => ({ q, left: q.cost - (this.paid[q.id] || 0) })).sort((a, b) => a.left - b.left)[0];
-        return pad && this.money >= pad.left ? { x: pad.q.at[0], z: pad.q.at[1] } : null;
+        return this.goal();
       }
     }
   }
