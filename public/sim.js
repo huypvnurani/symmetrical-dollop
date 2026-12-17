@@ -92,6 +92,7 @@ export const UPGRADES = [
   { id: 'prepSpd', tab: 'kitchen', name: 'Bàn topping rộng hơn', max: 6, base: 100, k: 1.85, show: (l) => `phủ nhanh hơn ${l * 18}%` },
   { id: 'oven', tab: 'kitchen', name: 'Lò nóng hơn', max: 8, base: 120, k: 1.8, show: (l) => `${ovenT(l).toFixed(1)} giây/bánh` },
   { id: 'farmSpd', tab: 'kitchen', name: 'Phân bón cho ruộng', need: 'farm', max: 5, base: 300, k: 1.9, show: (l) => `lúa lớn nhanh hơn ${l * 25}%` },
+  { id: 'sideAuto', tab: 'kitchen', name: 'Máy món phụ tự động', need: 'drink', max: 1, base: 1200, k: 1, show: (l) => (l ? 'tự làm, không cần người đứng' : 'phải có người đứng ở máy') },
   { id: 'machine', tab: 'kitchen', name: 'Máy món phụ nhanh hơn', need: 'drink', max: 5, base: 250, k: 1.9, show: (l) => `nhanh hơn ${l * 25}%` },
   { id: 'price', tab: 'menu', name: 'Công thức pizza', max: 15, base: 90, k: 1.6, show: (l, s) => `${RECIPES[tierOf(l)]}, ${s.priceAt(l)} xu` },
   { id: 'side', tab: 'menu', name: 'Món phụ ngon hơn', need: 'drink', max: 6, base: 300, k: 1.9, show: (l) => `giá món phụ +${l * 25}%` },
@@ -191,7 +192,7 @@ export class Sim {
     const u = UP[id]; const k = this.lv(id) + 1;
     const n = id === 'price' ? RECIPE_NEED[tierOf(k)] : id === 'mixer' && k > MIX_CAP ? 'mill' : u.need;
     if (n && !this.has(n)) return n;
-    const lvNeed = shopNeed(u.max, k);
+    const lvNeed = id === 'sideAuto' ? 3 : shopNeed(u.max, k);
     return k <= u.max && this.shopLv < lvNeed ? 'shop:' + lvNeed : null;
   }
   dishLocked(id) { return !this.has('table2') ? 'table2' : DISH[id].lv > this.shopLv ? 'shop:' + DISH[id].lv : null; }
@@ -586,9 +587,10 @@ export class Sim {
       o.on = o.in.n > 0 && o.out.n < o.out.max;
       if (o.on && (o.t += dt) >= ovenT(this.lv('oven'))) { o.t = 0; o.in.n--; o.out.n++; this.stat.made++; this.emit('made', { item: 'pizza', at: o.out }); }
     }
-    // Máy món phụ tự làm
+    // Máy món phụ: phải có người đứng ở máy (người chơi hoặc phục vụ bàn) mới làm
     for (const s of this.sides) {
-      s.on = s.out.n < s.out.max;
+      s.manned = this.lv('sideAuto') > 0 || this.here.has(s) || this.staff.some((a) => a.kind === 'waiter' && a.at === s);
+      s.on = s.manned && s.out.n < s.out.max;
       if (s.on && (s.t += dt * (1 + 0.25 * this.lv('machine'))) >= s.dish.t) { s.t = 0; s.out.n++; }
     }
     // Băng chuyền
@@ -777,13 +779,21 @@ export class Sim {
         for (const t of this.tables) for (const s of t.seats) { const c = s.who; if (c && c.state === 'eat' && c.side && !c.sideOk && (!best || c.sideT < best.sideT)) best = c; }
         const m = best && this.sides.find((q) => q.id === best.side);
         if (a.n && (!m || a.item !== m.id)) { a.state = 'serve'; return; }
-        if (!m) { if (this.walk(a, -6.6, 3, dt)) a.dir = Math.PI / 2; return; }
+        a.at = null;
+        if (!m) { // rảnh: đứng làm sẵn ở máy còn ít món nhất
+          const idle = [...this.sides].sort((x, y) => x.out.n - y.out.n)[0];
+          if (!idle) { if (this.walk(a, -6.6, 3, dt)) a.dir = Math.PI / 2; return; }
+          if (this.walk(a, -7.6, idle.dish.z, dt)) { a.dir = -Math.PI / 2; a.at = idle; a.busy = idle.on; }
+          return;
+        }
         if (this.walk(a, -7.6, m.dish.z, dt)) {
+          a.at = m; a.busy = m.on;
           a.dir = -Math.PI / 2; this.take(a, m.out);
-          if (a.n >= Math.min(this.capOf(a), this.sideOrders(m.id)) || (a.n && !m.out.n)) a.state = 'serve';
+          if (a.n >= Math.min(this.capOf(a), this.sideOrders(m.id))) a.state = 'serve';
         }
         return;
       }
+      a.at = null; a.busy = false;
       if (!a.n) { a.state = 'fetch'; return; }
       const t = this.tables.find((q) => q.seats.some((s) => s.who && s.who.state === 'eat' && s.who.side === a.item && !s.who.sideOk));
       if (!t) { if ((a.idle = (a.idle || 0) + dt) > 4 && this.walk(a, -7.4, 1.2, dt)) this.dump(a); return; }
@@ -863,6 +873,10 @@ export class Sim {
           return t ? at('Mang tới khách đang gọi món', t.x, t.z) : { text: 'Chưa ai gọi món này' };
         }
         if (p.item === 'wheat' && mill) return at('Đổ lúa vào cối xay', mill.zone.x, mill.zone.z);
+        if (!p.n && !this.lv('sideAuto') && !this.has('waiter')) {
+          const m = this.sides.find((q) => !q.out.n && this.sideOrders(q.id) > 0);
+          if (m) return at(`Đứng ở máy ${m.dish.name.toLowerCase()} để làm món`, m.zone.x, m.zone.z);
+        }
         if (mixer.starved && !this.has('farmer')) {
           const f = this.fields[0];
           return at('Hết bột xay! Ra ruộng lấy lúa mì', f.zone.x, f.zone.z);
