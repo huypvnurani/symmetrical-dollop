@@ -74,6 +74,7 @@ const PAD = Object.fromEntries(PADS.map((p) => [p.id, p]));
 export const SHOP_LV = [0, 3, 7, 11, 16, 22]; // cần mở bao nhiêu ô/món để lên cấp 1…6
 export const shopNeed = (max, k) => Math.min(SHOP_LV.length, 1 + Math.floor((k - 1) * SHOP_LV.length / max));
 
+const MIX_T = 1.0; // giây nhào ra 1 phần bột
 const ovenT = (l) => 1.5 * 0.88 ** l;
 const tripT = (l) => 18 * 0.85 ** l;
 // Nội thất: mỗi cấp cộng độ vui lúc khách vào. Ngoại thất: mỗi cấp thêm % khách.
@@ -85,7 +86,7 @@ export const TABS = [['kitchen', 'Bếp'], ['menu', 'Thực đơn'], ['staff', '
 const vui = (id) => (l) => (l ? `khách vui hơn +${l * INSIDE[id]}` : 'chưa có');
 const dong = (id) => (l) => (l ? `thêm ${Math.round(l * OUTSIDE[id] * 100)}% khách` : 'chưa có');
 export const UPGRADES = [
-  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào khoẻ hơn', max: 6, base: 80, k: 1.85, show: (l) => `${(1 / (0.6 * 0.85 ** l)).toFixed(1)} bột mỗi giây` },
+  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào khoẻ hơn', max: 6, base: 80, k: 1.85, show: (l) => `${(MIX_T * 0.85 ** l).toFixed(1)} giây/bột` },
   { id: 'prepSpd', tab: 'kitchen', name: 'Bàn topping rộng hơn', max: 6, base: 100, k: 1.85, show: (l) => `phủ nhanh hơn ${l * 18}%` },
   { id: 'oven', tab: 'kitchen', name: 'Lò nóng hơn', max: 8, base: 120, k: 1.8, show: (l) => `${ovenT(l).toFixed(1)} giây/bánh` },
   { id: 'farmSpd', tab: 'kitchen', name: 'Phân bón cho ruộng', need: 'farm', max: 5, base: 300, k: 1.9, show: (l) => `lúa lớn nhanh hơn ${l * 25}%` },
@@ -558,7 +559,7 @@ export class Sim {
     const mix = (this.here.has(mixer) ? 1 : 0) + (this.has('mixerAuto') ? 1 : 0);
     mixer.on = mix > 0 && mixer.out.n < mixer.out.max && flourOk;
     mixer.starved = mix > 0 && !flourOk;
-    if (mixer.on && (mixer.t += dt * mix) >= 0.6 * 0.85 ** this.lv('mixer')) {
+    if (mixer.on && (mixer.t += dt * mix) >= MIX_T * 0.85 ** this.lv('mixer')) {
       mixer.t = 0; mixer.out.n++;
       if (mill) { if (mixer.use <= 0) { mixer.in.n--; mixer.use = 3; } mixer.use--; }
       this.emit('made', { item: 'dough', at: mixer.out });
