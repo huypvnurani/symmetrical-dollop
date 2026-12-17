@@ -70,6 +70,7 @@ export const PADS = [
   { id: 'manager', lv: 6, name: 'Quản lý', cost: 6000, at: [10, 6.6] },
 ];
 const PAD = Object.fromEntries(PADS.map((p) => [p.id, p]));
+const PAD_CHOICES = 3; // số ô được chọn cùng lúc
 // Cấp tiệm: mở càng nhiều ô/món thì tiệm càng lên cấp; nâng cấp cao phải chờ tiệm đủ cấp
 export const SHOP_LV = [0, 3, 7, 11, 16, 22]; // cần mở bao nhiêu ô/món để lên cấp 1…6
 export const shopNeed = (max, k) => Math.min(SHOP_LV.length, 1 + Math.floor((k - 1) * SHOP_LV.length / max));
@@ -200,9 +201,17 @@ export class Sim {
     return a.kind === 'customer' ? 3.2 : 3.4 * (1 + 0.08 * this.lv('staff'));
   }
   padReady(p) { return !this.has(p.id) && (p.id === 'table2' || this.has('table2')) && (p.need || []).every((n) => this.has(n)); }
-  openPads() { const l = this.shopLv; return PADS.filter((p) => p.lv <= l && this.padReady(p)); }
-  // Ô của cấp tiệm kế tiếp: hiện mờ trên sàn để biết sắp mở được gì
-  nextPads() { const l = this.shopLv + 1; return PADS.filter((p) => p.lv === l && this.padReady(p)); }
+  // Mỗi đợt chỉ cho chọn tối đa PAD_CHOICES ô: ô đang trả dở trước, rồi tới ô rẻ hơn
+  openPads() {
+    const l = this.shopLv;
+    return PADS.filter((p) => p.lv <= l && this.padReady(p))
+      .sort((a, b) => !!this.paid[b.id] - !!this.paid[a.id] || a.cost - b.cost).slice(0, PAD_CHOICES);
+  }
+  // Ô của cấp tiệm kế tiếp: hiện mờ trên sàn (chỉ khi còn chỗ trong 3 ô) để biết sắp mở được gì
+  nextPads() {
+    const left = PAD_CHOICES - this.openPads().length; const l = this.shopLv + 1;
+    return left > 0 ? PADS.filter((p) => p.lv === l && this.padReady(p)).sort((a, b) => a.cost - b.cost).slice(0, left) : [];
+  }
   nextUnlocks() { const l = this.shopLv + 1; return [...PADS.filter((p) => p.lv === l && !this.has(p.id)), ...DISHES.filter((d) => d.lv === l && !this.has(d.id))]; }
   get cashPiles() { return [this.counterCash, ...this.tables.map((t) => t.cash), ...(this.deliv ? [this.deliv.cash] : []), ...(this.lot ? [this.lot.cash] : [])]; }
   get title() { return this.name || 'YuhPizza'; }
