@@ -491,10 +491,10 @@ export class View {
       u.arms[0].rotation.x = carry ? -1.35 : sit || work ? -1.1 + Math.sin(t * 9 + u.ph) * 0.35 : -sw;
       u.arms[1].rotation.x = carry ? -1.35 : sit || work ? -1.1 - Math.sin(t * 9 + u.ph) * 0.35 : sw;
       if (u.icon) {
-        // Đang chờ món phụ → hiện món; đang xếp hàng hoặc bỏ về → hiện mặt theo độ vui
+        // Đang ngồi chờ món phụ → hiện món; xếp hàng hoặc đứng dậy ra về → hiện mặt theo độ vui
         const want = a.state === 'eat' && a.side && !a.sideOk;
         const head = sim.queue[0] === a && a.ready; // người đầu hàng đã có bong bóng số bánh
-        u.icon.visible = want || ((a.state === 'queue' && !head) || a.angry);
+        u.icon.visible = want || (a.state === 'queue' && !head) || a.state === 'leave' || a.angry;
         if (u.icon.visible) {
           const key = want ? 'd:' + a.side : moodKey(a.mood);
           if (u.iconKey !== key) { u.iconKey = key; u.icon.material.map = this.headTex(key); u.icon.material.needsUpdate = true; }
