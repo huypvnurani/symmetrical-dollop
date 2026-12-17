@@ -1,5 +1,5 @@
 import { registerPWA } from './pwa.js';
-import { Sim, UPGRADES, DISHES, TABS, PADS, newSave, branchName } from './sim.js';
+import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, branchName, cleanName } from './sim.js';
 import { View } from './view.js';
 import { play, unlockSound, soundOn, setSound } from './sound.js';
 import { newCode, showCode, cleanCode, pull, push } from './cloud.js';
@@ -122,7 +122,10 @@ function showUpgrades() {
 $('btnUp').onclick = () => { unlockSound(); showUpgrades(); };
 
 function showMenu() {
-  openSheet('menu', 'Tiệm của bạn', `
+  openSheet('menu', sim.title, `
+    <form id="nameForm" class="flex gap-2"><input id="nameInput" aria-label="Tên tiệm" maxlength="${NAME_MAX}" autocomplete="off" value="${esc(sim.name)}" placeholder="Đặt tên tiệm của bạn" class="flex-1 min-w-0 rounded-xl border border-[#d8c09c] bg-white px-3 h-12 font-semibold" />
+      <button class="h-12 px-5 rounded-xl bg-[#2f8a45] text-white font-semibold active:opacity-80">Lưu tên</button></form>
+    <p id="nameMsg" class="mt-1 mb-3 text-sm text-[#2f7a3f]" role="status"></p>
     <p class="text-[#3a2018]">Đã phục vụ <b>${sim.served.toLocaleString('vi')}</b> khách, kiếm được <b>${sim.earned.toLocaleString('vi')}</b> xu.</p>
     <p class="mt-4 text-sm text-[#7a5f4c]">Mã tiệm</p>
     <div class="flex items-center gap-2"><code class="flex-1 text-lg font-bold text-[#3a2018]">${showCode(code)}</code>
@@ -159,7 +162,12 @@ $('sheetBody').addEventListener('click', async (e) => {
   }
 });
 $('sheetBody').addEventListener('submit', async (e) => {
-  e.preventDefault(); const c = cleanCode($('codeInput').value); const msg = $('codeMsg');
+  e.preventDefault();
+  if (e.target.id === 'nameForm') {
+    sim.name = cleanName($('nameInput').value); $('nameInput').value = sim.name;
+    $('sheetTitle').textContent = sim.title; $('nameMsg').textContent = sim.name ? 'Đã đổi tên tiệm' : 'Đã bỏ tên, dùng tên mặc định';
+    view.buildDecor(); saveLocal(); pushed = -1; sync(); return;
+  } const c = cleanCode($('codeInput').value); const msg = $('codeMsg');
   if (!c) { msg.textContent = 'Mã gồm 12 chữ và số, ví dụ ABCD-EFGH-2345.'; return; }
   msg.textContent = 'Đang tìm tiệm…';
   try {

@@ -110,14 +110,16 @@ const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 const pile = (item, max, x, y, z, cols = 1) => ({ item, max, n: 0, x, y, z, cols });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export const newSave = () => ({ v: 2, money: 0, earned: 0, earnedHere: 0, served: 0, cleaned: 0, rate: 0, tut: 0, rating: 60, branch: 0, unlocked: [], paid: {}, up: {}, at: 0 });
+export const NAME_MAX = 24;
+export const cleanName = (v) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+export const newSave = () => ({ v: 2, name: '', money: 0, earned: 0, earnedHere: 0, served: 0, cleaned: 0, rate: 0, tut: 0, rating: 60, branch: 0, unlocked: [], paid: {}, up: {}, at: 0 });
 
 export class Sim {
   constructor(save, now = Date.now()) {
     const s = { ...newSave(), ...save };
     this.money = s.money; this.earned = s.earned; this.served = s.served; this.cleaned = s.cleaned;
     this.earnedHere = save && save.earnedHere != null ? s.earnedHere : s.earned; // bản cũ: cả tiệm là chi nhánh đầu
-    this.rate = s.rate; this.tut = s.tut; this.rating = s.rating; this.branch = s.branch;
+    this.rate = s.rate; this.tut = s.tut; this.rating = s.rating; this.branch = s.branch; this.name = cleanName(s.name);
     this.unlocked = new Set(s.unlocked.filter((id) => PAD[id] || DISH[id]));
     this.paid = { ...s.paid }; this.up = { ...s.up };
     this.time = 0; this.events = []; this.nextId = 1; this.rateAcc = 0; this.rateT = 0;
@@ -184,6 +186,7 @@ export class Sim {
   }
   openPads() { return PADS.filter((p) => !this.has(p.id) && (p.id === 'table2' || this.has('table2')) && (p.need || []).every((n) => this.has(n))); }
   get cashPiles() { return [this.counterCash, ...this.tables.map((t) => t.cash), ...(this.deliv ? [this.deliv.cash] : []), ...(this.lot ? [this.lot.cash] : [])]; }
+  get title() { return this.name || 'YuhPizza'; }
   get branchGoal() { return 25000 * 2 ** this.branch; }
   walkable(x, z) {
     const z1 = (this.has('yard') ? FLOOR.yardZ1 : FLOOR.z1) - 0.3;
@@ -193,14 +196,14 @@ export class Sim {
   toSave(now = Date.now()) {
     const loose = this.cashPiles.reduce((s, c) => s + c.n, 0); // tiền chưa nhặt vẫn là của mình
     return {
-      v: 2, money: this.money + loose, earned: this.earned, earnedHere: this.earnedHere, served: this.served, cleaned: this.cleaned,
+      v: 2, name: this.name, money: this.money + loose, earned: this.earned, earnedHere: this.earnedHere, served: this.served, cleaned: this.cleaned,
       rate: Math.round(this.rate * 100) / 100, tut: this.tut, rating: Math.round(this.rating * 10) / 10, branch: this.branch,
       unlocked: [...this.unlocked], paid: { ...this.paid }, up: { ...this.up }, at: now,
     };
   }
   // Bản lưu cho chi nhánh mới: giữ tổng tiền đã kiếm và số chi nhánh, còn lại làm lại từ đầu
   branchSave() {
-    return { ...newSave(), money: 100, earned: this.earned, served: this.served, cleaned: this.cleaned, tut: 7, branch: this.branch + 1 };
+    return { ...newSave(), name: this.name, money: 100, earned: this.earned, served: this.served, cleaned: this.cleaned, tut: 7, branch: this.branch + 1 };
   }
 
   emit(type, data) { this.events.push({ type, ...data }); }

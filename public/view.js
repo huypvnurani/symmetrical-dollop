@@ -30,6 +30,8 @@ function coinIcon(ctx, x, y, r) {
   ctx.fillStyle = '#e09a12'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
   ctx.fillStyle = '#ffd04a'; ctx.beginPath(); ctx.arc(x, y, r * 0.74, 0, 7); ctx.fill();
 }
+// Thu nhỏ chữ cho vừa bề ngang
+function fitText(ctx, text, size, maxW) { font(ctx, size); while (size > 20 && ctx.measureText(text).width > maxW) font(ctx, --size); }
 const moodKey = (m) => (m >= 70 ? 'happy' : m >= 40 ? 'ok' : 'sad');
 const MOOD_COL = { happy: '#3fae55', ok: '#f2b632', sad: '#e2513c' };
 // Mặt khách vẽ bằng canvas (không dùng emoji)
@@ -209,8 +211,16 @@ export class View {
   // Trang trí theo cấp nội thất / ngoại thất
   buildDecor() {
     const sim = this.sim; const d = this.decor; const lv = (id) => sim.lv(id);
-    d.clear(); this.mascots = [];
+    d.traverse((o) => { if (o.material?.map) o.material.map.dispose(); }); d.clear(); this.mascots = [];
     const add = (o, x, z, ry = 0) => { o.position.x = x; o.position.z = z; o.rotation.y = ry; d.add(o); return o; };
+    // Bảng tên tiệm trên tường bếp
+    const nameTex = canvasTex(1024, 192, (ctx) => {
+      ctx.fillStyle = '#3a2018'; ctx.beginPath(); ctx.roundRect(8, 8, 1008, 176, 40); ctx.fill();
+      ctx.lineWidth = 10; ctx.strokeStyle = '#ffc22e'; ctx.stroke();
+      ctx.fillStyle = '#fff'; fitText(ctx, sim.title, 112, 940); ctx.fillText(sim.title, 512, 100);
+    }); nameTex.userData.redraw();
+    const nameBoard = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.2), new THREE.MeshBasicMaterial({ map: nameTex, transparent: true }));
+    nameBoard.position.set(1, 3.05, -9.05); d.add(nameBoard);
     // Đèn treo
     if (lv('lamp')) for (const t of sim.tables) add(M.lamp(), t.x, t.z).position.y = 0.4;
     if (lv('lamp') >= 2) for (const [x, z] of [[1, -1.6], [-1.5, -3], [6, -3]]) add(M.lamp(), x, z).position.y = 0.4;
@@ -225,7 +235,7 @@ export class View {
       const tex = canvasTex(512, 200, (ctx) => {
         ctx.fillStyle = '#d9432f'; ctx.beginPath(); ctx.roundRect(6, 6, 500, 188, 36); ctx.fill();
         ctx.lineWidth = 10; ctx.strokeStyle = lv('sign') >= 3 ? '#ffd23f' : '#fff'; ctx.stroke();
-        ctx.fillStyle = '#fff'; font(ctx, 92); ctx.fillText('YuhPizza', 256, 86); font(ctx, 38); ctx.fillStyle = '#ffe9a0'; ctx.fillText(branchName(sim.branch), 256, 154);
+        ctx.fillStyle = '#fff'; fitText(ctx, sim.title, 92, 460); ctx.fillText(sim.title, 256, 86); font(ctx, 38); ctx.fillStyle = '#ffe9a0'; ctx.fillText(branchName(sim.branch), 256, 154);
       }); tex.userData.redraw();
       const post = add(M.signBoard(), 13.9, -1.2, Math.PI / 4); post.scale.setScalar(0.8 + lv('sign') * 0.25);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.2), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
