@@ -590,7 +590,10 @@ export class Sim {
     // Máy món phụ: phải có người đứng ở máy (người chơi hoặc phục vụ bàn) mới làm
     for (const s of this.sides) {
       s.manned = this.lv('sideAuto') > 0 || this.here.has(s) || this.staff.some((a) => a.kind === 'waiter' && a.at === s);
-      s.on = s.manned && s.out.n < s.out.max;
+      // Chỉ làm khi còn khách gọi mà chưa có món (trừ phần đã làm sẵn và đang cầm trên tay)
+      const held = [this.player, ...this.staff].reduce((n, a) => n + (a.item === s.id ? a.n : 0), 0);
+      s.want = this.sideOrders(s.id) - s.out.n - held;
+      s.on = s.manned && s.want > 0 && s.out.n < s.out.max;
       if (s.on && (s.t += dt * (1 + 0.25 * this.lv('machine'))) >= s.dish.t) { s.t = 0; s.out.n++; }
     }
     // Băng chuyền
@@ -780,8 +783,8 @@ export class Sim {
         const m = best && this.sides.find((q) => q.id === best.side);
         if (a.n && (!m || a.item !== m.id)) { a.state = 'serve'; return; }
         a.at = null;
-        if (!m) { // rảnh: đứng làm sẵn ở máy còn ít món nhất
-          const idle = [...this.sides].sort((x, y) => x.out.n - y.out.n)[0];
+        if (!m) { // rảnh: về chỗ đứng chờ khách gọi món
+          const idle = this.sides.find((q) => q.want > 0);
           if (!idle) { if (this.walk(a, -6.6, 3, dt)) a.dir = Math.PI / 2; return; }
           if (this.walk(a, -7.6, idle.dish.z, dt)) { a.dir = -Math.PI / 2; a.at = idle; a.busy = idle.on; }
           return;
