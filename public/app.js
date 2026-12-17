@@ -84,7 +84,7 @@ const NEED = { ...Object.fromEntries(PADS.map((p) => [p.id, p.name])), ...Object
 let tab = 'kitchen';
 const buyBtn = (attr, c, name, ok = true) => `<button ${attr} data-cost="${c}" ${!ok || sim.money < c ? 'disabled' : ''} class="w-24 h-12 shrink-0 rounded-xl bg-[#2f8a45] text-white font-bold tabular-nums active:opacity-80 disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(name)}, ${c} xu">${fmt(c)} xu</button>`;
 const row = (title, sub, right) => `<li class="flex items-center gap-3 py-3 border-b border-[#ecd9bc] last:border-0"><div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018]">${title}</p><p class="text-sm text-[#7a5f4c]">${sub}</p></div>${right}</li>`;
-const lockNote = (n) => `<span class="w-24 shrink-0 text-center text-xs font-semibold text-[#8a6a55]">Cần mở ${esc(NEED[n] || n)}</span>`;
+const lockNote = (n) => `<span class="w-24 shrink-0 text-center text-xs font-semibold text-[#8a6a55]">${n.startsWith('shop:') ? `Cần tiệm cấp ${n.slice(5)}` : `Cần mở ${esc(NEED[n] || n)}`}</span>`;
 // Nhận xét nhanh: đang dư bánh hay thiếu bánh → nên nâng mục nào
 function advice() {
   const st = sim.stat; const pile = sim.counter.in.n + sim.ovens.reduce((a, o) => a + o.out.n, 0);
@@ -131,12 +131,13 @@ function showUpgrades() {
     });
     if (tab === 'menu') rows = rows.concat(DISHES.map((d) => sim.has(d.id)
       ? row(esc(d.name), `Đang bán, ${sim.sidePrice(d.id)} xu/phần`, '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>')
-      : row('Món mới: ' + esc(d.name), `Thêm máy ${esc(d.name.toLowerCase())}, khách ngồi ăn sẽ gọi thêm, mang tới bàn để bán`, sim.dishLocked(d.id) ? lockNote('table2') : buyBtn(`data-dish="${d.id}"`, d.cost, d.name))));
+      : row('Món mới: ' + esc(d.name), `Thêm máy ${esc(d.name.toLowerCase())}, khách ngồi ăn sẽ gọi thêm, mang tới bàn để bán`, sim.dishLocked(d.id) ? lockNote(sim.dishLocked(d.id)) : buyBtn(`data-dish="${d.id}"`, d.cost, d.name))));
     body = `<ul>${rows.join('')}</ul>`;
   }
   const stars = sim.stars.toFixed(1);
   openSheet('up', 'Nâng cấp', `
-    <div class="rounded-2xl bg-[#f3e2c6] px-3 py-2 text-sm text-[#3a2018]"><b>${stars} sao</b> · ${advice()}</div>
+    <div class="rounded-2xl bg-[#3a2018] px-3 py-2 text-sm text-white"><b>Tiệm cấp ${sim.shopLv}</b>${sim.shopNext ? ` · mở thêm ${sim.shopNext} ô nữa (bàn, máy, nhân viên, món mới…) để lên cấp ${sim.shopLv + 1}.<br><span class="text-[#ffd98a]">Cấp ${sim.shopLv + 1} mở khoá: ${esc([...new Set(sim.nextUnlocks().map((q) => q.name))].join(', '))} và nâng cấp cao hơn</span>` : ' · cấp cao nhất'}</div>
+    <div class="mt-2 rounded-2xl bg-[#f3e2c6] px-3 py-2 text-sm text-[#3a2018]"><b>${stars} sao</b> · ${advice()}</div>
     <div role="tablist" class="mt-3 -mx-5 px-5 flex gap-2 overflow-x-auto pb-1">${tabs}</div>
     <div class="mt-1">${body}</div>`);
 }

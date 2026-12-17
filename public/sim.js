@@ -34,42 +34,45 @@ export const branchName = (b) => BRANCHES[b % BRANCHES.length] + (b >= BRANCHES.
 
 // Món phụ: mua máy trong mục Thực đơn, khách ngồi ăn sẽ gọi thêm, phải mang tới tận bàn
 export const DISHES = [
-  { id: 'drink', name: 'Nước ngọt', cost: 250, price: 3, z: 3.6, t: 3 },
-  { id: 'icecream', name: 'Kem', cost: 900, price: 5, z: 5.4, t: 4 },
-  { id: 'chicken', name: 'Gà rán', cost: 2200, price: 8, z: 7.2, t: 5 },
+  { id: 'drink', lv: 2, name: 'Nước ngọt', cost: 250, price: 3, z: 3.6, t: 3 },
+  { id: 'icecream', lv: 3, name: 'Kem', cost: 900, price: 5, z: 5.4, t: 4 },
+  { id: 'chicken', lv: 5, name: 'Gà rán', cost: 2200, price: 8, z: 7.2, t: 5 },
 ];
 const DISH = Object.fromEntries(DISHES.map((d) => [d.id, d]));
 
 // Ô mở khoá trên sàn. Chỉ cần mở bàn thứ 2 (hướng dẫn), sau đó mua theo thứ tự nào cũng được.
 export const PADS = [
-  { id: 'table2', name: 'Bàn ăn', cost: 30, at: [1, 5.5] },
-  { id: 'cashier', name: 'Thu ngân', cost: 45, at: [3.8, -1.3] },
-  { id: 'mixerAuto', name: 'Máy nhào', cost: 60, at: [-8.6, -2.9] },
-  { id: 'chef', name: 'Đầu bếp', cost: 90, at: [-3.9, -2.6] },
-  { id: 'table3', name: 'Bàn ăn', cost: 110, at: [6, 5.5] },
-  { id: 'cleaner', name: 'Dọn bàn', cost: 150, at: [-5.2, 1.4] },
-  { id: 'belt1', name: 'Băng chuyền', cost: 220, at: [-3.9, -5.9] },
-  { id: 'runner', name: 'Bưng bánh', cost: 320, at: [6.4, -1.3] },
-  { id: 'guard', name: 'Người giữ xe', cost: 350, at: [20.4, -2.6], need: ['parking'] },
-  { id: 'farm', name: 'Ruộng lúa mì', cost: 400, at: [-18, -5.5] },
-  { id: 'waiter', name: 'Phục vụ bàn', cost: 400, at: [-6.6, 3], need: ['drink'] },
-  { id: 'belt2', name: 'Băng chuyền', cost: 480, at: [1.2, -5.9] },
-  { id: 'parking', name: 'Bãi giữ xe', cost: 500, at: [22.8, 2.6] },
-  { id: 'farmer', name: 'Nông dân', cost: 500, at: [-14.4, -1.4], need: ['mill'] },
-  { id: 'mill', name: 'Cối xay bột', cost: 600, at: [-12.2, -6.6], need: ['farm'] },
-  { id: 'oven2', name: 'Lò nướng', cost: 700, at: [8, -5.4] },
-  { id: 'delivery', name: 'Giao hàng', cost: 900, at: [10.9, -6.3] },
-  { id: 'yard', name: 'Mở sân', cost: 1500, at: [-1.5, 7.4], need: ['table3'] },
-  { id: 'table4', name: 'Bàn ăn', cost: 1200, at: [-4, 11], need: ['yard'] },
-  { id: 'farm2', name: 'Ruộng lúa mì', cost: 1600, at: [-18, 2], need: ['farm'] },
-  { id: 'table5', name: 'Bàn ăn', cost: 1800, at: [1, 11], need: ['yard'] },
-  { id: 'cleaner2', name: 'Dọn bàn', cost: 2200, at: [-5.2, -0.8], need: ['cleaner'] },
-  { id: 'bike2', name: 'Xe giao 2', cost: 2400, at: [10.6, -2.1], need: ['delivery'] },
-  { id: 'runner2', name: 'Bưng bánh', cost: 2800, at: [8.4, -0.5], need: ['runner'] },
-  { id: 'table6', name: 'Bàn ăn', cost: 3500, at: [6, 11], need: ['yard'] },
-  { id: 'manager', name: 'Quản lý', cost: 6000, at: [10, 6.6] },
+  { id: 'table2', lv: 1, name: 'Bàn ăn', cost: 30, at: [1, 5.5] },
+  { id: 'cashier', lv: 1, name: 'Thu ngân', cost: 45, at: [3.8, -1.3] },
+  { id: 'mixerAuto', lv: 1, name: 'Máy nhào', cost: 60, at: [-8.6, -2.9] },
+  { id: 'chef', lv: 1, name: 'Đầu bếp', cost: 90, at: [-3.9, -2.6] },
+  { id: 'table3', lv: 1, name: 'Bàn ăn', cost: 110, at: [6, 5.5] },
+  { id: 'cleaner', lv: 1, name: 'Dọn bàn', cost: 150, at: [-5.2, 1.4] },
+  { id: 'belt1', lv: 2, name: 'Băng chuyền', cost: 220, at: [-3.9, -5.9] },
+  { id: 'runner', lv: 2, name: 'Bưng bánh', cost: 320, at: [6.4, -1.3] },
+  { id: 'guard', lv: 2, name: 'Người giữ xe', cost: 350, at: [20.4, -2.6], need: ['parking'] },
+  { id: 'farm', lv: 3, name: 'Ruộng lúa mì', cost: 400, at: [-18, -5.5] },
+  { id: 'waiter', lv: 2, name: 'Phục vụ bàn', cost: 400, at: [-6.6, 3], need: ['drink'] },
+  { id: 'belt2', lv: 3, name: 'Băng chuyền', cost: 480, at: [1.2, -5.9] },
+  { id: 'parking', lv: 2, name: 'Bãi giữ xe', cost: 500, at: [22.8, 2.6] },
+  { id: 'farmer', lv: 4, name: 'Nông dân', cost: 500, at: [-14.4, -1.4], need: ['mill'] },
+  { id: 'mill', lv: 4, name: 'Cối xay bột', cost: 600, at: [-12.2, -6.6], need: ['farm'] },
+  { id: 'oven2', lv: 3, name: 'Lò nướng', cost: 700, at: [8, -5.4] },
+  { id: 'delivery', lv: 3, name: 'Giao hàng', cost: 900, at: [10.9, -6.3] },
+  { id: 'yard', lv: 4, name: 'Mở sân', cost: 1500, at: [-1.5, 7.4], need: ['table3'] },
+  { id: 'table4', lv: 4, name: 'Bàn ăn', cost: 1200, at: [-4, 11], need: ['yard'] },
+  { id: 'farm2', lv: 5, name: 'Ruộng lúa mì', cost: 1600, at: [-18, 2], need: ['farm'] },
+  { id: 'table5', lv: 5, name: 'Bàn ăn', cost: 1800, at: [1, 11], need: ['yard'] },
+  { id: 'cleaner2', lv: 4, name: 'Dọn bàn', cost: 2200, at: [-5.2, -0.8], need: ['cleaner'] },
+  { id: 'bike2', lv: 4, name: 'Xe giao 2', cost: 2400, at: [10.6, -2.1], need: ['delivery'] },
+  { id: 'runner2', lv: 5, name: 'Bưng bánh', cost: 2800, at: [8.4, -0.5], need: ['runner'] },
+  { id: 'table6', lv: 6, name: 'Bàn ăn', cost: 3500, at: [6, 11], need: ['yard'] },
+  { id: 'manager', lv: 6, name: 'Quản lý', cost: 6000, at: [10, 6.6] },
 ];
 const PAD = Object.fromEntries(PADS.map((p) => [p.id, p]));
+// Cấp tiệm: mở càng nhiều ô/món thì tiệm càng lên cấp; nâng cấp cao phải chờ tiệm đủ cấp
+export const SHOP_LV = [0, 3, 7, 11, 16, 22]; // cần mở bao nhiêu ô/món để lên cấp 1…6
+export const shopNeed = (max, k) => Math.min(SHOP_LV.length, 1 + Math.floor((k - 1) * SHOP_LV.length / max));
 
 const ovenT = (l) => 1.5 * 0.88 ** l;
 const tripT = (l) => 18 * 0.85 ** l;
@@ -176,18 +179,27 @@ export class Sim {
     return ['mixerAuto', 'belt1', 'chef', 'belt2', 'runner', 'cashier', 'cleaner'].every((i) => this.has(i)) && (!this.has('mill') || this.has('farmer'));
   }
   upCost(id) { const u = UP[id]; const l = this.lv(id); return l >= u.max ? null : Math.round(u.base * u.k ** l / 5) * 5; }
-  // Còn thiếu gì mới mua được nâng cấp này (null = mua được)
+  get shopLv() { let l = 1; while (l < SHOP_LV.length && this.unlocked.size >= SHOP_LV[l]) l++; return l; }
+  get shopNext() { return this.shopLv < SHOP_LV.length ? SHOP_LV[this.shopLv] - this.unlocked.size : 0; } // còn mấy ô nữa lên cấp
+  // Còn thiếu gì mới mua được nâng cấp này (null = mua được; 'shop:3' = cần tiệm cấp 3)
   upLocked(id) {
-    if (id === 'price') { const n = RECIPE_NEED[tierOf(this.lv('price') + 1)]; return n && !this.has(n) ? n : null; }
-    const n = UP[id].need; return n && !this.has(n) ? n : null;
+    const u = UP[id]; const k = this.lv(id) + 1;
+    const n = id === 'price' ? RECIPE_NEED[tierOf(k)] : u.need;
+    if (n && !this.has(n)) return n;
+    const lvNeed = shopNeed(u.max, k);
+    return k <= u.max && this.shopLv < lvNeed ? 'shop:' + lvNeed : null;
   }
-  dishLocked() { return this.has('table2') ? null : 'table2'; }
+  dishLocked(id) { return !this.has('table2') ? 'table2' : DISH[id].lv > this.shopLv ? 'shop:' + DISH[id].lv : null; }
   capOf(a) { return a.kind === 'player' ? 4 + 2 * this.lv('cap') : 3 + this.lv('staff'); }
   speedOf(a) {
     if (a.kind === 'player') return 4.8 * (1 + 0.08 * this.lv('speed'));
     return a.kind === 'customer' ? 3.2 : 3.4 * (1 + 0.08 * this.lv('staff'));
   }
-  openPads() { return PADS.filter((p) => !this.has(p.id) && (p.id === 'table2' || this.has('table2')) && (p.need || []).every((n) => this.has(n))); }
+  padReady(p) { return !this.has(p.id) && (p.id === 'table2' || this.has('table2')) && (p.need || []).every((n) => this.has(n)); }
+  openPads() { const l = this.shopLv; return PADS.filter((p) => p.lv <= l && this.padReady(p)); }
+  // Ô của cấp tiệm kế tiếp: hiện mờ trên sàn để biết sắp mở được gì
+  nextPads() { const l = this.shopLv + 1; return PADS.filter((p) => p.lv === l && this.padReady(p)); }
+  nextUnlocks() { const l = this.shopLv + 1; return [...PADS.filter((p) => p.lv === l && !this.has(p.id)), ...DISHES.filter((d) => d.lv === l && !this.has(d.id))]; }
   get cashPiles() { return [this.counterCash, ...this.tables.map((t) => t.cash), ...(this.deliv ? [this.deliv.cash] : []), ...(this.lot ? [this.lot.cash] : [])]; }
   get title() { return this.name || 'YuhPizza'; }
   get branchGoal() { return 25000 * 2 ** this.branch; }

@@ -253,23 +253,31 @@ export class View {
 
   // ---------- ô mở khoá ----------
   syncPads() {
-    const open = new Set(this.sim.openPads().map((p) => p.id));
-    for (const [id, p] of this.pads) if (!open.has(id)) { this.world.remove(p.m); p.tex.dispose(); this.pads.delete(id); }
+    const sim = this.sim; const open = new Set(sim.openPads().map((p) => p.id)); const next = new Set(sim.nextPads().map((p) => p.id));
+    // Ô đổi trạng thái (khoá → mở) thì vẽ lại
+    for (const [id, p] of this.pads) if (!(open.has(id) || next.has(id)) || p.locked !== next.has(id)) { this.world.remove(p.m); p.tex.dispose(); this.pads.delete(id); }
     for (const pad of PADS) {
-      if (!open.has(pad.id) || this.pads.has(pad.id)) continue;
+      if (!(open.has(pad.id) || next.has(pad.id)) || this.pads.has(pad.id)) continue;
+      const locked = next.has(pad.id);
       const tex = canvasTex(256, 256, (ctx, left, k) => {
-        ctx.fillStyle = 'rgba(58,32,24,.72)'; ctx.beginPath(); ctx.roundRect(14, 14, 228, 228, 44); ctx.fill();
+        ctx.fillStyle = locked ? 'rgba(58,32,24,.45)' : 'rgba(58,32,24,.72)'; ctx.beginPath(); ctx.roundRect(14, 14, 228, 228, 44); ctx.fill();
         if (k > 0) { ctx.save(); ctx.clip(); ctx.fillStyle = '#3f9a52'; ctx.fillRect(14, 242 - 228 * k, 228, 228 * k); ctx.restore(); }
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.setLineDash([34, 20]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = locked ? 'rgba(255,255,255,.6)' : '#fff'; ctx.lineWidth = 8; ctx.setLineDash([34, 20]); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = '#fff'; let size = 42; font(ctx, size);
         while (ctx.measureText(pad.name).width > 200) font(ctx, --size);
         ctx.fillText(pad.name, 128, 92);
+        if (locked) { // ổ khoá vẽ tay + cấp cần có
+          ctx.strokeStyle = '#ffd98a'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(62, 150, 13, Math.PI, 0); ctx.stroke();
+          ctx.fillStyle = '#ffd98a'; ctx.fillRect(44, 150, 36, 28);
+          font(ctx, 36); ctx.fillText('Cấp ' + pad.lv, 152, 164);
+          return;
+        }
         font(ctx, 60); const tw = ctx.measureText(left).width; coinIcon(ctx, 128 - tw / 2 - 8, 158, 25); ctx.fillText(left, 128 + 24, 161);
       });
       // Xoay 45° để chữ thẳng với màn hình
       const m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 3), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
       m.rotation.set(-Math.PI / 2, 0, Math.PI / 4); m.position.set(pad.at[0], 0.03, pad.at[1]); this.world.add(m);
-      this.pads.set(pad.id, { m, tex, pad, shown: null });
+      this.pads.set(pad.id, { m, tex, pad, shown: null, locked });
     }
   }
 
@@ -403,6 +411,7 @@ export class View {
     // Ô mở khoá
     for (const [id, p] of this.pads) {
       const paid = sim.paid[id] || 0;
+      if (p.locked) { if (p.shown == null) { p.shown = 0; p.tex.userData.redraw(); p.m.scale.setScalar(0.85); p.m.material.opacity = 0.75; } continue; }
       if (p.shown !== paid) { p.shown = paid; p.tex.userData.redraw(String(p.pad.cost - paid), paid / p.pad.cost); }
       p.m.scale.setScalar(sim.activePad === id ? 1.1 : sim.money >= p.pad.cost - paid ? 1 + Math.sin(t * 5) * 0.035 : 0.94);
       p.m.material.opacity = sim.activePad === id || sim.money >= p.pad.cost - paid ? 1 : 0.72;
