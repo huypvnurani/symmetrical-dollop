@@ -8,6 +8,8 @@ export const FLOOR = { x0: -10, x1: 12, z0: -9, z1: 8.4, yardZ1: 14 };
 const DOOR = { x: 15, inZ: 1.7, outZ: 3.1 };
 const QUEUE_MAX = 7;
 const HAND_CD = 0.09;         // giây giữa 2 lần chuyền đồ
+const STOP_T = 0.25;          // đứng yên bao lâu trong vòng tròn thì bắt đầu làm
+const DWELL_T = 0.8;          // hoặc lững thững trong vòng tròn bao lâu (đi ngang qua thì không tính)
 const OFFLINE_MAX = 2 * 3600; // vắng mặt tính tối đa 2 giờ
 const MOOD0 = 50;             // độ vui lúc khách mới vào (0–100)
 
@@ -32,9 +34,9 @@ export const branchName = (b) => BRANCHES[b % BRANCHES.length] + (b >= BRANCHES.
 
 // Món phụ: mua máy trong mục Thực đơn, khách ngồi ăn sẽ gọi thêm, phải mang tới tận bàn
 export const DISHES = [
-  { id: 'drink', name: 'Nước ngọt', cost: 250, price: 3, z: 3.6, t: 1.1 },
-  { id: 'icecream', name: 'Kem', cost: 900, price: 5, z: 5.4, t: 1.4 },
-  { id: 'chicken', name: 'Gà rán', cost: 2200, price: 8, z: 7.2, t: 1.8 },
+  { id: 'drink', name: 'Nước ngọt', cost: 250, price: 3, z: 3.6, t: 3 },
+  { id: 'icecream', name: 'Kem', cost: 900, price: 5, z: 5.4, t: 4 },
+  { id: 'chicken', name: 'Gà rán', cost: 2200, price: 8, z: 7.2, t: 5 },
 ];
 const DISH = Object.fromEntries(DISHES.map((d) => [d.id, d]));
 
@@ -138,6 +140,7 @@ export class Sim {
     this.customers = []; this.queue = []; this.staff = []; this.spawnT = 0.5;
     this.player = this.agent('player', -3.6, 0.8);
     this.player.still = 0;
+    this.dwell = new Map(); this.here = new Set(); // chỗ người chơi đang đứng làm
 
     this.addOven(4); this.addTable(0);
     for (const id of this.unlocked) this.build(id);
@@ -234,7 +237,7 @@ export class Sim {
     else if (id === 'oven2') this.addOven(8);
     else if (DISH[id]) {
       const d = DISH[id];
-      this.sides.push({ id, dish: d, zone: { x: -7.9, z: d.z, r: 1.1 }, box: [-9.3, d.z, 1.2, 1.4], out: pile(id, 8, -8.75, 1.02, d.z), t: 0 });
+      this.sides.push({ id, dish: d, zone: { x: -7.9, z: d.z, r: 1.1 }, box: [-9.3, d.z, 1.2, 1.4], out: pile(id, 6, -8.75, 1.02, d.z), t: 0 });
     } else if (id === 'delivery') {
       this.deliv = { id: 'deliv', zone: { x: 10.9, z: -4.5, r: 1.2 }, box: [10.9, -6.3, 1.3, 1.9], in: pile('pizza', 14, 10.9, 1.0, -6.1),
         orders: [], orderT: 4, bikes: [], cash: { id: 'cashD', x: 9.4, z: -3.1, n: 0 } };
@@ -483,13 +486,20 @@ export class Sim {
     }
     if (!this.walkable(p.x, p.z)) { p.x = ox0; p.z = oz0; }
 
+    // Phải dừng lại trong vòng tròn mới làm việc, đi ngang qua thì thôi
+    this.here.clear();
+    for (const st of [...this.stations, ...this.tables, this.bin]) {
+      if (!this.inZone(p, st)) { this.dwell.delete(st); continue; }
+      const d = (this.dwell.get(st) || 0) + dt; this.dwell.set(st, d);
+      if (p.still >= STOP_T || d >= DWELL_T) this.here.add(st);
+    }
     for (const st of this.stations) {
-      if (!this.inZone(p, st)) continue;
+      if (!this.here.has(st)) continue;
       if (!(st.in && this.give(p, st.in)) && st.out) this.take(p, st.out);
     }
-    for (const t of this.tables) if (this.inZone(p, t)) { if (!this.serveSide(p, t)) this.cleanSeat(p, t); }
+    for (const t of this.tables) if (this.here.has(t)) { if (!this.serveSide(p, t)) this.cleanSeat(p, t); }
     // Thùng rác nhận mọi thứ, nhưng đồ còn dùng được thì phải đứng yên một lúc mới bỏ
-    if (this.inZone(p, this.bin) && (p.item === 'trash' || p.still > 1)) this.dump(p);
+    if (this.here.has(this.bin) && (p.item === 'trash' || p.still > 1)) this.dump(p);
 
     // Nhặt tiền
     for (const c of this.cashPiles) {
@@ -533,7 +543,7 @@ export class Sim {
     }
     // Nhào bột (có cối xay thì cần bột xay: 1 bao ra 3 phần bột)
     const flourOk = !mill || mixer.use > 0 || mixer.in.n > 0;
-    const mix = (this.inZone(p, mixer) ? 1 : 0) + (this.has('mixerAuto') ? 1 : 0);
+    const mix = (this.here.has(mixer) ? 1 : 0) + (this.has('mixerAuto') ? 1 : 0);
     mixer.on = mix > 0 && mixer.out.n < mixer.out.max && flourOk;
     mixer.starved = mix > 0 && !flourOk;
     if (mixer.on && (mixer.t += dt * mix) >= 0.6 * 0.85 ** this.lv('mixer')) {
@@ -543,7 +553,7 @@ export class Sim {
     }
     // Phủ topping
     const chef = this.staff.find((a) => a.kind === 'chef' && a.ready);
-    const cook = (this.inZone(p, prep) ? 1 : 0) + (chef ? 1 + 0.08 * this.lv('staff') : 0);
+    const cook = (this.here.has(prep) ? 1 : 0) + (chef ? 1 + 0.08 * this.lv('staff') : 0);
     prep.on = cook > 0 && prep.in.n > 0 && prep.out.n < prep.out.max;
     if (prep.on && (prep.t += dt * cook * (1 + 0.18 * this.lv('prepSpd'))) >= 0.7) { prep.t = 0; prep.in.n--; prep.out.n++; this.emit('made', { item: 'raw', at: prep.out }); }
     // Nướng
@@ -617,7 +627,7 @@ export class Sim {
     }
     // Phục vụ người đứng đầu
     const ct = this.counter; const head = this.queue[0];
-    const manned = this.inZone(this.player, ct) || this.staff.some((a) => a.kind === 'cashier' && a.ready);
+    const manned = this.here.has(ct) || this.staff.some((a) => a.kind === 'cashier' && a.ready);
     ct.manned = manned; ct.serveT -= dt;
     if (!head || !head.ready) return;
     if (head.got < head.want) {

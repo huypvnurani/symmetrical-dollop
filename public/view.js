@@ -376,7 +376,7 @@ export class View {
     for (const b of Object.values(this.belts)) b.userData.tick(t);
     for (const p of this.pops) { p.t += dt / 0.4; const k = Math.min(1, p.t); p.o.scale.setScalar(1 + Math.sin(k * Math.PI * 1.5) * 0.18 * (1 - k) - (1 - k) ** 3 * 0.7); if (k === 1) p.o.scale.setScalar(1); }
     this.pops = this.pops.filter((p) => p.t < 1);
-    for (const { m, st } of this.zones) { const on = sim.inZone(sim.player, st); m.material.color.setHex(on ? 0xffc22e : 0xffffff); if (on) m.rotation.y += dt; }
+    for (const { m, st } of this.zones) { const on = sim.here.has(st); const near = !on && sim.inZone(sim.player, st); m.material.color.setHex(on ? 0xffc22e : near ? 0xfff0b8 : 0xffffff); if (on) m.rotation.y += dt; }
     this.mascots.forEach((g, i) => { const u = g.userData; u.arms[1].rotation.x = -2.4 + Math.sin(t * 6 + i) * 0.5; u.arms[0].rotation.x = Math.sin(t * 3 + i) * 0.3; g.position.y = Math.abs(Math.sin(t * 3 + i)) * 0.08; });
 
     // Xe giao hàng: chạy ra đường rồi quay về
@@ -476,7 +476,7 @@ export class View {
       if (a.moving) u.ph += dt * sim.speedOf(a) * 2.9;
       const sw = a.moving ? Math.sin(u.ph) * 0.75 : 0;
       g.position.set(a.x, sit ? 0.13 : a.moving ? Math.abs(Math.cos(u.ph)) * 0.06 : 0, a.z);
-      const work = !a.moving && ((a.kind === 'player' && ((sim.prep.on && sim.inZone(a, sim.prep)) || (sim.mixer.on && sim.inZone(a, sim.mixer)))) || a.busy);
+      const work = !a.moving && ((a.kind === 'player' && ((sim.prep.on && sim.here.has(sim.prep)) || (sim.mixer.on && sim.here.has(sim.mixer)))) || a.busy);
       u.legs[0].rotation.x = sit ? -1.45 : sw; u.legs[1].rotation.x = sit ? -1.45 : -sw;
       const carry = a.n > 0;
       u.arms[0].rotation.x = carry ? -1.35 : sit || work ? -1.1 + Math.sin(t * 9 + u.ph) * 0.35 : -sw;
