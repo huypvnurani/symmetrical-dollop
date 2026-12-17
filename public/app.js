@@ -82,7 +82,7 @@ $('shade').onclick = (e) => { if (e.target === $('shade')) closeSheet(); };
 const BTN = 'w-full rounded-xl py-3 font-semibold active:opacity-80';
 const NEED = { ...Object.fromEntries(PADS.map((p) => [p.id, p.name])), ...Object.fromEntries(DISHES.map((d) => [d.id, d.name])), mill: 'Cối xay bột', farm2: 'Ruộng lúa mì thứ 2' };
 let tab = 'kitchen';
-const buyBtn = (attr, c, name, ok = true) => `<button ${attr} ${!ok || sim.money < c ? 'disabled' : ''} class="w-24 h-12 shrink-0 rounded-xl bg-[#2f8a45] text-white font-bold tabular-nums active:opacity-80 disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(name)}, ${c} xu">${fmt(c)} xu</button>`;
+const buyBtn = (attr, c, name, ok = true) => `<button ${attr} data-cost="${c}" ${!ok || sim.money < c ? 'disabled' : ''} class="w-24 h-12 shrink-0 rounded-xl bg-[#2f8a45] text-white font-bold tabular-nums active:opacity-80 disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(name)}, ${c} xu">${fmt(c)} xu</button>`;
 const row = (title, sub, right) => `<li class="flex items-center gap-3 py-3 border-b border-[#ecd9bc] last:border-0"><div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018]">${title}</p><p class="text-sm text-[#7a5f4c]">${sub}</p></div>${right}</li>`;
 const lockNote = (n) => `<span class="w-24 shrink-0 text-center text-xs font-semibold text-[#8a6a55]">Cần mở ${esc(NEED[n] || n)}</span>`;
 // Nhận xét nhanh: đang dư bánh hay thiếu bánh → nên nâng mục nào
@@ -203,6 +203,8 @@ $('sheetBody').addEventListener('submit', async (e) => {
 let shown = {};
 function set(k, v, fn) { if (shown[k] !== v) { shown[k] = v; fn(v); } }
 function hud() {
+  // Bảng nâng cấp đang mở: tiền thay đổi thì bật/tắt nút mua cho đúng
+  if (sheetKind === 'up') set('upMoney', sim.money, (m) => { for (const b of $('sheetBody').querySelectorAll('[data-cost]')) b.disabled = m < +b.dataset.cost; });
   set('money', fmt(sim.money), (v) => { $('money').textContent = v; });
   set('hint', sim.hint()?.text || '', (v) => { $('hint').textContent = v; $('hint').classList.toggle('hidden', !v); });
   set('dot', UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }), (v) => $('upDot').classList.toggle('hidden', !v));
@@ -222,7 +224,8 @@ try { view = new View(stage, sim); } catch (e) {
 let prev = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
-  if (!sheetKind) for (let left = dt; left > 1e-4; left -= 1 / 30) sim.update(Math.min(left, 1 / 30), input()); // mở bảng = tạm dừng
+  // Bảng nâng cấp mở thì tiệm vẫn chạy; các bảng khác (menu, thông báo) tạm dừng
+  if (!sheetKind || sheetKind === 'up') for (let left = dt; left > 1e-4; left -= 1 / 30) sim.update(Math.min(left, 1 / 30), sheetKind ? { x: 0, z: 0 } : input());
   for (const e of sim.events) { view.event(e); sounds(e); if (e.type === 'unlock') saveLocal(); }
   sim.events.length = 0;
   hud(); view.render(dt);
