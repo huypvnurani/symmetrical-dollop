@@ -375,18 +375,51 @@ export function tramStation() { // sân ga + mái che + đường ray dài
   b.box(0.1, 0.7, 1.4, C.teal, -0.85, 2.1, 0, 0, 0.03).box(0.11, 0.4, 1, C.white, -0.85, 2.25, 0, 0, 0.02);
   return b.mesh();
 }
-export function rails(len) { // đường ray dọc trục z
+export function rails(len, cross) { // làn ray riêng: nền đá, bó vỉa hai bên, vạch qua đường (nếu có)
   const b = new Build();
-  b.box(2.6, 0.05, len, 0x8a8172, 0, -0.06, 0, 0, 0.01);
-  for (const x of [-0.75, 0.75]) b.box(0.1, 0.08, len, C.steelD, x, 0, 0);
+  b.box(3.2, 0.05, len, 0x8a8172, 0, -0.06, 0, 0, 0.01);
+  for (const x of [-1.62, 1.62]) b.box(0.14, 0.14, len, 0xd8d2c4, x, -0.06, 0, 0, 0.02);
   for (let z = -len / 2; z < len / 2; z += 1.1) b.box(2, 0.05, 0.25, C.woodD, 0, -0.03, z);
+  for (const x of [-0.75, 0.75]) b.box(0.1, 0.08, len, C.steelD, x, 0, 0);
+  if (cross) { // tấm gỗ lát ngang ray + vạch trắng
+    b.box(3.3, 0.1, cross.z1 - cross.z0, C.woodL, 0, -0.02, (cross.z0 + cross.z1) / 2, 0, 0.01);
+    for (let z = cross.z0 + 0.15; z < cross.z1; z += 0.5) b.box(3, 0.02, 0.22, C.white, 0, 0.08, z + 0.1);
+  }
   return b.mesh(false);
 }
 export function busLane(L) { // làn nhựa cho xe buýt + vạch qua đường
   const b = new Build(); const cx = (L.x0 + L.x1) / 2; const w = L.x1 - L.x0;
   b.box(w, 0.04, 140, 0x55595e, cx, -0.07, 0, 0, 0.01);
   for (const x of [L.x0 + 0.08, L.x1 - 0.08]) b.box(0.08, 0.02, 140, C.white, x, -0.03, 0);
-  for (let z = -70; z < 70; z += 3) if (z + 1.5 < L.cross0 || z > L.cross1) b.box(0.1, 0.02, 1.5, C.gold, cx, -0.03, z + 0.75);
+  for (let z = -70; z < 70; z += 3) if (z + 1.5 < L.cross0 || z > L.cross1) b.box(0.1, 0.02, 1.5, C.gold, L.mid, -0.03, z + 0.75); // vạch chia 2 làn
   for (let z = L.cross0 + 0.2; z < L.cross1; z += 0.55) b.box(w - 0.2, 0.025, 0.3, C.white, cx, -0.02, z + 0.15);
   return b.mesh(false);
+}
+export function terminal() { // nhà ga sân bay + tháp điều khiển
+  const b = new Build();
+  b.box(3.6, 0.15, 7, 0xd8d8d8, 0, 0, 0, 0, 0.03);
+  b.box(3.4, 2.6, 6.8, 0xeef3f6, 0, 0.15, 0, 0, 0.1).box(0.06, 1.8, 6.2, 0x7fc4e6, -1.72, 0.6, 0, 0, 0.02);
+  b.box(3.8, 0.25, 7.4, 0x2f5d9c, 0, 2.75, 0, 0, 0.06).box(0.08, 2.1, 1.4, 0x55606b, -1.73, 0.15, 0, 0, 0.02);
+  b.box(0.1, 0.5, 3, 0x2f5d9c, -1.95, 2.3, 0, 0, 0.04).box(0.11, 0.25, 2.2, C.white, -1.95, 2.42, 0, 0, 0.02);
+  b.cyl(0.45, 0.6, 3.6, 0xd8d8d8, 1, 3, -2.6, 12).cyl(0.95, 0.75, 0.8, 0x7fc4e6, 1, 6.6, -2.6, 12).cyl(1, 1, 0.12, 0x2f5d9c, 1, 7.4, -2.6, 12);
+  return b.mesh();
+}
+export function runway(len) { // đường băng dọc trục z
+  const b = new Build();
+  b.box(7, 0.05, len, 0x4a4e54, 0, -0.07, 0, 0, 0.01);
+  for (const x of [-3.3, 3.3]) b.box(0.12, 0.02, len, C.white, x, -0.03, 0);
+  for (let z = -len / 2; z < len / 2; z += 5) b.box(0.25, 0.02, 2.8, C.white, 0, -0.03, z);
+  b.box(2.2, 0.04, 10, 0x55595e, -4.6, -0.07, 6.6, 0, 0.01); // đường lăn vào nhà ga
+  return b.mesh(false);
+}
+export function plane() { // máy bay chở khách, mũi hướng +z
+  const b = new Build();
+  b.add(new THREE.CylinderGeometry(0.85, 0.85, 10, 16).rotateX(Math.PI / 2), C.white, 0, 1.6, 0);
+  b.add(new THREE.SphereGeometry(0.85, 16, 10), C.white, 0, 1.6, 5).add(new THREE.ConeGeometry(0.85, 2.2, 16).rotateX(-Math.PI / 2), C.white, 0, 1.6, -6.1);
+  b.box(11, 0.16, 2.2, 0xdfe6ea, 0, 1.25, 0.4, 0, 0.06).box(4.2, 0.12, 1.2, 0xdfe6ea, 0, 1.9, -6, 0, 0.04).box(0.14, 2, 1.6, C.red, 0, 1.9, -6.2, 0, 0.04);
+  for (const x of [-2.6, 2.6]) b.add(new THREE.CylinderGeometry(0.4, 0.4, 1.4, 12).rotateX(Math.PI / 2), 0x8a96a0, x, 0.9, 0.9);
+  for (let i = 0; i < 9; i++) for (const x of [-0.84, 0.84]) b.box(0.04, 0.25, 0.4, 0x3b82c4, x, 1.9, -3.6 + i * 0.9, 0, 0.02);
+  b.box(1.72, 0.18, 9.6, C.red, 0, 1.3, 0, 0, 0.02);
+  for (const [x, z] of [[-1.4, 0.6], [1.4, 0.6], [0, 4]]) b.cyl(0.08, 0.08, 0.7, C.steelD, x, 0.3, z, 6).add(new THREE.CylinderGeometry(0.3, 0.3, 0.25, 12).rotateZ(Math.PI / 2), C.dark, x, 0.3, z);
+  return b.mesh();
 }
