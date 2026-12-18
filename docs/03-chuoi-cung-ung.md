@@ -11,7 +11,7 @@ Xe tải (trả tiền theo thùng) ──► Kho lạnh ──► Tủ đệm (
 
 - Có 4 ô ruộng dùng chung. Đứng ở biển báo đầu ruộng để đổi cây trồng: lúa mì, cà chua hoặc cỏ cho bò.
 - **Tủ đệm** cạnh bàn topping chứa 3 loại nguyên liệu. Mỗi hũ, khối hoặc thùng đủ cho 10 bánh.
-  - Loại bánh nào cần nguyên liệu đã hết thì **tạm hết hàng**.
+  - Loại bánh nào cần nguyên liệu đã hết thì **tạm hết hàng**. Khách gọi trúng món hết hàng bị trừ 10 độ vui, được đổi sang loại khác (hoặc bán rẻ ×0,7).
   - Có nút **Nhập gấp**: trả xu để lấy ngay 4 phần.
 - Chưa mua nguồn riêng (máy ép, chuồng bò, kho lạnh) thì nguyên liệu coi như mua sẵn, không giới hạn.
 - **Nông dân** chở nông sản tới máy đang thiếu nhất. **Nhân viên kho** chở nguyên liệu tới tủ đệm, chở sữa tới máy làm phô mai, ưu tiên thứ sắp hết.

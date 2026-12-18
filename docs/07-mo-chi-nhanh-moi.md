@@ -29,9 +29,9 @@
 | Bản đồ | Luật riêng |
 |---|---|
 | Phố thường | Tiệm tiêu chuẩn |
-| Phố cổ | Không có bãi xe và xe giao hàng, khách tới quầy mang đi, giờ cao điểm dài hơn. Món riêng: bánh mì bơ tỏi |
-| Bãi biển | Đồ lạnh rẻ một nửa, du thuyền chở khách VIP. Món riêng: nước dừa, kem trái cây |
-| Phố đêm | Ban đêm chiếm 70% thời gian; ban đêm khách ngồi lâu nhưng boa đậm (×1,5) |
-| Đồi thông | Trời lạnh, phải có lò sưởi khách mới vui. Món riêng: pizza nấm rừng, socola nóng |
+| Phố cổ | Không có bãi xe và xe giao hàng, khách tới quầy mang đi. Khách đông hơn 30%, đoàn khách du lịch tới dày hơn, giờ cao điểm 50 giây. Món riêng: bánh mì bơ tỏi |
+| Bãi biển | Đồ lạnh rẻ một nửa, khách gọi pizza hải sản và kem nhiều hơn, du thuyền chở khách VIP. Không có gà rán; món riêng: nước dừa, kem trái cây |
+| Phố đêm | Ban đêm chiếm 70% thời gian; ban đêm khách ngồi lâu nhưng boa đậm (×1,5), đơn giao nhiều hơn, khách thích gà rán + đồ uống. Mục Ngoại thất có **Đèn neon** (3 cấp: khách +15%, boa đêm +10% mỗi cấp) |
+| Đồi thông | Trời lạnh, phải có lò sưởi khách mới vui. Chọn Lò củi (chuyên môn cấp 2 hướng A) được thêm +5 độ vui. Món riêng: pizza nấm rừng, socola nóng |
 
 ← [Mục lục](README.md)
