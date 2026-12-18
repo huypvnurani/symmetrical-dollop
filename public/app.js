@@ -1,6 +1,6 @@
 import { registerPWA } from './pwa.js';
 import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName } from './sim.js';
-import { levelBox, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText } from './quests.js';
+import { levelBox, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, cropSheet, stockBox, importChip } from './quests.js';
 import { icon, coin } from './icons.js';
 import { View } from './view.js';
 import { play, unlockSound, soundOn, setSound } from './sound.js';
@@ -126,16 +126,16 @@ function showUpgrades() {
   if (tab === 'branch') {
     body = (sim.maxedOut ? `<p class="mb-3 flex items-center gap-2 rounded-xl bg-[#fff3c4] px-3 py-2 text-sm font-semibold text-[#3a2018]">${STAR.replace('absolute -top-2 -right-2 ', 'shrink-0 ')}${sim.branchReady ? 'Tiệm này đã nâng hết. Mở chi nhánh mới để chơi tiếp!' : 'Tiệm này đã nâng hết. Đạt đủ điều kiện bên dưới để mở chi nhánh mới.'}</p>` : '') + branchBody(sim);
   } else {
-    let rows = UPGRADES.filter((u) => u.tab === tab).map((u) => {
+    let rows = UPGRADES.filter((u) => u.tab === tab && !sim.upHidden(u.id)).map((u) => {
       const l = sim.lv(u.id); const c = sim.upCost(u.id); const lock = sim.upLocked(u.id);
       const right = c == null ? '<span class="w-24 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>' : lock ? lockNote(lock) : buyBtn(`data-up="${u.id}"`, c, u.name);
       return row(u.id, esc(u.name), `${u.show(l, sim)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${u.show(l + 1, sim)}</b>`}`, right, pips(l, u.max));
     });
-    if (tab === 'menu') rows = rows.concat(DISHES.map((d) => sim.has(d.id)
+    if (tab === 'menu') rows = rows.concat(DISHES.filter((d) => sim.dishShown(d)).map((d) => sim.has(d.id)
       ? row(d.id, esc(d.name), `${sim.sidePrice(d.id)} xu/phần`, '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>')
       : row(d.id, esc(d.name) + ' <span class="ml-1 rounded-full bg-brand px-2 py-0.5 text-[10px] text-white align-middle">MỚI</span>', `${Math.round(d.price * sim.mult)} xu/phần`, sim.dishLocked(d.id) ? lockNote(sim.dishLocked(d.id)) : buyBtn(`data-dish="${d.id}"`, d.cost, d.name))));
     body = `<ul>${rows.join('')}</ul>`;
-    if (tab === 'kitchen') body += forkBox(sim);
+    if (tab === 'kitchen') body += stockBox(sim) + forkBox(sim);
   }
   const adv = advice();
   openSheet('up', `Cấp ${sim.shopLv}`, `
@@ -149,6 +149,7 @@ $('btnUp').onclick = () => { unlockSound(); showUpgrades(); };
 $('btnBrand').onclick = () => { unlockSound(); tab = 'branch'; showUpgrades(); };
 function showQuests() { openSheet('quest', 'Nhiệm vụ', questSheet(sim)); }
 $('btnQuest').onclick = () => { unlockSound(); showQuests(); };
+$('btnImport').onclick = () => { unlockSound(); const k = sim.shortIng; if (k && sim.importIng(k)) saveLocal(); };
 // Tiệm vừa lên cấp 2/3/4 mà chưa chọn chuyên môn → hiện bảng chọn (đóng thì 20 giây sau hỏi lại)
 let forkSnooze = 0;
 function checkFork() {
@@ -195,6 +196,8 @@ $('sheetBody').addEventListener('click', async (e) => {
     if (sim.chooseFork(+l, v)) { saveLocal(); if (sheetKind === 'fork') { closeSheet(); forkSnooze = 0; checkFork(); } else { const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } }
     return;
   }
+  if (b.dataset.crop) { const [id, c] = b.dataset.crop.split(':'); if (sim.setCrop(id, c)) saveLocal(); closeSheet(); return; }
+  if (b.dataset.import) { if (sim.importIng(b.dataset.import)) { saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.meta) { if (sim.buyMeta(b.dataset.meta)) { saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.tab) { tab = b.dataset.tab; const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; return; }
   const act = b.dataset.act;
@@ -249,6 +252,7 @@ function hud() {
   });
   set('rush', sim.rush > 0, (v) => $('rush').classList.toggle('hidden', !v));
   set('quest', questChip(sim), (v) => { $('questText').textContent = v; $('btnQuest').classList.toggle('hidden', !v); });
+  set('imp', importChip(sim), (v) => { $('importText').textContent = v; $('btnImport').classList.toggle('hidden', !v); });
   set('evt', eventChip(sim), (v) => { $('evt').textContent = v; $('evt').classList.toggle('hidden', !v); });
   if (sheetKind === 'quest') set('questBody', JSON.stringify([sim.chapter, sim.contractList(), sim.ach.size]), () => { const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = questSheet(sim); $('sheetBody').scrollTop = y; });
 }
@@ -273,6 +277,8 @@ function frame(now) {
     if (e.type === 'unlock' || e.type === 'shopUp' || e.type === 'achievement' || e.type === 'reward') saveLocal();
     const t = toastText(e); if (t) toast(t);
     if (e.type === 'shopUp' && sheetKind === 'up') showUpgrades();
+    if (e.type === 'cropPick' && !sheetKind) openSheet('crop', 'Đổi cây trồng', cropSheet(sim, e.id));
+    if (e.type === 'crop') saveLocal();
   }
   sim.events.length = 0;
   checkFork(); runToast(dt);

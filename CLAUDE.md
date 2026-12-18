@@ -15,4 +15,9 @@ PWA tĩnh theo chuẩn Yuh App — đọc `STANDARD.md` trước khi sửa.
   Bản lưu trên mây giới hạn 4000 ký tự (`firestore.rules`), simtest kiểm tra < 3500.
 - Bản lưu cũ phải nạp được: chỉ thêm trường/ô/nâng cấp mới, không đổi hay xoá id đã có trong `PADS`, `UPGRADES`, `DISHES`.
 - Bản đồ: trái tiệm là nông trại (ruộng, cối xay → ống bột vào máy nhào), phải là đường, giao hàng, bãi giữ xe. Vùng đi được ở `WALK` trong `sim.js`.
+- Nguyên liệu: 4 ruộng dùng chung (`FIELD_Z`, đổi cây ở biển báo đầu ruộng: lúa / cà chua / cỏ), máy ép sốt (`sauceM`), chuồng bò → phô mai,
+  kho lạnh + xe tải (đường đất phía nam nông trại) → đồ lạnh, tất cả chở về Tủ đệm (`rack`) cạnh bàn topping. Chưa có nguồn thì nguyên liệu mua sẵn, không giới hạn.
+  Khách gọi nhiều loại bánh (`SKUS`, `pickSkus`/`sellSkus`); hết nguyên liệu thì loại đó "hết hàng". `this.press` là bộ đếm "lên báo", không phải máy ép.
+- Chi nhánh có 5 bản đồ (`MAPS`, lưu ở `map`; bản cũ chưa có thì suy từ `branch`): Phố thường, Phố cổ (quầy mang đi, không xe), Bãi biển (du thuyền VIP),
+  Phố đêm (ngày/đêm), Đồi thông (lò sưởi). Ô/món riêng bản đồ dùng `maps` / `noMaps`.
 - `public/firebase-config.js` do `deploy.sh` sinh, không commit. Luật Firestore ở `firestore.rules`.

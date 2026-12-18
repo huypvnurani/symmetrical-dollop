@@ -65,7 +65,8 @@ export function pizzaGeo(baked, tier = 2) {
   b.box(0.08, 0.02, 0.05, C.basil, 0.04, 0.095, 0.02, 0.5, 0.008).box(0.08, 0.02, 0.05, C.basil, -0.2, 0.095, -0.12, 1.4, 0.008);
   return b.geo();
 }
-export const ITEM_H = { dough: 0.23, raw: 0.115, pizza: 0.115, trash: 0.16, coin: 0.075, drink: 0.36, icecream: 0.36, chicken: 0.24, wheat: 0.2, flour: 0.28 };
+export const ITEM_H = { dough: 0.23, raw: 0.115, pizza: 0.115, trash: 0.16, coin: 0.075, drink: 0.36, icecream: 0.36, chicken: 0.24, wheat: 0.2, flour: 0.28,
+  tomato: 0.2, grass: 0.2, sauce: 0.3, cheese: 0.2, cold: 0.32, garlic: 0.16, coconut: 0.38, fruitice: 0.36, cocoa: 0.3 };
 export function itemGeos() {
   const dough = new THREE.SphereGeometry(0.27, 12, 8); dough.scale(1, 0.5, 1);
   return {
@@ -78,6 +79,16 @@ export function itemGeos() {
     chicken: new Build().box(0.42, 0.2, 0.32, C.red, 0, 0, 0, 0, 0.03).box(0.44, 0.04, 0.34, C.white, 0, 0.08, 0, 0, 0.01).ball(0.09, 0xc4762a, -0.08, 0.24, 0, 8).ball(0.09, 0xb5651f, 0.09, 0.23, 0.04, 8).ball(0.08, 0xd08a3a, 0.02, 0.27, -0.06, 8).geo(),
     wheat: new Build().cyl(0.09, 0.12, 0.42, 0xe3b94f, 0, 0, 0, 8).box(0.36, 0.06, 0.14, 0xb98a2e, 0, 0.16, 0, 0, 0.02).ball(0.13, 0xf0cf6a, 0, 0.4, 0, 8).geo(),
     flour: new Build().box(0.5, 0.26, 0.36, C.white, 0, 0, 0, 0, 0.1).box(0.3, 0.1, 0.37, C.red, 0, 0.08, 0, 0, 0.02).geo(),
+    // Nông sản + nguyên liệu topping
+    tomato: new Build().box(0.46, 0.12, 0.34, C.woodL, 0, 0, 0, 0, 0.03).ball(0.1, 0xe8453a, -0.11, 0.17, 0, 8).ball(0.1, 0xd93a2f, 0.11, 0.17, 0.03, 8).ball(0.1, 0xf0553f, 0, 0.17, -0.08, 8).ball(0.03, 0x3f8a3a, 0, 0.28, -0.08, 5).geo(),
+    grass: new Build().cyl(0.2, 0.22, 0.12, 0x9a7a3a, 0, 0, 0, 10).add(new THREE.ConeGeometry(0.2, 0.18, 8), 0x7cbf4a, 0, 0.21, 0).box(0.42, 0.03, 0.05, 0x6b4a2e, 0, 0.06, 0, 0, 0.01).geo(),
+    sauce: new Build().cyl(0.13, 0.13, 0.26, 0xcf3a24, 0, 0, 0, 12).cyl(0.14, 0.14, 0.05, C.white, 0, 0.25, 0, 12).box(0.2, 0.1, 0.02, 0xfff1d6, 0, 0.09, 0.13, 0, 0.01).geo(),
+    cheese: new Build().add(new THREE.CylinderGeometry(0.26, 0.26, 0.18, 3), 0xffcf4d, 0, 0.09, 0, 0, 0.5, 0).ball(0.04, 0xe6a92f, 0.05, 0.18, 0.02, 6).ball(0.03, 0xe6a92f, -0.08, 0.18, -0.04, 6).geo(),
+    cold: new Build().box(0.5, 0.28, 0.38, 0x4d8fd0, 0, 0, 0, 0, 0.04).box(0.52, 0.05, 0.4, C.white, 0, 0.26, 0, 0, 0.02).box(0.22, 0.08, 0.02, C.white, 0, 0.12, 0.19, 0, 0.01).geo(),
+    garlic: new Build().box(0.44, 0.12, 0.18, 0xe0a050, 0, 0, 0, 0, 0.06).box(0.38, 0.03, 0.16, 0x8fb84a, 0, 0.11, 0, 0, 0.01).geo(),
+    coconut: new Build().ball(0.17, 0x8a5a2e, 0, 0.16, 0, 10).cyl(0.13, 0.13, 0.04, 0xfff8ea, 0, 0.28, 0, 10).box(0.025, 0.3, 0.025, 0xff6b8a, 0.05, 0.28, 0, 0, 0.01).geo(),
+    fruitice: new Build().cyl(0.15, 0.08, 0.2, C.white, 0, 0, 0, 10).ball(0.13, 0xff8a3d, -0.05, 0.25, 0, 8).ball(0.12, 0x7cc94a, 0.07, 0.26, 0.03, 8).ball(0.04, C.red, 0, 0.36, 0, 6).geo(),
+    cocoa: new Build().cyl(0.14, 0.12, 0.24, 0xf4f1ea, 0, 0, 0, 12).cyl(0.12, 0.12, 0.02, 0x5a3420, 0, 0.23, 0, 12).ball(0.05, C.white, 0.02, 0.26, 0, 6).geo(),
   };
 }
 
@@ -162,7 +173,7 @@ const SHIRTS = [0x4d7fd0, 0xe0a030, 0x7a5bb5, 0x46a06b, 0xd86a8b, 0x50697d];
 const HAIRS = [0x3b2a22, 0x6b3f22, 0x1f1b1e, 0xa8652e, 0x7d7571];
 const SKINS = [0xf3bd94, 0xe3a274, 0xb97a50, 0xf7cfae];
 const pick = (a, s) => a[Math.floor(s * 997) % a.length];
-const OUTFIT = { shipper: C.red, waiter: 0x2b2b33, farmer: 0x6f8f3a, guard: 0x2f5d9c, mascot: C.red };
+const OUTFIT = { shipper: C.red, waiter: 0x2b2b33, farmer: 0x6f8f3a, guard: 0x2f5d9c, mascot: C.red, stocker: 0x3f6fa8 };
 export function person(kind, seed, vip) {
   // vip = true (khách VIP), 'critic' (nhà phê bình: nón nồi + kính), 'tour' (khách du lịch: mũ vàng)
   const critic = vip === 'critic'; const tour = vip === 'tour'; if (critic || tour) vip = false;
@@ -189,6 +200,7 @@ export function person(kind, seed, vip) {
     if (vip) b.cyl(0.24, 0.24, 0.05, C.goldD, 0, 1.4, 0, 14).cyl(0.17, 0.17, 0.3, C.gold, 0, 1.42, 0, 14).box(0.08, 0.3, 0.04, C.gold, 0, 0.45, 0.25, 0, 0.02);
     if (kind === 'farmer') b.cyl(0.46, 0.5, 0.04, 0xe8c873, 0, 1.38, 0, 16).cyl(0.2, 0.24, 0.2, 0xe8c873, 0, 1.4, 0, 12);
     if (kind === 'shipper') b.ball(0.31, C.red, 0, 1.27, -0.06, 14).box(0.46, 0.05, 0.12, C.white, 0, 1.36, 0.22, 0, 0.02); // mũ bảo hiểm
+    if (kind === 'stocker') b.ball(0.31, 0xf2a93b, 0, 1.25, -0.04, 14).box(0.36, 0.04, 0.2, 0xf2a93b, 0, 1.3, 0.24, 0, 0.02).box(0.42, 0.3, 0.06, 0xf2c14e, 0, 0.2, 0.24, 0, 0.02); // mũ + yếm kho
     if (kind === 'guard') b.cyl(0.3, 0.3, 0.12, 0x23477a, 0, 1.38, 0, 14).box(0.3, 0.04, 0.2, C.dark, 0, 1.37, 0.24, 0, 0.02);
     if (kind === 'waiter') b.box(0.12, 0.08, 0.04, C.red, 0, 0.82, 0.22, 0, 0.02).box(0.38, 0.32, 0.06, C.white, 0, 0.18, 0.24, 0, 0.02);
     if (kind === 'mascot') b.add(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 16), C.crust, 0, 0.55, 0.3, Math.PI / 2).add(new THREE.CylinderGeometry(0.35, 0.35, 0.02, 16), C.cheese, 0, 0.55, 0.34, Math.PI / 2);
@@ -248,12 +260,17 @@ export function fence(len) {
 }
 
 // ---------- máy mới, xe, trang trí ----------
-const DISH_COL = { drink: [0xe8453a, 0x9fe0d8], icecream: [0xf7a8c4, 0xfff3d6], chicken: [0xe0a030, 0x8a5128] };
+const DISH_COL = { drink: [0xe8453a, 0x9fe0d8], icecream: [0xf7a8c4, 0xfff3d6], chicken: [0xe0a030, 0x8a5128],
+  garlic: [0xd99a5b, 0x8fb84a], coconut: [0x6fbf5a, 0x8a5a2e], fruitice: [0xff8a3d, 0xfff3d6], cocoa: [0x6b3f2a, 0xf4f1ea] };
 export function sideMachine(id) {
   const [a, c] = DISH_COL[id]; const b = new Build();
   b.box(1.2, 0.95, 1.4, a, 0, 0, 0, 0, 0.08).box(0.2, 0.05, 1.3, C.steel, 0.55, 0.95, 0, 0, 0.02);
   if (id === 'drink') b.box(0.7, 1.1, 1.2, a, -0.2, 0.95, 0, 0, 0.1).box(0.06, 0.6, 0.9, c, 0.16, 1.2, 0, 0, 0.03).cyl(0.06, 0.06, 0.2, C.steelD, 0.25, 1.5, -0.3, 8).cyl(0.06, 0.06, 0.2, C.steelD, 0.25, 1.5, 0.3, 8);
   if (id === 'icecream') b.box(0.8, 0.5, 1.3, C.white, -0.15, 0.95, 0, 0, 0.1).ball(0.25, a, -0.2, 1.6, -0.3, 10).ball(0.25, c, -0.2, 1.6, 0.3, 10).cyl(0.2, 0.08, 0.4, 0xd9a35b, -0.2, 1.1, 0, 10);
+  if (id === 'garlic') b.box(0.9, 0.45, 1.2, C.steelD, -0.1, 0.95, 0, 0, 0.06).box(0.7, 0.06, 1.0, 0xe0a050, -0.1, 1.4, 0, 0, 0.02).box(0.08, 0.9, 1.3, c, -0.55, 0.95, 0, 0, 0.03);
+  if (id === 'coconut') b.box(0.8, 0.12, 1.2, C.wood, -0.15, 0.95, 0, 0, 0.03).ball(0.22, 0x8a5a2e, -0.2, 1.3, -0.35, 10).ball(0.22, 0x6fbf5a, -0.2, 1.3, 0.05, 10).ball(0.22, 0x8a5a2e, -0.2, 1.3, 0.42, 10);
+  if (id === 'fruitice') b.box(0.8, 0.5, 1.3, C.white, -0.15, 0.95, 0, 0, 0.1).ball(0.22, a, -0.2, 1.6, -0.3, 10).ball(0.22, 0x7cc94a, -0.2, 1.6, 0.3, 10);
+  if (id === 'cocoa') b.box(0.7, 1.0, 1.0, a, -0.2, 0.95, 0, 0, 0.1).cyl(0.06, 0.06, 0.2, C.steelD, 0.2, 1.45, 0, 8).box(0.06, 0.3, 0.7, c, 0.16, 1.3, 0, 0, 0.03);
   if (id === 'chicken') b.box(0.9, 0.35, 1.2, C.steel, -0.1, 0.95, 0, 0, 0.05).box(0.7, 0.05, 1.0, 0xc4762a, -0.1, 1.28, 0, 0, 0.02).box(0.08, 0.9, 1.3, c, -0.55, 0.95, 0, 0, 0.03);
   return b.mesh();
 }
@@ -285,14 +302,111 @@ export function mill() {
   const bm = blades.mesh(); bm.position.set(0, 2.6, 1.05); g.add(bm); g.userData.blades = bm;
   return g;
 }
-export function field() {
+export function field(crop = 'w') { // ruộng 5 × 3.2: lúa mì, cà chua hoặc cỏ cho bò
   const b = new Build();
-  b.box(5, 0.12, 3.8, 0x8a5a33, 0, -0.06, 0, 0, 0.04);
-  for (let x = -2.2; x <= 2.21; x += 0.55) for (let z = -1.6; z <= 1.61; z += 0.53) {
+  b.box(5, 0.12, 3.2, 0x8a5a33, 0, -0.06, 0, 0, 0.04);
+  for (let x = -2.2; x <= 2.21; x += 0.55) for (let z = -1.3; z <= 1.31; z += 0.52) {
     const h = 0.55 + ((x * 7 + z * 13) % 0.2);
-    b.cyl(0.04, 0.05, h, 0x8fae3e, x, 0.05, z, 5).add(new THREE.ConeGeometry(0.1, 0.3, 6), 0xe3b94f, x, h + 0.18, z);
+    if (crop === 't') { b.ball(0.22, 0x4f9a3a, x, 0.3, z, 7); b.ball(0.07, 0xe8453a, x + 0.12, 0.38, z + 0.1, 6).ball(0.07, 0xe8453a, x - 0.1, 0.26, z + 0.13, 6); }
+    else if (crop === 'g') b.add(new THREE.ConeGeometry(0.16, h * 0.7, 5), (x + z) % 1 > 0.5 ? 0x7cbf4a : 0x6aad3d, x, h * 0.35, z);
+    else b.cyl(0.04, 0.05, h, 0x8fae3e, x, 0.05, z, 5).add(new THREE.ConeGeometry(0.1, 0.3, 6), 0xe3b94f, x, h + 0.18, z);
   }
   return b.mesh();
+}
+export function cropSign(crop) { // biển báo đầu ruộng: cọc gỗ + bảng có hình cây đang trồng
+  const b = new Build();
+  b.cyl(0.06, 0.07, 1.2, C.woodD, 0, 0, 0, 6).box(0.9, 0.62, 0.08, C.woodL, 0, 1.0, 0, 0, 0.04).box(0.78, 0.5, 0.02, 0xfff1d6, 0, 1.06, 0.045, 0, 0.02);
+  if (crop === 't') b.ball(0.15, 0xe8453a, 0, 1.31, 0.08, 10).ball(0.05, 0x3f8a3a, 0, 1.46, 0.08, 6);
+  else if (crop === 'g') b.add(new THREE.ConeGeometry(0.1, 0.32, 5), 0x6aad3d, -0.12, 1.32, 0.08).add(new THREE.ConeGeometry(0.1, 0.38, 5), 0x7cbf4a, 0.06, 1.35, 0.08).add(new THREE.ConeGeometry(0.08, 0.28, 5), 0x6aad3d, 0.2, 1.3, 0.08);
+  else b.cyl(0.03, 0.03, 0.3, 0x8fae3e, 0, 1.12, 0.08, 5).add(new THREE.ConeGeometry(0.09, 0.26, 6), 0xe3b94f, 0, 1.38, 0.08);
+  return b.mesh();
+}
+export function saucePress() { // máy ép sốt: phễu cà chua + nồi nấu + hũ sốt
+  const b = new Build();
+  b.box(1.5, 0.95, 1.3, 0xb8c4cc, 0, 0, 0, 0, 0.08).box(1.52, 0.08, 1.32, 0xcf3a24, 0, 0.9, 0, 0, 0.03);
+  b.cyl(0.32, 0.18, 0.5, C.steelD, -0.35, 1.25, -0.25, 12).cyl(0.34, 0.34, 0.06, 0xcf3a24, -0.35, 1.72, -0.25, 12);
+  b.cyl(0.05, 0.05, 0.8, C.dark, 0.55, 0.95, -0.4, 6).box(0.12, 0.12, 0.12, 0xffc22e, 0.55, 1.75, -0.4, 0, 0.03);
+  return b.mesh();
+}
+export function barn() { // chuồng bò: nhà gỗ đỏ, mái xám, cửa chữ X trắng, máng ăn phía trước
+  const b = new Build();
+  b.box(3.4, 1.9, 2.4, 0xb8402f, 0, 0, 0, 0, 0.06);
+  b.add(new THREE.CylinderGeometry(0.01, 2.0, 1.1, 4, 1), 0x5a5f66, 0, 2.45, 0, 0, Math.PI / 4, 0);
+  b.box(1.3, 1.4, 0.06, 0x8a2f22, 0, 0, 1.2, 0, 0.03);
+  b.add(new THREE.BoxGeometry(0.08, 1.85, 0.04), C.white, 0, 0.7, 1.25, 0, 0, 0.75).add(new THREE.BoxGeometry(0.08, 1.85, 0.04), C.white, 0, 0.7, 1.25, 0, 0, -0.75);
+  b.box(3.2, 0.3, 0.6, C.woodD, 0, 0, 1.45, 0, 0.04); // máng ăn
+  return b.mesh();
+}
+export function cow(seed = 0) { // bò sữa: thân trắng đốm đen
+  const g = new THREE.Group(); const b = new Build();
+  b.box(1.1, 0.55, 0.55, C.white, 0, 0.45, 0, 0, 0.18).box(0.35, 0.3, 0.02, 0x2a2024, 0.15, 0.62, 0.28, 0, 0.05).box(0.3, 0.25, 0.02, 0x2a2024, -0.25, 0.55, -0.28, 0, 0.05);
+  b.box(0.38, 0.34, 0.34, C.white, 0.68, 0.7, 0, 0, 0.1).box(0.16, 0.16, 0.3, 0xf3b5b0, 0.88, 0.62, 0, 0, 0.05);
+  b.box(0.08, 0.1, 0.06, 0xe9e2d6, 0.66, 0.92, 0.14, 0, 0.02).box(0.08, 0.1, 0.06, 0xe9e2d6, 0.66, 0.92, -0.14, 0, 0.02);
+  for (const [x, z] of [[0.4, 0.2], [0.4, -0.2], [-0.4, 0.2], [-0.4, -0.2]]) b.box(0.12, 0.45, 0.12, x > 0 && seed > 0.5 ? 0x2a2024 : C.white, x, 0, z, 0, 0.03);
+  g.add(b.mesh()); return g;
+}
+export function coldStore() { // kho lạnh: thùng trắng, cửa xanh, máy nén trên nóc
+  const b = new Build();
+  b.box(2.2, 1.9, 1.6, 0xe8f1f5, 0, 0, 0, 0, 0.08).box(0.9, 1.5, 0.06, 0x4d8fd0, -0.3, 0, -0.81, 0, 0.03).box(0.08, 0.3, 0.06, C.steelD, 0.05, 0.75, -0.86, 0, 0.02);
+  b.box(0.9, 0.45, 0.7, C.steelD, 0.4, 1.9, 0.1, 0, 0.05).cyl(0.18, 0.18, 0.04, C.dark, 0.4, 2.36, 0.1, 12);
+  b.box(2.24, 0.12, 1.64, 0x4d8fd0, 0, 1.78, 0, 0, 0.03);
+  return b.mesh();
+}
+export function truck() { // xe tải chở đồ lạnh: đầu xe hướng -z
+  const b = new Build();
+  b.box(1.9, 1.7, 3.2, 0xe8f1f5, 0, 0.45, 0.9, 0, 0.08).box(1.92, 0.3, 3.22, 0x4d8fd0, 0, 1.0, 0.9, 0, 0.03);
+  b.box(1.8, 1.25, 1.3, 0x4d8fd0, 0, 0.45, -1.4, 0, 0.12).box(1.6, 0.55, 0.06, 0xbfe6f6, 0, 1.05, -2.06, 0, 0.03);
+  for (const [x, z] of [[-0.9, -1.4], [0.9, -1.4], [-0.9, 1.6], [0.9, 1.6]]) b.add(new THREE.CylinderGeometry(0.35, 0.35, 0.25, 12), C.dark, x, 0.35, z, 0, 0, Math.PI / 2);
+  return b.mesh();
+}
+export function rack() { // tủ đệm nguyên liệu cạnh bàn topping: 3 ngăn (sốt, phô mai, đồ lạnh)
+  const b = new Build();
+  b.box(1.5, 0.95, 1, C.steel, 0, 0, 0, 0, 0.06);
+  [0xcf3a24, 0xffcf4d, 0x4d8fd0].forEach((c, i) => b.box(0.4, 0.06, 0.9, c, -0.45 + i * 0.45, 0.95, 0, 0, 0.02));
+  return b.mesh();
+}
+export function heater() { // lò sưởi gạch, ống khói, lửa
+  const b = new Build();
+  b.box(0.9, 0.8, 0.9, C.brick, 0, 0, 0, 0, 0.08).box(0.5, 0.35, 0.05, 0x2a1810, 0, 0.12, 0.45, 0, 0.03).cyl(0.12, 0.12, 1.6, C.dark, 0, 0.8, -0.2, 8);
+  const g = new THREE.Group(); g.add(b.mesh());
+  const fire = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff8a1f })); fire.position.set(0, 0.26, 0.42); g.add(fire); g.userData.fire = fire;
+  return g;
+}
+export function tent(col) { const b = new Build(); b.add(new THREE.ConeGeometry(1.2, 1.5, 4), col, 0, 0.75, 0, 0, Math.PI / 4, 0).box(0.5, 0.7, 0.02, 0x3a2018, 0, 0, 0.86, 0, 0.02); return b.mesh(); }
+export function campfire() {
+  const g = new THREE.Group(); const b = new Build();
+  for (let i = 0; i < 6; i++) b.ball(0.13, 0x8a8f96, Math.cos(i) * 0.45, 0.06, Math.sin(i) * 0.45, 6);
+  b.add(new THREE.BoxGeometry(0.7, 0.1, 0.1), C.woodD, 0, 0.1, 0, 0, 0.6, 0).add(new THREE.BoxGeometry(0.7, 0.1, 0.1), C.woodD, 0, 0.1, 0, 0, -0.6, 0);
+  g.add(b.mesh());
+  const fire = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.55, 7), new THREE.MeshBasicMaterial({ color: 0xff8a1f })); fire.position.y = 0.35; g.add(fire); g.userData.fire = fire;
+  return g;
+}
+export function lounger(col) { // ghế dài + dù che nắng
+  const b = new Build();
+  b.box(0.7, 0.12, 1.7, col, 0, 0.3, 0, 0, 0.04).box(0.7, 0.5, 0.1, col, 0, 0.35, -0.8, 0, 0.03).cyl(0.03, 0.03, 2.2, C.white, 0.6, 0, 0.3, 6);
+  b.add(new THREE.ConeGeometry(1.1, 0.45, 10), col, 0.6, 2.25, 0.3).add(new THREE.ConeGeometry(1.0, 0.4, 10), C.white, 0.6, 2.22, 0.3, 0, 0.3, 0);
+  return b.mesh();
+}
+export function dock(len) { // cầu tàu gỗ chạy ra biển (về phía -z)
+  const b = new Build();
+  b.box(2.2, 0.12, len, C.woodL, 0, 0.1, -len / 2, 0, 0.02);
+  for (let z = 0; z < len; z += 2.5) b.cyl(0.1, 0.1, 0.9, C.woodD, -1.05, -0.6, -z, 6).cyl(0.1, 0.1, 0.9, C.woodD, 1.05, -0.6, -z, 6);
+  return b.mesh();
+}
+export function yacht() { // du thuyền trắng, mũi hướng +x
+  const b = new Build();
+  b.box(7, 0.9, 2.4, C.white, 0, 0, 0, 0, 0.4).box(7.05, 0.15, 2.45, 0x2f8fc4, 0, 0.3, 0, 0, 0.05).box(3.2, 0.8, 1.8, C.white, -0.6, 0.9, 0, 0, 0.2).box(3.0, 0.3, 1.82, 0x2a3a4a, -0.6, 1.25, 0, 0, 0.05).box(1.6, 0.6, 1.4, C.white, -0.8, 1.7, 0, 0, 0.15);
+  return b.mesh();
+}
+export function lantern(col = 0xd9432f) { // đèn lồng phố cổ
+  const g = new THREE.Group(); const b = new Build(); b.cyl(0.02, 0.02, 0.4, C.dark, 0, 0.45, 0, 4); g.add(b.mesh(false));
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: col })); m.scale.y = 1.25; m.position.y = 0.3; g.add(m);
+  return g;
+}
+export function neon(w, col) { // biển neon phố đêm: khung phát sáng
+  const g = new THREE.Group(); const mat = new THREE.MeshBasicMaterial({ color: col });
+  for (const [x, y, sx, sy] of [[0, 0, w, 0.08], [0, 0.9, w, 0.08], [-w / 2, 0.45, 0.08, 0.98], [w / 2, 0.45, 0.08, 0.98]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, 0.06), mat); m.position.set(x, y, 0); g.add(m); }
+  return g;
 }
 export function cart() {
   const b = new Build();

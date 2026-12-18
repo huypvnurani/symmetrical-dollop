@@ -1,6 +1,6 @@
 // Giao diện phần mở rộng: nhiệm vụ, thành tích, chuyên môn hoá, điều kiện lên cấp, chi nhánh + cây kỹ năng chuỗi.
 // Chỉ dựng HTML từ trạng thái Sim; app.js lo mở bảng và bắt sự kiện bấm.
-import { ACHIEVEMENTS, FORKS, META, WEATHER, forkCost, branchName } from './sim.js';
+import { ACHIEVEMENTS, FORKS, META, WEATHER, forkCost, branchName, MAPS, CROPS, INGS, ING_IDS, PORTION, RACK_MAX, SKUS, RECIPES } from './sim.js';
 import { coin } from './icons.js';
 
 export const fmt = (n) => (n < 10000 ? String(n) : n < 1e6 ? (Math.floor(n / 100) / 10).toLocaleString('vi') + 'K' : (Math.floor(n / 1e4) / 100).toLocaleString('vi') + 'M');
@@ -100,7 +100,8 @@ export function branchBody(sim) {
       <p class="text-sm text-[#7a5f4c]">${esc(m.show(l))}${c == null ? '' : ` → <b class="text-[#2f7a3f]">${esc(m.show(l + 1))}</b>`}</p></div>${right}</li>`;
   }).join('');
   const chain = sim.chainRate > 0 ? `<p class="mt-1 text-sm text-[#7a5f4c]">Chi nhánh cũ đang gửi về ~${fmt(Math.round(sim.chainRate * 60))} xu/phút</p>` : '';
-  return `<div class="flex items-center gap-3">${ic('brand', 'w-12 h-12')}<div><p class="font-bold text-[#3a2018]">${esc(branchName(sim.branch))} → ${esc(branchName(sim.branch + 1))}</p><p class="text-sm text-[#7a5f4c]">Chơi lại từ đầu, giá ×${m2}</p></div></div>
+  return `<div class="flex items-center gap-3">${ic('brand', 'w-12 h-12')}<div><p class="font-bold text-[#3a2018]">${esc(branchName(sim.branch, sim.map))} → ${esc(branchName(sim.branch + 1, (sim.map + 1) % MAPS.length))}</p><p class="text-sm text-[#7a5f4c]">Chơi lại từ đầu, giá ×${m2}</p></div></div>
+    <p class="mt-2 rounded-xl bg-[#e8f3fb] px-3 py-2 text-sm text-[#1f4e75]"><b>Bản đồ kế tiếp – ${esc(MAPS[(sim.map + 1) % MAPS.length].name)}:</b> ${esc(MAPS[(sim.map + 1) % MAPS.length].info)}</p>
     <div class="mt-3 grid grid-cols-3 gap-2">
       ${card('bg-[#e3f1df]', 'text-[#24572f]', 'Được', `Cảnh mới, giá ×${m2}, <b>+${sim.brandGain}</b> điểm thương hiệu`)}
       ${card('bg-[#fbe3dc]', 'text-[#8a2a1a]', 'Mất', 'Tiền, ô, nâng cấp, sao, chuyên môn')}
@@ -135,19 +136,50 @@ export function eventChip(sim) {
   return out.join('\n');
 }
 // Thông báo ngắn cho sự kiện từ Sim (null = không báo)
+// Bảng chọn cây trồng khi đứng ở biển báo đầu ruộng
+export function cropSheet(sim, id) {
+  const f = sim.fields.find((q) => q.id === id); if (!f) return '';
+  const use = { w: sim.mill || sim.barn ? `Cho ${[sim.mill && 'cối xay', sim.barn && 'bò sữa'].filter(Boolean).join(' và ')}` : 'Cần cối xay hoặc chuồng bò', t: sim.sauceM ? 'Cho máy ép sốt' : 'Cần máy ép sốt', g: sim.barn ? 'Cho bò sữa làm phô mai' : 'Cần chuồng bò' };
+  return `<p class="text-[#3a2018]">Ruộng này đang trồng <b>${esc(CROPS[f.crop].name)}</b>. Đổi cây thì nông sản trên xe bị bỏ.</p>
+    <div class="mt-3 grid gap-2">${Object.entries(CROPS).map(([c, v]) => `<button data-crop="${id}:${c}" ${f.crop === c ? 'aria-pressed="true"' : ''} class="${BTN} text-left px-4 ${f.crop === c ? 'bg-[#2f8a45] text-white' : 'bg-white border border-[#e6d5bd] text-[#3a2018]'}"><span class="block font-bold">${esc(v.name)}${f.crop === c ? ' (đang trồng)' : ''}</span><span class="block text-sm font-normal opacity-80">${esc(use[c])}</span></button>`).join('')}</div>`;
+}
+// Mục nguyên liệu trong tab Bếp: mức tủ đệm, nút nhập gấp, loại bánh đang hết hàng
+export function stockBox(sim) {
+  if (!sim.rack) return '';
+  const rows = ING_IDS.filter((k) => sim.has(INGS[k].src)).map((k) => {
+    const s = sim.stock(k); const pct = Math.round(Math.min(1, s / (RACK_MAX * PORTION)) * 100); const c = sim.importCost(k);
+    return `<li class="flex items-center gap-3 py-2"><div class="flex-1"><p class="font-semibold text-[#3a2018]">${esc(INGS[k].name)} <span class="text-sm font-normal text-[#7a5f4c]">còn ${s} bánh</span></p>
+      <div class="mt-1 h-2 rounded-full bg-[#f3e2c6]"><div class="h-2 rounded-full ${s <= 0 ? 'bg-[#d9432f]' : 'bg-[#2f8a45]'}" style="width:${pct}%"></div></div></div>
+      <button data-import="${k}" data-cost="${c}" ${sim.money < c || sim.rackPile(k).n > RACK_MAX - 4 ? 'disabled' : ''} class="w-24 h-11 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-brand text-white text-sm font-bold disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Nhập gấp ${esc(INGS[k].name)}, ${c} xu">Nhập ${coin()}${fmt(c)}</button></li>`;
+  }).join('');
+  const out = sim.soldOut.map((i) => SKUS[i].name);
+  return `<div class="mt-3 rounded-xl bg-[#fff8ec] p-3"><p class="font-bold text-[#3a2018]">Nguyên liệu (tủ đệm)</p><ul>${rows}</ul>
+    <p class="text-sm ${out.length ? 'text-[#b3271a] font-semibold' : 'text-[#7a5f4c]'}">${out.length ? 'Hết hàng: pizza ' + out.join(', ').toLowerCase() : 'Đủ hàng cho mọi loại bánh'}</p></div>`;
+}
+// Nút nhập gấp trên màn hình chơi khi tủ đệm sắp hết
+export function importChip(sim) {
+  const k = sim.shortIng; if (!k) return '';
+  const s = sim.stock(k); return `${s <= 0 ? 'Hết' : 'Sắp hết'} ${INGS[k].name.toLowerCase()} · Nhập gấp ${fmt(sim.importCost(k))} xu`;
+}
 export function toastText(e) {
   switch (e.type) {
     case 'reward': return `${e.what}: +${fmt(e.v)} xu`;
     case 'achievement': return `Thành tích mới: ${e.name} (${e.buff})`;
     case 'shopUp': return `Tiệm lên cấp ${e.lv}!`;
-    case 'partyWarn': return e.bus ? 'Đoàn khách du lịch sắp tới sau 15 giây! Làm sẵn bánh' : 'Sắp có đơn tiệc lớn sau 15 giây! Làm sẵn bánh';
-    case 'partyStart': return e.bus ? 'Đoàn khách du lịch tới! Bán kịp trong 90 giây để được x2,5' : 'Đơn tiệc lớn! Giao kịp trong 90 giây để được x2,5';
+    case 'partyWarn': if (e.yacht) return 'Du thuyền sắp cập bến với 8–10 khách VIP! Làm sẵn bánh';
+      return e.bus ? 'Đoàn khách du lịch sắp tới sau 15 giây! Làm sẵn bánh' : 'Sắp có đơn tiệc lớn sau 15 giây! Làm sẵn bánh';
+    case 'partyStart': if (e.yacht) return 'Du thuyền cập bến! Khách VIP đang lên, bán kịp trong 90 giây để được x2,5';
+      return e.bus ? 'Đoàn khách du lịch tới! Bán kịp trong 90 giây để được x2,5' : 'Đơn tiệc lớn! Giao kịp trong 90 giây để được x2,5';
     case 'partyFail': return e.bus ? 'Không kịp phục vụ đoàn khách, mất thưởng' : 'Đơn tiệc trễ giờ, mất thưởng';
     case 'critic': return 'Nhà phê bình ẩm thực vừa tới! Bàn sạch, bán nhanh, có món phụ';
     case 'press': return 'Nhà phê bình khen! Lên báo địa phương: khách +50%, boa +30% trong 60 giây';
     case 'criticBad': return 'Nhà phê bình không hài lòng lắm';
     case 'fault': return `${e.name}! Chạy tới vòng tròn để sửa`;
     case 'weather': return e.w === 'normal' ? 'Trời đẹp trở lại' : WEATHER[e.w];
+    case 'truckBroke': return 'Không đủ tiền trả thùng đồ lạnh, xe tải quay về';
+    case 'crop': return `Ruộng đổi sang ${CROPS[e.c].name.toLowerCase()}`;
+    case 'unlock': return e.id === 'press' ? 'Đứng ở biển báo đầu ruộng để trồng cà chua cho máy ép sốt' : e.id === 'barn' ? 'Bò ăn cỏ hoặc lúa mì, làm ra phô mai. Trồng cỏ ở biển báo đầu ruộng'
+      : e.id === 'cold' ? 'Xe tải sẽ chở đồ lạnh tới kho, mỗi thùng trả tiền lúc dỡ hàng' : null;
     default: return null;
   }
 }

@@ -5,14 +5,15 @@ import assert from 'node:assert/strict';
 
 // public/ không có package.json type=module nên nạp qua data URL
 const src = readFileSync(new URL('../public/sim.js', import.meta.url), 'utf8');
-const { Sim, PADS, UPGRADES, DISHES, newSave } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+const { Sim, PADS, UPGRADES, DISHES, ING_IDS, newSave } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
 
 const MIN = +(process.argv[2] || 40);
 const FORK_PICK = process.argv[3] || null; // A / B: luôn chọn hướng này khi tới mốc chuyên môn
 const DT = 1 / 30;
-const sim = new Sim(newSave());
+const MAP = +(process.argv[4] || 0); // bản đồ chi nhánh 0–4
+const sim = new Sim({ ...newSave(), map: MAP });
 const p = sim.player;
-let path = null; let goal = null; let dwell = 0;
+let path = null; let goal = null; let dwell = 0; let soldOut = 0;
 
 // Bot ra quyết định như người chơi bình thường
 function decide() {
@@ -20,9 +21,19 @@ function decide() {
   const pad = sim.openPads().filter((q) => sim.money >= q.cost - (sim.paid[q.id] || 0)).sort((a, b) => a.cost - b.cost)[0];
   if (pad) return pad.at;
   if (p.item === 'trash' && (p.n >= sim.capOf(p) || !sim.tables.some((t) => t.seats.some((s) => s.trash)))) return [-7.4, 1.2];
-  if (p.item === 'wheat') return z(sim.mill);
+  if (p.item === 'wheat') return sim.mill ? z(sim.mill) : sim.barn ? z(sim.barn) : [-7.4, 1.2];
+  if (p.item === 'tomato' && sim.sauceM) return z(sim.sauceM);
+  if (p.item === 'grass' && sim.barn) return z(sim.barn);
+  if (ING_IDS.includes(p.item) && sim.rack) return sim.rackPile(p.item).n < 8 ? z(sim.rack) : [-7.4, 1.2];
   if (p.item && p.item !== 'pizza' && p.item !== 'raw' && p.item !== 'dough') return [-7.4, 1.2];
-  if (sim.mixer.starved && !sim.has('farmer')) return z(sim.fields[0]);
+  // Chưa có nhân viên kho: tủ đệm sắp hết thì tự đi lấy
+  const k = sim.rack && !sim.has('stocker') && ING_IDS.find((i) => sim.stock(i) < 30 && sim.ingSrc(i) && sim.ingSrc(i).out.n > 0);
+  if (k && !p.n) return z(sim.ingSrc(k));
+  if (!sim.has('farmer') && !p.n) {
+    const f = sim.fields.find((q) => q.out.n >= 4 && sim.feedOf(q.out.item).some((d) => d.q.n < 3));
+    if (f) return z(f);
+  }
+  if (sim.mixer.starved && !sim.has('farmer')) return z(sim.fields.find((f) => f.crop === 'w') || sim.fields[0]);
   if (p.item === 'pizza') return z(sim.counter);
   if (p.item === 'raw') return z(sim.ovens.reduce((a, b) => (b.in.n < a.in.n ? b : a)));
   if (p.item === 'dough') return sim.prep.in.n >= sim.prep.in.max ? [-7.4, 1.2] : z(sim.prep); // bàn đầy → bỏ bớt
@@ -56,23 +67,28 @@ for (let t = 0; t < MIN * 60; t += DT) {
   }
   sim.update(DT, inp);
   if (sim.inZone(p, sim.bin) && p.item && p.item !== 'trash') p.still = 2; // bỏ đồ thừa
-  for (const d of DISHES) if (!sim.has(d.id) && sim.money > d.cost * 1.5) sim.buyDish(d.id);
+  for (const d of DISHES) if (!sim.has(d.id) && sim.dishShown(d) && sim.money > d.cost * 1.5) sim.buyDish(d.id);
+  // Đổi cây: ruộng 2 trồng cà chua khi có máy ép, ruộng 3 trồng cỏ khi có chuồng bò; tủ đệm hết sạch thì nhập gấp
+  if (sim.sauceM && sim.fields[1] && sim.fields[1].crop === 'w') sim.setCrop(sim.fields[1].id, 't');
+  if (sim.barn && sim.fields[2] && sim.fields[2].crop === 'w') sim.setCrop(sim.fields[2].id, 'g');
+  for (const i of ING_IDS) if (sim.stock(i) <= 0 && sim.money > sim.importCost(i) * 2) sim.importIng(i);
   if (sim.forkPending) sim.chooseFork(sim.forkPending, FORK_PICK || (Math.random() < 0.5 ? 'A' : 'B'));
   // Mua nâng cấp khi dư tiền
   for (const u of UPGRADES) { const c = sim.upCost(u.id); const pads = sim.openPads(); if (c && sim.money > c && (!pads.length || c < Math.min(...pads.map((q) => q.cost)) * 0.6)) sim.buyUpgrade(u.id); }
+  for (const e of sim.events) if (e.type === 'soldOut') soldOut++;
   for (const e of sim.events) if (e.type === 'shopUp' || e.type === 'partyWin' || e.type === 'partyFail' || e.type === 'press' || e.type === 'achievement') log.push(`${(t / 60).toFixed(1).padStart(5)}' ** ${e.type} ${e.lv || e.name || ''} ★${sim.stars.toFixed(2)}`);
   for (const e of sim.events) if (e.type === 'unlock') { log.push(`${(t / 60).toFixed(1).padStart(5)}' ${e.id.padEnd(10)} +${((t - last) / 60).toFixed(1)}'  rate ${sim.rate.toFixed(1)}/s`); last = t; }
   sim.events.length = 0;
   if (sim.served !== lastServed) { lastServed = sim.served; lastServeT = t; }
   maxGap = Math.max(maxGap, t - lastServeT);
-  if (t - lastServeT > 90 && !sim._dbg) { sim._dbg = 1; console.log('KẸT', { x: p.x.toFixed(2), z: p.z.toFixed(2), item: p.item, n: p.n, goal, path: path && path.slice(0, 3), money: sim.money, queue: sim.queue.length, counter: sim.counter.in.n, ovens: sim.ovens.map((o) => [o.in.n, o.out.n]), prep: [sim.prep.in.n, sim.prep.out.n], mixer: sim.mixer.out.n }); }
+  if (t - lastServeT > 90 && !sim._dbg) { sim._dbg = 1; console.log('KẸT', { phut: (t / 60).toFixed(1), x: p.x.toFixed(2), z: p.z.toFixed(2), item: p.item, n: p.n, goal, path: path && path.slice(0, 3), money: sim.money, queue: sim.queue.length, counter: sim.counter.in.n, ovens: sim.ovens.map((o) => [o.in.n, o.out.n]), prep: [sim.prep.in.n, sim.prep.out.n], mixer: sim.mixer.out.n, flour: sim.mixer.in.n, starved: sim.mixer.starved, mill: sim.mill && sim.mill.in.n, barn: sim.barn && sim.barn.ins.map((q) => q.n), fields: sim.fields.map((f) => f.crop + f.out.n), farmers: sim.staff.filter((a) => a.kind === 'farmer').map((a) => [a.state, a.item, a.n, a.x.toFixed(1), a.z.toFixed(1), a.helping]), fault: sim.fault && sim.fault.k }); }
   assert(sim.money >= 0 && Number.isInteger(sim.money), 'tiền sai: ' + sim.money);
   assert(Number.isFinite(p.x + p.z), 'toạ độ sai');
   for (const c of sim.customers) assert(Number.isFinite(c.x + c.z), 'khách lạc');
 }
 wall = performance.now() - wall;
 console.log(log.join('\n'));
-console.log({ shopLv: sim.shopLv, stars: +sim.stars.toFixed(2), chapter: sim.quest.ch, bs: sim.bs, branchReady: sim.branchReady, brandGain: sim.brandGain, served: sim.served, earned: sim.earned, money: sim.money, up: sim.up, rate: sim.rate, maxGapGiay: +maxGap.toFixed(1), msMoiPhutChoi: Math.round(wall / MIN) });
+console.log({ map: sim.map, soldOut, stock: ING_IDS.map((i) => sim.stock(i)), crops: sim.crops, truck: sim.truck && sim.truck.state, shopLv: sim.shopLv, stars: +sim.stars.toFixed(2), chapter: sim.quest.ch, bs: sim.bs, branchReady: sim.branchReady, brandGain: sim.brandGain, served: sim.served, earned: sim.earned, money: sim.money, up: sim.up, rate: sim.rate, maxGapGiay: +maxGap.toFixed(1), msMoiPhutChoi: Math.round(wall / MIN) });
 
 // Bản lưu phải vừa giới hạn 4000 ký tự của Firestore (firestore.rules)
 const size = JSON.stringify(sim.toSave()).length; console.log('bản lưu', size, 'ký tự');
