@@ -100,7 +100,7 @@ const STAR = '<svg viewBox="0 0 24 24" class="blink absolute -top-2 -right-2 w-6
 const BTN = 'w-full rounded-xl py-3 font-semibold active:opacity-80';
 const NEED = { ...Object.fromEntries(PADS.map((p) => [p.id, p.name])), ...Object.fromEntries(DISHES.map((d) => [d.id, d.name])), mill: 'Cối xay bột', farm2: 'Ruộng lúa mì thứ 2' };
 let tab = 'kitchen';
-const buyBtn = (attr, c, name, ok = true) => `<button ${attr} data-cost="${c}" ${!ok || sim.money < c ? 'disabled' : ''} class="w-24 h-12 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-[#2f8a45] text-white font-bold tabular-nums active:opacity-80 disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(name)}, ${c} xu">${coin()}${fmt(c)}</button>`;
+const buyBtn = (attr, c, name, ok = true) => `<button ${attr} data-cost="${c}" ${!ok || sim.money < c ? 'disabled' : ''} class="w-24 h-12 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-[#2f8a45] text-white font-bold tabular-nums active:opacity-80 disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(name)}, ${c ? c + ' xu' : 'miễn phí'}">${c ? coin() + fmt(c) : 'Miễn phí'}</button>`;
 // Vạch cấp: ô đặc = đã nâng
 const pips = (l, max) => max > 1 ? `<span class="flex gap-0.5" aria-label="cấp ${l}/${max}">${Array.from({ length: max }, (_, i) => `<span class="h-1.5 w-2.5 rounded-full ${i < l ? 'bg-[#2f8a45]' : 'bg-[#e6d5bd]'}"></span>`).join('')}</span>` : '';
 const row = (ic, title, sub, right, extra = '') => `<li class="flex items-center gap-3 py-2.5 border-b border-[#ecd9bc] last:border-0">${icon(ic)}<div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018] leading-tight">${title}</p>${extra}<p class="text-sm text-[#7a5f4c]">${sub}</p></div>${right}</li>`;
@@ -127,7 +127,7 @@ function showUpgrades() {
     body = (sim.maxedOut ? `<p class="mb-3 flex items-center gap-2 rounded-xl bg-[#fff3c4] px-3 py-2 text-sm font-semibold text-[#3a2018]">${STAR.replace('absolute -top-2 -right-2 ', 'shrink-0 ')}${sim.branchReady ? 'Tiệm này đã nâng hết. Mở chi nhánh mới để chơi tiếp!' : 'Tiệm này đã nâng hết. Đạt đủ điều kiện bên dưới để mở chi nhánh mới.'}</p>` : '') + branchBody(sim);
   } else {
     let rows = UPGRADES.filter((u) => u.tab === tab && !sim.upHidden(u.id)).map((u) => {
-      const l = sim.lv(u.id); const c = sim.upCost(u.id); const lock = sim.upLocked(u.id);
+      const l = sim.lv(u.id); const c = sim.upPrice(u.id); const lock = sim.upLocked(u.id);
       const right = c == null ? '<span class="w-24 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>' : lock ? lockNote(lock) : buyBtn(`data-up="${u.id}"`, c, u.name);
       return row(u.id, esc(u.name), `${u.show(l, sim)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${u.show(l + 1, sim)}</b>`}`, right, pips(l, u.max));
     });
@@ -141,6 +141,7 @@ function showUpgrades() {
   openSheet('up', `Cấp ${sim.shopLv}`, `
     <p id="upRate" class="${rateText() ? '' : 'hidden '}mb-2 flex items-center gap-1.5 text-sm font-bold text-[#2f7a3f] tabular-nums">${coin('w-5 h-5')}<span>${rateText()}</span></p>
     ${levelBox(sim)}
+    ${sim.freeUp > 0 ? `<p class="mt-2 rounded-xl bg-[#dff1d8] px-3 py-1.5 text-sm font-bold text-[#2f7a3f]">Còn ${sim.freeUp} lượt nâng cấp miễn phí: nâng mục nào cũng không mất xu</p>` : ''}
     ${adv ? `<button data-tab="${adv[0]}" class="mt-2 w-full flex items-center gap-2 rounded-xl bg-[#f3e2c6] px-3 py-1.5 text-sm font-semibold text-[#3a2018]">${icon(adv[0], 'w-6 h-6')}${adv[1]}</button>` : ''}
     <div role="tablist" class="mt-3 -mx-5 px-5 flex gap-2 overflow-x-auto pb-1">${tabs}</div>
     <div class="mt-1">${body}</div>`);
@@ -241,7 +242,7 @@ function hud() {
   set('money', fmt(sim.money), (v) => { $('money').textContent = v; });
   set('hint', sim.hint()?.text || '', (v) => { $('hint').textContent = v; $('hint').classList.toggle('hidden', !v); });
   set('star', sim.maxedOut, (v) => { $('upStar').classList.toggle('hidden', !v); $('btnUp').setAttribute('aria-label', v ? 'Nâng cấp, nên mở chi nhánh mới' : 'Nâng cấp'); });
-  set('dot', !sim.maxedOut && UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }), (v) => $('upDot').classList.toggle('hidden', !v));
+  set('dot', !sim.maxedOut && (sim.freeUp > 0 || UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); })), (v) => $('upDot').classList.toggle('hidden', !v));
   set('stars', sim.stars.toFixed(1), (v) => { $('stars').textContent = v; });
   // Điểm Thương Hiệu sẽ nhận ở chi nhánh này / tối đa
   set('brand', `${sim.brandGain}/${sim.brandCap}`, () => {

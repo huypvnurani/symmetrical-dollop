@@ -6,12 +6,12 @@ Ruộng (đổi cây ở biển báo đầu ruộng)
  ├─ Cà chua ─► Máy ép sốt ──────► Tủ đệm (sốt)
  └─ Cỏ / lúa ► Chuồng bò ─► Sữa ─► Máy làm phô mai ──(ống qua tường)──► Tủ đệm (phô mai)
                          └─ (chưa có máy làm phô mai: bò cho phô mai trực tiếp, phải bưng vào tủ)
-Xe tải (trả tiền theo thùng) ──► Kho lạnh ──► Tủ đệm (đồ lạnh)
+Xe tải (đỗ sau tiệm, trả tiền theo thùng) ──► Pallet ──(bưng tay / nhân viên kho)──► Kho lạnh ──► Tủ đệm (đồ lạnh)
 ```
 
 - Có 4 ô ruộng dùng chung. Đứng ở biển báo đầu ruộng để đổi cây trồng: lúa mì, cà chua hoặc cỏ cho bò.
 - **Tủ đệm** cạnh bàn topping chứa 3 loại nguyên liệu. Mỗi hũ, khối hoặc thùng đủ cho 10 bánh.
-  - Loại bánh nào cần nguyên liệu đã hết thì **tạm hết hàng**. Khách gọi trúng món hết hàng bị trừ 10 độ vui, được đổi sang loại khác (hoặc bán rẻ ×0,7).
+  - Loại bánh nào cần nguyên liệu đã hết thì **tạm hết hàng** (khay của loại đó trên bàn topping trống). Khách gọi trúng món hết hàng bị trừ 10 độ vui và được đổi sang loại khác; không còn loại nào thì khách đứng chờ có hàng, chờ lâu quá thì bỏ đi.
   - Có nút **Nhập gấp**: trả xu để lấy ngay 4 phần.
 - Chưa mua nguồn riêng (máy ép, chuồng bò, kho lạnh) thì nguyên liệu coi như mua sẵn, không giới hạn.
 - **Nông dân** chở nông sản tới máy đang thiếu nhất. **Nhân viên kho** chở nguyên liệu tới tủ đệm, chở sữa tới máy làm phô mai, ưu tiên thứ sắp hết.

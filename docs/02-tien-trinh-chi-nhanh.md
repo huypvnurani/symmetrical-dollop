@@ -23,7 +23,7 @@ Muốn lên cấp phải đủ **cùng lúc** 3 điều kiện: số ô/món đ�
 | 1 → 2 | 2,5 | Bán 25 bánh |
 | 2 → 3 | 3,0 | Thu 1.500 xu |
 | 3 → 4 | 3,5 | Bán 12 món phụ |
-| 4 → 5 | 4,0 | Giao 8 đơn |
+| 4 → 5 | 4,0 | Giao 8 đơn + thu 12.000 xu ở chi nhánh này |
 | 5 → 6 | 4,5 | Phục vụ 15 khách VIP |
 
 Màn hình luôn hiện một dòng **mục tiêu kế tiếp** (còn thiếu gì, cần bao nhiêu xu để mở gì).

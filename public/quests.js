@@ -61,7 +61,7 @@ export function forkSheet(sim, l) {
 export function questSheet(sim) {
   const c = sim.chapter;
   const chap = c ? `<div class="rounded-xl bg-[#f3e2c6] p-3">
-      <div class="flex items-center gap-2">${ic('quest', 'w-8 h-8')}<p class="flex-1 font-bold text-[#3a2018]">Chương ${c.i + 1}</p><span class="flex items-center gap-1 text-sm font-bold text-[#3a2018]">${coin()}${fmt(c.r)}</span></div>
+      <div class="flex items-center gap-2">${ic('quest', 'w-8 h-8')}<p class="flex-1 font-bold text-[#3a2018]">Chương ${c.i + 1}</p><span class="flex items-center gap-1 text-sm font-bold text-[#3a2018]">${coin()}${fmt(c.r)} + 1 nâng cấp miễn phí</span></div>
       <ul class="mt-1">${c.tasks.map(taskRow).join('')}</ul></div>`
     : `<p class="rounded-xl bg-[#e3f1df] p-3 font-semibold text-[#24572f]">Đã xong mọi chương ở chi nhánh này</p>`;
   const cts = sim.contractList();
@@ -190,6 +190,7 @@ export function toastText(e) {
   switch (e.type) {
     case 'reward': return `${e.what}: +${fmt(e.v)} xu`;
     case 'achievement': return `Thành tích mới: ${e.name} (${e.buff})`;
+    case 'freeUp': return 'Thưởng thêm 1 lượt nâng cấp miễn phí (bấm Nâng cấp để dùng)';
     case 'shopUp': return `Tiệm lên cấp ${e.lv}!`;
     case 'bigStart': return `Hợp đồng quản lý ca: ${e.text} (thưởng ${fmt(e.r)} xu)`;
     case 'bigFail': return `Hết giờ hợp đồng ca: ${e.text}`;
@@ -207,7 +208,7 @@ export function toastText(e) {
     case 'crop': return `Ruộng đổi sang ${CROPS[e.c].name.toLowerCase()}`;
     case 'unlock': return e.id === 'press' ? 'Đứng ở biển báo đầu ruộng để trồng cà chua cho máy ép sốt' : e.id === 'barn' ? 'Bò ăn cỏ hoặc lúa mì, làm ra phô mai. Trồng cỏ ở biển báo đầu ruộng'
       : e.id === 'dairy' ? 'Bò giờ cho sữa nhanh hơn. Mang sữa ra sau bếp, máy làm phô mai đưa thẳng vào tủ đệm'
-      : e.id === 'cold' ? 'Xe tải sẽ chở đồ lạnh tới kho, mỗi thùng trả tiền lúc dỡ hàng' : null;
+      : e.id === 'cold' ? 'Xe tải đỗ sau tiệm, dỡ thùng ra pallet (trả tiền theo thùng). Bưng thùng vào kho lạnh' : null;
     default: return null;
   }
 }
