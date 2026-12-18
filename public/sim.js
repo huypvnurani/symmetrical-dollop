@@ -1144,6 +1144,8 @@ export class Sim {
     else if (a.kind === 'farmer') this.farmerStep(a, dt);
     else this.cleanerStep(a, dt);
   }
+  // Số bánh quầy giao hàng còn thiếu cho các đơn đang chờ
+  delivNeed() { const d = this.deliv; return d ? d.orders.reduce((s, o) => s + o.n, 0) - d.in.n : 0; }
   runnerStep(a, dt) {
     {
       if (a.state !== 'deliver') {
@@ -1155,16 +1157,18 @@ export class Sim {
           a.dir = Math.PI; this.take(a, a.target.out);
           if (a.n >= this.capOf(a) || (a.n && a.target.out.n === 0)) {
             a.state = 'deliver'; a.target = null;
-            // Quầy còn nhiều bánh mà có đơn giao → mang ra quầy giao hàng
-            const d = this.deliv; const need = d ? d.orders.reduce((s, o) => s + o.n, 0) - d.in.n : 0;
+            // Có đơn giao còn thiếu bánh → mang ra quầy giao hàng khi quầy bán còn đủ, vắng khách,
+            // hoặc đơn đầu đã chờ lâu (không thì xe buýt/tàu đông khách làm đơn giao bị bỏ đói tới lúc huỷ)
+            const need = this.delivNeed();
             const busy = this.staff.some((b) => b !== a && b.dest === 'deliv');
-            a.dest = need > 0 && !busy && (this.counter.in.n >= 6 || this.queue.length < 2) ? 'deliv' : 'counter';
+            const o0 = need > 0 && this.deliv.orders[0]; const late = o0 && o0.age > 30 && this.deliv.in.n < o0.n;
+            a.dest = need > 0 && !busy && (this.counter.in.n >= 6 || this.queue.length < 2 || late) ? 'deliv' : 'counter';
           }
         }
       } else if (a.dest === 'deliv' && this.deliv) {
         if (this.walk(a, 10.9, -4.6, dt)) {
-          a.dir = Math.PI; this.give(a, this.deliv.in);
-          if (a.n && this.deliv.in.n >= this.deliv.in.max) a.dest = 'counter';
+          a.dir = Math.PI; if (this.delivNeed() > 0) this.give(a, this.deliv.in);
+          if (a.n && (this.deliv.in.n >= this.deliv.in.max || this.delivNeed() <= 0)) a.dest = 'counter'; // đủ đơn → phần dư mang về quầy bán
           if (!a.n) { a.state = 'fetch'; a.dest = null; }
         }
       } else if (this.walk(a, a.id % 2 ? -0.1 : 2.1, -1, dt)) {
