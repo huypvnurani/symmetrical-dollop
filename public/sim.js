@@ -276,6 +276,7 @@ const FAULTS = {
 };
 const STAT0 = () => ({ contract: 0, sold: 0, side: 0, deliv: 0, fast: 0, vip: 0, made: 0, cleaned: 0, milled: 0, fix: 0, party: 0, critic: 0 });
 
+const FIELD_T = 4.2; // giây ruộng ra 1 bó (1 ruộng chỉ đủ cho tiệm vừa, tiệm lớn cần thêm ruộng hoặc Phân bón)
 const MIX_T = 1.0;  // giây nhào ra 1 phần bột
 const MIX_CAP = 2; // bột mua sẵn chỉ nâng máy nhào tới cấp này
 const ovenT = (l) => 1.5 * 0.88 ** l;
@@ -1145,7 +1146,7 @@ export class Sim {
     // Ruộng lúa mì tự lớn, gặt sẵn lên xe
     for (const f of this.fields) {
       f.on = f.out.n < f.out.max;
-      if (f.on && (f.t += dt * (1 + 0.25 * this.lv('farmSpd')) * (this.weather === 'rain' ? 1.5 : 1)) >= 1.3) { f.t = 0; f.out.n++; } // mưa: ruộng mọc nhanh hơn
+      if (f.on && (f.t += dt * (1 + 0.25 * this.lv('farmSpd')) * (this.weather === 'rain' ? 1.5 : 1)) >= FIELD_T) { f.t = 0; f.out.n++; } // mưa: ruộng mọc nhanh hơn
     }
     // Cối xay: lúa → bột, chạy theo ống vào máy nhào
     if (mill) {
