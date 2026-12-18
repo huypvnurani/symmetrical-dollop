@@ -121,7 +121,7 @@ function rateText() {
 }
 function showUpgrades() {
   const star = (id) => (id === 'branch' && sim.maxedOut ? STAR : '');
-  const tabs = TABS.map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="relative shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-2xl text-xs font-bold ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}">${star(id)}<span class="rounded-xl ${tab === id ? 'bg-white' : ''}">${icon(id, 'w-8 h-8')}</span>${name}</button>`).join('');
+  const tabs = TABS.map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="relative min-w-0 flex flex-col items-center justify-center gap-0.5 h-16 rounded-xl text-[11px] leading-tight font-bold text-center ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}">${star(id)}<span class="rounded-lg ${tab === id ? 'bg-white' : ''}">${icon(id, 'w-7 h-7')}</span><span class="w-full px-0.5 break-words">${name}</span></button>`).join('');
   let body = '';
   if (tab === 'branch') {
     body = (sim.maxedOut ? `<p class="mb-3 flex items-center gap-2 rounded-xl bg-[#fff3c4] px-3 py-2 text-sm font-semibold text-[#3a2018]">${STAR.replace('absolute -top-2 -right-2 ', 'shrink-0 ')}${sim.branchReady ? 'Tiệm này đã nâng hết. Mở chi nhánh mới để chơi tiếp!' : 'Tiệm này đã nâng hết. Đạt đủ điều kiện bên dưới để mở chi nhánh mới.'}</p>` : '') + branchBody(sim);
@@ -150,8 +150,9 @@ function showUpgrades() {
     ${levelBox(sim)}
     ${sim.freeUp > 0 ? `<p class="mt-2 rounded-xl bg-[#dff1d8] px-3 py-1.5 text-sm font-bold text-[#2f7a3f]">Còn ${sim.freeUp} lượt nâng cấp miễn phí: nâng mục nào cũng không mất xu</p>` : ''}
     ${adv ? `<button data-tab="${adv[0]}" class="mt-2 w-full flex items-center gap-2 rounded-xl bg-[#f3e2c6] px-3 py-1.5 text-sm font-semibold text-[#3a2018]">${icon(adv[0], 'w-6 h-6')}${adv[1]}</button>` : ''}
-    <div role="tablist" class="mt-3 -mx-5 px-5 flex gap-2 overflow-x-auto pb-1">${tabs}</div>
-    <div class="mt-1">${body}</div>`);
+    <div id="upTabsAt"></div>
+    <div class="sticky top-0 z-10 -mx-5 px-5 pt-3 pb-2 bg-[#fff7ea]"><div role="tablist" class="grid grid-cols-6 gap-1.5 rounded-2xl border border-[#ead4b2] bg-white p-1.5 shadow-sm">${tabs}</div></div>
+    <div class="rounded-2xl border border-[#ead4b2] bg-white px-3 py-1 shadow-sm">${body}</div>`);
 }
 $('btnUp').onclick = () => { unlockSound(); showUpgrades(); };
 $('btnBrand').onclick = () => { unlockSound(); tab = 'branch'; showUpgrades(); };
@@ -218,7 +219,7 @@ $('sheetBody').addEventListener('click', async (e) => {
   if (b.dataset.crop) { const [id, c] = b.dataset.crop.split(':'); if (sim.setCrop(id, c)) saveLocal(); closeSheet(); return; }
   if (b.dataset.import) { const k = b.dataset.import; const s0 = sim.stock(k); if (sim.importIng(k)) { markImport(k, s0); saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.meta) { if (sim.buyMeta(b.dataset.meta)) { saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
-  if (b.dataset.tab) { tab = b.dataset.tab; const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; return; }
+  if (b.dataset.tab) { tab = b.dataset.tab; const y = $('sheetBody').scrollTop; showUpgrades(); const at = $('upTabsAt'); $('sheetBody').scrollTop = at ? Math.min(y, at.offsetTop) : y; return; } // đổi tab: danh sách mới hiện từ đầu, tab vẫn ghim trên cùng
   const act = b.dataset.act;
   if (act === 'close') closeSheet();
   if (act === 'branch') {
