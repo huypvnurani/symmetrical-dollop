@@ -226,7 +226,8 @@ export class View {
       for (const b of sim.deliv.bikes) this.addBike(b);
     } else if (id === 'bike2' && sim.deliv && sim.deliv.bikes[1] && this.bikes.length < 2) this.addBike(sim.deliv.bikes[1]);
     else if (id === 'parking') { o = this.put(M.booth(), 20.4, -3.9); this.buildLot(); }
-    else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -2.6, Math.PI); this.hook2 = o.userData.hook; }
+    else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -2.6); this.hook2 = o.userData.hook; this.zone(sim.mixer2); } // khay bột quay về phía băng chuyền 3
+    else if (id === 'belt3') { o = this.put(M.belt(2.1), -3.9, -2.6); this.belts.belt3 = o; }
     else if (id === 'prep2') o = this.put(M.prep(), -1.5, -2.6, Math.PI);
     else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
     else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
@@ -432,6 +433,8 @@ export class View {
     const v = new THREE.Vector3();
     const piles = [sim.mixer.out, sim.prep.in, sim.prep.out, sim.counter.in, ...sim.ovens.flatMap((o) => [o.in, o.out]), ...sim.sides.map((s) => s.out), ...sim.fields.map((f) => f.out)];
     if (sim.mill) piles.push(sim.mill.in, sim.mixer.in);
+    if (sim.mixer2) piles.push(sim.mixer2.out);
+    if (sim.prepIn2) piles.push(sim.prepIn2);
     if (sim.deliv) piles.push(sim.deliv.in);
     for (const p of piles) {
       const n = p.n - (this.hidden.get(p) || 0);
@@ -439,6 +442,7 @@ export class View {
     }
     for (const b of sim.belts.belt1) this.item(b.item, b.x, 0.86, -6);
     for (const b of sim.belts.belt2) this.item(b.item, b.x, 0.86, -7.6, b.x);
+    for (const b of sim.belts.belt3) this.item(b.item, b.x, 0.86, -2.6);
     for (const tb of sim.tables) for (const s of tb.seats) {
       if (s.food) this.item('pizza', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dx, 0.78);
       if (s.trash) this.item('trash', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dz * 2, 0.85);
@@ -453,7 +457,8 @@ export class View {
     for (const m of Object.values(this.inst)) m.instanceMatrix.needsUpdate = true;
 
     // Máy móc
-    if (sim.mixer.on) { this.hook.rotation.y += dt * 9; if (this.hook2) this.hook2.rotation.y += dt * 9; }
+    if (sim.mixer.on) this.hook.rotation.y += dt * 9;
+    if (this.hook2 && sim.mixer2 && sim.mixer2.on) this.hook2.rotation.y += dt * 9;
     for (const [m, r] of [[this.busMesh, sim.bus], [this.tramMesh, sim.tram], [this.planeMesh, sim.plane]]) if (m && r) { m.position.z = r.z; m.visible = r.state !== 'away'; }
     if (this.planeMesh && sim.plane) { // máy bay: hạ độ cao khi tới gần, cất cánh khi đi
       const r = sim.plane; const d = r.state === 'come' ? AIRPORT.z - 14 - r.z : r.state === 'go' ? r.z - AIRPORT.z - 14 : 0;

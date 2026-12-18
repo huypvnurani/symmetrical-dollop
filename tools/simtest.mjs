@@ -34,6 +34,7 @@ function decide() {
   const o = sim.ovens.find((q) => q.out.n >= 2) || sim.ovens.find((q) => q.in.n || q.out.n);
   if (o && !sim.has('runner')) return z(o);
   if ((sim.prep.in.n || sim.prep.out.n) && !sim.has('belt2')) return z(sim.prep);
+  if (sim.mixer2 && !sim.has('belt3') && sim.mixer2.out.n >= 6 && sim.prep.in.n < 4) return z(sim.mixer2); // bưng bột máy nhào 2 khi chưa có băng chuyền
   if (!sim.has('belt1')) return z(sim.mixer);
   return cash ? [cash.x, cash.z] : z(sim.prep);
 }
