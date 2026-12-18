@@ -84,10 +84,17 @@ const PAD_CHOICES = 3; // số ô được chọn cùng lúc
 export const LANE_X = [1, 3.4, 5]; // chỗ khách đứng mua ở từng quầy bán
 export const BUS_STOP = { x: 14.2, z: 7, road: 16.15 }; // trạm xe buýt bên đường
 // Làn riêng cho xe buýt; người đi bộ chỉ băng qua ở vạch qua đường trước cửa tiệm
-export const BUS_LANE = { x0: 15.1, x1: 19.3, mid: 17.2, cross0: 0.6, cross1: 4.4 }; // 2 làn, xe buýt chạy làn sát trạm
+export const BUS_LANE = { x0: 15.1, x1: 19.3, mid: 17.2, cross0: -1.6, cross1: 4.4 }; // 2 làn, xe buýt chạy làn sát trạm
+// Vỉa hè cho người đi bộ (x0, x1, z0, z1, cần ô nào): đi ngoài vỉa hè ở phía đông làn xe thì "chậm" gấp 3 nên ai cũng chọn vỉa hè
+export const SIDEWALKS = [
+  [19.3, 25.6, -1.6, -0.2, 'tram'],    // từ vạch qua đường tới ga tàu, chạy dọc mép bãi xe
+  [25.6, 29.4, -6.6, 7.6, 'tram'],     // sân trước ga tàu
+  [29.4, 37.6, 5.6, 7.6, 'airport'],   // lối qua đường ray tới sân bay
+  [37.6, 41.6, 3.4, 9.8, 'airport'],   // sảnh sân bay
+];
 export const TRAM_STOP = { x: 28.6, z: -3, road: 31 };  // ga tàu điện, đường ray dọc trục z ở x = 31
 export const RAIL_CROSS = { z0: 5.6, z1: 7.6 };          // vạch qua đường ray (tàu dừng ở ga không che vạch)
-export const AIRPORT = { x: 39.6, z: 6.6, road: 48 };    // nhà ga sân bay, đường băng dọc trục z ở x = 48
+export const AIRPORT = { x: 39.6, z: 6.6, road: 52 };    // nhà ga sân bay, đường băng dọc trục z ở x = 52 (cánh máy bay không chạm nhà ga)
 // Xe chở khách: chạy tới trạm, thả khách rồi đi. Khách xuống tự quyết có vào tiệm hay không (tỷ lệ ẩn, dao động).
 const RIDES = {
   bus: { stop: BUS_STOP, speed: 9, wait: [40, 65], first: 12, drop: [4, 9], half: 3.2, vip: 0.06, out: [[13.6, 13.2], [13.6, -8.2]],
@@ -540,13 +547,14 @@ export class Sim {
   // ---------- tìm đường: A* trên lưới 0.5m ----------
   rebuildGrid() {
     const g = this.grid = { x0: -26, z0: -9, w: 136, h: 46 }; // x -26..42 (tới sân bay), z -9..14
-    g.block = new Uint8Array(g.w * g.h);
+    g.block = new Uint8Array(g.w * g.h); g.slow = new Uint8Array(g.w * g.h);
     this.solid = this.boxes();
     for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) {
       const x = g.x0 + i * 0.5; const z = g.z0 + j * 0.5;
       let no = !this.walkable(x, z);
       if (!no) for (const [bx, bz, w, d] of this.solid) if (Math.abs(x - bx) < w / 2 + 0.3 && Math.abs(z - bz) < d / 2 + 0.3) { no = true; break; }
       g.block[j * g.w + i] = no ? 1 : 0;
+      g.slow[j * g.w + i] = !no && x > BUS_LANE.x1 && !SIDEWALKS.some(([a, b, c, d, need]) => this.has(need) && x >= a && x <= b && z >= c && z <= d) ? 1 : 0;
     }
     for (const a of [...this.staff, ...this.customers]) a.goal = null;
   }
@@ -604,7 +612,7 @@ export class Sim {
         if (i < 0 || j < 0 || i >= g.w || j >= g.h) continue;
         const q = j * g.w + i;
         if (g.block[q] || (di && dj && (g.block[cj * g.w + i] || g.block[j * g.w + ci]))) continue;
-        const c = cost[k] + (di && dj ? 1.414 : 1);
+        const c = cost[k] + (di && dj ? 1.414 : 1) * (g.slow[q] ? 3 : 1);
         if (c < cost[q] - 1e-4) { cost[q] = c; from[q] = k; push(c + h(q), q); }
       }
     }
@@ -623,9 +631,12 @@ export class Sim {
   }
   clear(a, b) {
     const g = this.grid; const n = Math.ceil(dist(a[0], a[1], b[0], b[1]) / 0.2);
+    const at = (x, z) => Math.round((z - g.z0) * 2) * g.w + Math.round((x - g.x0) * 2);
+    const rough = g.slow[at(a[0], a[1])] || g.slow[at(b[0], b[1])]; // đang ở ngoài vỉa hè thì được đi tắt
     for (let i = 1; i <= n; i++) {
       const x = a[0] + (b[0] - a[0]) * i / n; const z = a[1] + (b[1] - a[1]) * i / n;
-      if (g.block[Math.round((z - g.z0) * 2) * g.w + Math.round((x - g.x0) * 2)]) return false;
+      const k = at(x, z);
+      if (g.block[k] || (g.slow[k] && !rough)) return false; // đừng đi tắt rời vỉa hè
     }
     return true;
   }

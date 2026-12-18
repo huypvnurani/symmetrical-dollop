@@ -409,7 +409,7 @@ export function runway(len) { // đường băng dọc trục z
   b.box(7, 0.05, len, 0x4a4e54, 0, -0.07, 0, 0, 0.01);
   for (const x of [-3.3, 3.3]) b.box(0.12, 0.02, len, C.white, x, -0.03, 0);
   for (let z = -len / 2; z < len / 2; z += 5) b.box(0.25, 0.02, 2.8, C.white, 0, -0.03, z);
-  b.box(2.2, 0.04, 10, 0x55595e, -4.6, -0.07, 6.6, 0, 0.01); // đường lăn vào nhà ga
+  b.box(4, 0.04, 10, 0x55595e, -5.4, -0.07, 6.6, 0, 0.01); // đường lăn nối nhà ga
   return b.mesh(false);
 }
 export function plane() { // máy bay chở khách, mũi hướng +z
@@ -422,4 +422,14 @@ export function plane() { // máy bay chở khách, mũi hướng +z
   b.box(1.72, 0.18, 9.6, C.red, 0, 1.3, 0, 0, 0.02);
   for (const [x, z] of [[-1.4, 0.6], [1.4, 0.6], [0, 4]]) b.cyl(0.08, 0.08, 0.7, C.steelD, x, 0.3, z, 6).add(new THREE.CylinderGeometry(0.3, 0.3, 0.25, 12).rotateZ(Math.PI / 2), C.dark, x, 0.3, z);
   return b.mesh();
+}
+export function sidewalk(rects) { // vỉa hè lát gạch + bó vỉa
+  const b = new Build();
+  for (const [x0, x1, z0, z1] of rects) {
+    const w = x1 - x0; const d = z1 - z0; const cx = (x0 + x1) / 2; const cz = (z0 + z1) / 2;
+    b.box(w, 0.08, d, 0xd9d2c3, cx, -0.06, cz, 0, 0.01);
+    for (let x = x0 + 0.5; x < x1; x += 1) b.box(0.04, 0.02, d - 0.1, 0xc4bcab, x, 0.02, cz);
+    for (let z = z0 + 0.5; z < z1; z += 1) b.box(w - 0.1, 0.02, 0.04, 0xc4bcab, cx, 0.02, z);
+  }
+  return b.mesh(false);
 }

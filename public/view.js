@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import * as M from './models.js';
 
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
-import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, TRAM_STOP, RAIL_CROSS, AIRPORT, branchName } from './sim.js';
+import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, branchName } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 const FLY = 0.24; // giây bay của món đồ
@@ -137,7 +137,7 @@ export class View {
     for (const st of [sim.mixer, sim.prep, sim.counter]) this.zone(st);
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(), sim.tables[0].x, sim.tables[0].z);
-    this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.railMesh = null; this.etas = [];
+    this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
     this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.blades = null; this.board = null; this.lotMesh = null;
     this.decor = new THREE.Group(); w.add(this.decor);
     for (const id of sim.unlocked) this.addUnlocked(id, false);
@@ -230,7 +230,8 @@ export class View {
     else if (id === 'prep2') o = this.put(M.prep(), -1.5, -2.6, Math.PI);
     else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
     else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
-    else if (id === 'airport') {
+    if (id === 'tram' || id === 'airport') { this.world.remove(this.walkMesh); this.walkMesh = this.put(M.sidewalk(SIDEWALKS.filter((w) => sim.has(w[4]))), 0, 0); }
+    if (id === 'airport') {
       if (this.railMesh) { this.world.remove(this.railMesh); this.railMesh = this.put(M.rails(140, RAIL_CROSS), TRAM_STOP.road, 0); }
       this.put(M.runway(160), AIRPORT.road, 0); o = this.put(M.terminal(), AIRPORT.x + 3.4, AIRPORT.z);
       this.planeMesh = this.put(M.plane(), AIRPORT.road, -45); this.addEta('plane', AIRPORT.x + 1.6, 3.6, AIRPORT.z);
@@ -315,7 +316,7 @@ export class View {
     // Đèn đường
     [[19.4, -7], [19.4, 0], [12.8, -0.6], [19.4, 7], [19.4, 13], [12.8, -8.8]].slice(0, lv('lights') * 2).forEach(([x, z]) => add(M.streetLamp(), x, z, x > 16 ? Math.PI : 0));
     // Người phát tờ rơi
-    [[19.9, -1.6], [19.9, 9.8], [19.9, -6.4], [19.9, 11.6]].slice(0, lv('flyer')).forEach(([x, z], i) => {
+    [[19.9, -2.7], [19.9, 9.8], [19.9, -6.4], [19.9, 11.6]].slice(0, lv('flyer')).forEach(([x, z], i) => {
       this.mascots.push(add(M.person('mascot', 0.3 + i * 0.2), x, z, Math.PI / 4)); // quay mặt ra phía người xem
     });
   }
