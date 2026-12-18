@@ -628,25 +628,16 @@ export class View {
       const px = b.drone ? DRONE_DOCK.x : 13.6; const pz = b.drone ? DRONE_DOCK.z : -6.3 + b.i * 1.7;
       if (b.drone) for (const r of g.userData.rotors) r.rotation.y += dt * (b.state === 'out' ? 40 : 4);
       if (b.state !== 'out') { g.position.set(px, b.drone ? 0.3 : 0, pz); g.rotation.y = 0; continue; }
-      if (b.route) { // khu dân cư: chạy theo đường tới tận cửa nhà rồi về
-        const k = b.t / b.T; const out = b.route; const [hx, hz] = out[out.length - 1];
-        const back = b.drone ? [...out].reverse() : [[hx, hz], [hx, STREET.z + 0.6], [18.2, STREET.z + 0.6], [18.2, pz], [px, pz]];
-        const path = k < 0.5 ? out : back; const q = k < 0.5 ? k * 2 : k * 2 - 1;
-        const segs = []; let L = 0; for (let i = 1; i < path.length; i++) { const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); segs.push(l); L += l; }
-        let s = q * L; let i = 0; while (i < segs.length - 1 && s > segs[i]) { s -= segs[i]; i++; }
-        const a = path[i]; const c = path[i + 1]; const f = segs[i] ? Math.min(1, s / segs[i]) : 1;
-        const x = a[0] + (c[0] - a[0]) * f; const z = a[1] + (c[1] - a[1]) * f;
-        const y = b.drone ? 0.3 + 3.2 * Math.min(1, Math.min(q, 1 - q) * 6) : Math.abs(Math.sin(t * 20)) * 0.02;
-        g.position.set(x, y, z); if (Math.hypot(c[0] - a[0], c[1] - a[1]) > 0.01) g.rotation.y = Math.atan2(c[0] - a[0], c[1] - a[1]);
+      if (b.drone && b.route) { // drone bay thẳng tới cửa nhà rồi về
+        const k = b.t / b.T; const out = b.route; const q = k < 0.5 ? k * 2 : k * 2 - 1;
+        const [a, c] = k < 0.5 ? [out[0], out[out.length - 1]] : [out[out.length - 1], out[0]];
+        g.position.set(a[0] + (c[0] - a[0]) * q, 0.3 + 3.2 * Math.min(1, Math.min(q, 1 - q) * 6), a[1] + (c[1] - a[1]) * q);
+        g.rotation.y = Math.atan2(c[0] - a[0], c[1] - a[1]);
         continue;
       }
       if (b.drone) { g.position.set(px, 0.3, pz); continue; }
-      const k = b.t / b.T; let x; let z; let ry;
-      if (k < 0.1) { const q = k / 0.1; x = px + (18.2 - px) * q; z = pz; ry = Math.PI / 2; }
-      else if (k < 0.5) { const q = (k - 0.1) / 0.4; x = 18.2; z = pz - q * 45; ry = Math.PI; }
-      else if (k < 0.9) { const q = (k - 0.5) / 0.4; x = 16.2; z = pz - 45 + q * 45; ry = 0; }
-      else { const q = (k - 0.9) / 0.1; x = 16.2 + (px - 16.2) * q; z = pz; ry = -Math.PI / 2; }
-      g.position.set(x, Math.abs(Math.sin(t * 20)) * 0.02, z); g.rotation.y = ry;
+      const p = sim.bikePos(b); // vị trí theo luật làn trong sim.js
+      g.position.set(p.x, Math.abs(Math.sin(t * 20)) * 0.02, p.z); g.rotation.y = Math.atan2(p.hx, p.hz);
     }
     this.renderFarm(dt, t);
     if (this.board) {
@@ -709,7 +700,7 @@ export class View {
     if (this.truckMesh && sim.truck) {
       const T = sim.truck; this.truckMesh.visible = T.state !== 'away';
       if (sim.map === 2) { const k = (T.z - TRUCK.fromZ) / (TRUCK.stopZ - TRUCK.fromZ); this.truckMesh.position.set(6.6 + (1 - k) * 50, 0.05, -26); this.truckMesh.rotation.y = T.state === 'go' ? Math.PI : 0; }
-      else { this.truckMesh.position.z = T.z; this.truckMesh.rotation.y = T.state === 'go' ? 0 : Math.PI; }
+      else { this.truckMesh.position.set(T.x ?? TRUCK.x, this.truckMesh.position.y, T.z); this.truckMesh.rotation.y = Math.atan2(T.hx ?? 0, T.hz ?? 1) + Math.PI; }
     }
     for (const c of this.cows) { const u = c.userData; const k = t * 0.25 + u.ph; const a = u.s || 1; c.position.x = u.x + Math.sin(k) * 0.8 * a; c.position.z = u.z + Math.sin(k * 0.7) * 0.6 * a; c.rotation.y = Math.atan2(-Math.cos(k * 0.7) * 0.42, Math.cos(k) * 0.8); }
     for (const f of this.fires) f.scale.setScalar(0.85 + Math.sin(t * 13 + f.id) * 0.15);

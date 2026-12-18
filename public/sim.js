@@ -75,7 +75,9 @@ export const SKUS = [
 ];
 // Xe tải chở đồ lạnh theo đường đất phía nam nông trại tới kho lạnh, trả tiền theo thùng
 // Xe tải tiếp tế: chạy làn trong bên phải từ phía bắc xuống, đỗ sau tiệm, dỡ thùng ra pallet; người chơi / nhân viên kho bưng vào kho lạnh
-export const TRUCK = { x: 13.9, stopZ: -13, fromZ: -60, crates: 4, every: 40, speed: 8 };
+export const TRUCK = { x: 13.9, stopZ: -13, fromZ: -60, toZ: 60, crates: 4, every: 40, speed: 8 };
+// Làn đường dọc: x 16,2 chạy về phía nam (z tăng: xe buýt, xe tải, xe máy về), x 18,2 chạy về phía bắc (xe máy đi giao)
+export const LANE_S = 16.2; export const LANE_N = 18.2;
 export const PALLET = { x: 12.35, z: -11.2 };
 
 // Món phụ: mua máy trong mục Thực đơn, khách ngồi ăn sẽ gọi thêm, phải mang tới tận bàn
@@ -795,7 +797,7 @@ export class Sim {
       this.ensureRack();
       this.store = { id, zone: { x: 10.4, z: -9.75, r: 0.95 }, box: [10.4, -10.8, 2.2, 1.6], in: pile('cold', 4, 10.4, 1.3, -10.8), out: pile('cold', COLD_MAX, 8.6, 0.02, -10.7, 2) };
       this.pallet = { id: 'pallet', zone: { x: PALLET.x, z: PALLET.z, r: 0.8 }, out: pile('cold', 8, PALLET.x, 0.14, PALLET.z, 2) };
-      this.truck = { state: 'away', t: 6, z: TRUCK.fromZ, k: 0 };
+      this.truck = { state: 'away', t: 6, z: TRUCK.fromZ, x: LANE_S, hx: 0, hz: 1, k: 0 };
     }
     else if (id === 'stocker') this.staff.push(this.agent('stocker', PAD[id].at[0], PAD[id].at[1]));
     else if (id === 'heater') this.heater = true;
@@ -1360,9 +1362,10 @@ export class Sim {
     if (!b) return;
     const r = RIDES[b.kind]; const S = r.stop;
     // Có người phía trước đầu xe thì dừng chờ, không chạy xuyên qua
-    const blocked = () => [this.player, ...this.staff, ...this.customers].some((a) => Math.abs(a.x - S.road) < 1.5 && a.z > b.z + r.half - 0.6 && a.z < b.z + r.half + 3);
+    const blocked = () => [this.player, ...this.staff, ...this.customers].some((a) => Math.abs(a.x - S.road) < 1.5 && a.z > b.z + r.half - 0.6 && a.z < b.z + r.half + 3)
+      || (b.kind === 'bus' && this.vehBlocked({ ref: b, x: S.road, z: b.z, hx: 0, hz: 1, half: r.half }));
     const ease = (d) => (blocked() ? 0 : r.speed * dt * Math.min(1, d / 6 + 0.25));
-    if (b.state === 'away') { if ((b.t -= dt) <= 0) { b.state = 'come'; b.z = -45; } }
+    if (b.state === 'away') { if ((b.t -= dt) <= 0) { if (b.kind === 'bus' && this.laneBusy(S.road, -45 - r.half - 2, -45 + r.half + 2, b)) b.t = 0.5; else { b.state = 'come'; b.z = -45; } } } // đầu đường có xe thì chờ
     else if (b.state === 'come') {
       b.z = Math.min(S.z, b.z + ease(S.z - b.z));
       if (b.z >= S.z - 0.01) {
@@ -1541,7 +1544,9 @@ export class Sim {
       this.emit('bike', { bike });
     }
     for (const b of d.bikes) {
-      if (b.state !== 'out' || (b.t += dt) < b.T) continue;
+      if (b.state !== 'out') continue;
+      if (!b.drone) { const p = this.bikePos(b); if (this.vehBlocked({ ref: b, x: p.x, z: p.z, hx: p.hx, hz: p.hz, half: 0.7 })) continue; } // có xe phía trước thì chờ
+      if ((b.t += dt) < b.T) continue;
       b.state = 'park'; d.cash.n += b.pay; this.income(b.pay); this.served++; this.stat.sold += b.n; this.count('sold', b.n); this.count('deliv');
       if (b.fast) this.count('fast');
       if (b.book) { this.homeLove(b.house, b.onTime ? 1 : -1); if (b.onTime) this.emit('bookOk', { v: b.pay }); b.book = false; }
@@ -1806,9 +1811,10 @@ export class Sim {
     // Thùng đã bưng vào kho lạnh: chuyển vào chồng hàng trong kho
     const S = this.store; while (S.in.n > 0 && S.out.n < S.out.max) { S.in.n--; S.out.n++; }
     if (T.state === 'away') {
-      if ((T.t -= dt) <= 0) { if (q.n <= q.max - 2 && S.out.n < S.out.max) { T.state = 'come'; T.k = TRUCK.crates + (this.map === 2 ? 2 : 0); } else T.t = 8; }
+      if ((T.t -= dt) <= 0) { if (q.n <= q.max - 2 && S.out.n < S.out.max && (this.map === 2 || !this.laneBusy(LANE_S, TRUCK.fromZ - 4, TRUCK.fromZ + 5, T))) { T.state = 'come'; T.k = TRUCK.crates + (this.map === 2 ? 2 : 0); } else T.t = q.n <= q.max - 2 && S.out.n < S.out.max ? 0.5 : 8; }
     } else if (T.state === 'come') {
-      T.z = Math.min(TRUCK.stopZ, T.z + TRUCK.speed * dt);
+      if (this.map === 2) T.z = Math.min(TRUCK.stopZ, T.z + TRUCK.speed * dt); // Bãi biển: tàu hàng cập cảng, không đi đường
+      else this.truckMove(T, Math.min(TRUCK.stopZ, T.z + this.truckSpeed(T, dt)));
       if (T.z >= TRUCK.stopZ) { T.state = 'unload'; T.t = 0.6; }
     } else if (T.state === 'unload') {
       if ((T.t -= dt) <= 0) {
@@ -1817,9 +1823,82 @@ export class Sim {
           T.k--; q.n++; this.money -= c;
           this.emit('move', { item: 'cold', from: this.map === 2 ? { x: 4, y: 1, z: -17.5 } : { x: TRUCK.x, y: 1.3, z: TRUCK.stopZ + 1.5 }, to: q }); // Bãi biển: tàu hàng cập cầu cảng
           this.emit('crate', { v: c });
-        } else { if (T.k > 0 && this.money < c) this.emit('truckBroke', {}); T.state = 'go'; }
+        } else if (this.map === 2 || !this.laneBusy(LANE_S, T.z - 8, T.z + 3, T)) { // ra làn: chờ làn trống mới tấp ra
+          if (T.k > 0 && this.money < c) this.emit('truckBroke', {}); T.state = 'go';
+        }
       }
-    } else if ((T.z -= TRUCK.speed * dt) <= TRUCK.fromZ) { T.state = 'away'; T.t = TRUCK.every * (this.map === 2 ? 0.65 : 1); }
+    } else if (this.map === 2) { if ((T.z -= TRUCK.speed * dt) <= TRUCK.fromZ) { T.state = 'away'; T.t = TRUCK.every * 0.65; } }
+    else { // dỡ xong chạy tiếp về phía nam theo làn, không quay đầu
+      this.truckMove(T, T.z + this.truckSpeed(T, dt));
+      if (T.z >= TRUCK.toZ) { T.state = 'away'; T.t = TRUCK.every; T.z = TRUCK.fromZ; T.x = LANE_S; }
+    }
+  }
+  // Xe tải: chạy làn phía nam, 5 m cuối tấp vào chỗ đỗ cạnh kho lạnh, dỡ xong tấp ra lại làn
+  truckMove(T, z) {
+    const s = TRUCK.stopZ; const k = T.state === 'come' ? clamp((z - (s - 5)) / 5, 0, 1) : clamp(1 - (z - s) / 5, 0, 1);
+    const x = LANE_S + (TRUCK.x - LANE_S) * k; const L = Math.hypot(x - (T.x ?? LANE_S), z - T.z);
+    if (L > 1e-4) { T.hx = (x - (T.x ?? LANE_S)) / L; T.hz = (z - T.z) / L; }
+    T.x = x; T.z = z;
+  }
+  truckSpeed(T, dt) {
+    const me = { ref: T, x: T.x ?? LANE_S, z: T.z, hx: T.hx ?? 0, hz: T.hz ?? 1, half: 2.2 };
+    const ppl = [this.player, ...this.staff, ...this.customers].some((a) => Math.abs(a.x - me.x) < 1.3 && a.z > T.z + 1.6 && a.z < T.z + 4.5);
+    return ppl || this.vehBlocked(me) ? 0 : TRUCK.speed * dt;
+  }
+  // Các xe đang chạy trên đường: vị trí, hướng, nửa chiều dài
+  vehicles() {
+    const v = [];
+    const b = this.bus; if (b && b.state !== 'away') v.push({ ref: b, x: BUS_STOP.road, z: b.z, hx: 0, hz: 1, half: RIDES.bus.half });
+    const T = this.truck; if (T && T.state !== 'away' && this.map !== 2) v.push({ ref: T, x: T.x ?? LANE_S, z: T.z, hx: T.hx ?? 0, hz: T.hz ?? 1, half: 2.2 });
+    if (this.deliv) for (const k of this.deliv.bikes) if (k.state === 'out' && !k.drone) { const p = this.bikePos(k); v.push({ ref: k, x: p.x, z: p.z, hx: p.hx, hz: p.hz, half: 0.7 }); }
+    return v;
+  }
+  // Có xe phía trước cùng làn (hoặc xe chắn ngang đường mình sắp đi) thì dừng chờ
+  vehBlocked(me) {
+    for (const o of this.vehicles()) {
+      if (o.ref === me.ref) continue;
+      const same = o.hx * me.hx + o.hz * me.hz;
+      if (same < -0.5) continue; // xe ngược chiều ở làn bên kia
+      if (same > 0.5) { // cùng chiều: chỉ xe phía sau mới chờ
+        const ahead = (o.x - me.x) * me.hx + (o.z - me.z) * me.hz; const lat = Math.abs((o.x - me.x) * me.hz - (o.z - me.z) * me.hx);
+        if (ahead > 0 && ahead < me.half + o.half + 1.2 && lat < 0.9) return true;
+        continue;
+      }
+      // Xe chạy ngang (ra / vào làn, rẽ): xe đang trên làn chính được ưu tiên, xe đang ra làn phải nhường.
+      // Xe trên làn chỉ dừng khi xe ngang đã vào hẳn làn của mình; 2 xe cùng chạy ngang thì không chờ nhau (tránh kẹt).
+      const meLane = this.onLane(me); const oLane = this.onLane(o);
+      if (meLane === oLane) continue;
+      const side = Math.abs((o.x - me.x) * o.hz - (o.z - me.z) * o.hx); // khoảng lệch ngang so với làn xe kia
+      if (meLane) { const lat = Math.abs((o.x - me.x) * me.hz - (o.z - me.z) * me.hx); const ahead = (o.x - me.x) * me.hx + (o.z - me.z) * me.hz; if (lat < 0.5 && ahead > -me.half && ahead < me.half + 1.4) return true; continue; }
+      if (side < 0.6) continue; // mình đã vào làn rồi thì đi tiếp cho thoát
+      for (let s = -o.half; s <= o.half + 1e-6; s += 0.7) { // xe chắn ngang: xét dọc thân xe kia
+        const px = o.x + o.hx * s; const pz = o.z + o.hz * s;
+        const ahead = (px - me.x) * me.hx + (pz - me.z) * me.hz; const lat = Math.abs((px - me.x) * me.hz - (pz - me.z) * me.hx);
+        if (ahead > 0 && ahead < me.half + 1.2 && lat < 0.9) return true;
+      }
+    }
+    return false;
+  }
+  onLane(o) { // làn chính dọc đường lớn, hoặc 2 làn của phố dân cư
+    if (Math.abs(o.hx) < 0.3) return Math.abs(o.x - LANE_S) < 0.5 || Math.abs(o.x - LANE_N) < 0.5;
+    return Math.abs(o.hz) < 0.3 && Math.abs(Math.abs(o.z - STREET.z) - 0.6) < 0.3;
+  }
+  laneBusy(x, z0, z1, self) { return this.vehicles().some((o) => o.ref !== self && Math.abs(o.x - x) < 0.8 && o.z > z0 && o.z < z1); }
+  // Vị trí xe máy giao hàng đang chạy (dùng cho hình và luật làn): ra làn bắc đi giao, về làn nam
+  bikePos(b) {
+    const px = 13.6; const pz = -6.3 + b.i * 1.7; const k = Math.min(1, b.t / b.T);
+    const along = (path, q) => {
+      const segs = []; let L = 0; for (let i = 1; i < path.length; i++) { const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); segs.push(l); L += l; }
+      let s = q * L; let i = 0; while (i < segs.length - 1 && s > segs[i]) { s -= segs[i]; i++; }
+      const a = path[i]; const c = path[i + 1]; const f = segs[i] ? Math.min(1, s / segs[i]) : 1; const l = segs[i] || 1;
+      return { x: a[0] + (c[0] - a[0]) * f, z: a[1] + (c[1] - a[1]) * f, hx: (c[0] - a[0]) / l, hz: (c[1] - a[1]) / l };
+    };
+    if (b.route) {
+      const out = b.route; const [hx, hz] = out[out.length - 1];
+      const back = [[hx, hz], [hx, STREET.z + 0.6], [LANE_N, STREET.z + 0.6], [LANE_N, pz], [px, pz]];
+      return k < 0.5 ? along(out, k * 2) : along(back, k * 2 - 1);
+    }
+    return along([[px, pz], [LANE_N, pz], [LANE_N, pz - 45], [LANE_S, pz - 45], [LANE_S, pz], [px, pz]].map(([x, z]) => [x, z]), k);
   }
   cleanerStep(a, dt) {
     if (a.state !== 'dump') {

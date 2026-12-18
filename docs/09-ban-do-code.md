@@ -61,8 +61,9 @@ Trạm có các chồng đồ dạng `pile(item, max, x, y, z)`: `in` / `ins` l�
 - Bếp (hàng trên cùng, z ≈ −6): máy nhào x −6,4 · bàn topping x −1,5 · tủ đệm x 1,05 · lò x 4 và 8.
 - **Trái tiệm (x < −10,4)**: nông trại (4 ruộng, cối xay, máy ép, chuồng bò).
 - **Chuồng gà** (`coop`): box (−23,8; 5,6) 2,6×1,8, đứng ở (−23,8; 3,6); lúa vào bên trái, rổ trứng ra bên phải.
-- **Sau tiệm, góc phải**: kho lạnh (10,4; −10,8), pallet (`PALLET` 12,35; −11,2). Xe tải (`TRUCK`) chạy làn trong x 13,9 từ phía bắc (z −60) xuống, đỗ z −13. Vùng đi `[3, 12.9, −12.6, −9.4, 'cold']` + lối nối lề phải `[12.2, 13.4, −9.6, −8.4]`.
+- **Sau tiệm, góc phải**: kho lạnh (10,4; −10,8), pallet (`PALLET` 12,35; −11,2). Xe tải (`TRUCK`) chạy làn nam (x 16,2) từ phía bắc (z −60), 5 m cuối tấp vào chỗ đỗ x 13,9 z −13, dỡ xong tấp ra làn chạy tiếp về phía nam (z 60), không quay đầu. Vùng đi `[3, 12.9, −12.6, −9.4, 'cold']` + lối nối lề phải `[12.2, 13.4, −9.6, −8.4]`.
 - **Sau bếp (z −12,6…−9,4)**: lối đi và máy làm phô mai (1, −11,6), có ống qua tường vào tủ đệm.
+- **Luật làn** (`LANE_S` 16,2 chạy về nam, `LANE_N` 18,2 chạy về bắc; `vehicles()`, `vehBlocked()`, `bikePos()` trong sim.js): xe buýt, xe tải, xe máy giao hàng cùng làn thì xe sau dừng chờ xe trước; xe ra/vào làn hoặc rẽ phải nhường xe đang trên làn (cả 2 làn phố dân cư); xe buýt / xe tải chỉ xuất hiện ở đầu đường khi chỗ đó trống. Xe máy dừng chờ thì chuyến giao lâu hơn tương ứng.
 - **Phải tiệm**: đường + bãi giữ xe (x 13…25,6), làn xe buýt 2 làn (x 15,1…19,3), ga tàu (x ≈ 28,6), đường ray (x 31), sân bay (nhà ga x ≈ 43, đường băng x 52).
 
 ## Quy tắc khi sửa
