@@ -27,6 +27,7 @@ Bột ──► Máy nhào ──► Bàn topping ──► Lò nướng ──�
 ## 1.2 Khách hàng
 
 - Khách tới từ đường lớn. Họ xếp hàng ở quầy, mua, rồi ngồi ăn ở bàn hoặc mang đi.
+- Hàng chờ tối đa 5 khách đi bộ; khách từ xe buýt / tàu / máy bay chỉ ghé khi hàng dưới 6 (đoàn du lịch, du thuyền vẫn vào đủ). Tiệm max bị giới hạn bởi bếp (~3 bánh/giây), nên hàng dài hơn không bán thêm được, chỉ thêm người đứng chờ.
 - **Độ vui (mood)** khởi điểm theo trang trí nội thất. Độ vui giảm khi khách chờ lâu hoặc không có chỗ ngồi. Khách vui thì boa nhiều; khách giận thì bỏ về và hiện mặt thái độ.
 - **Số sao (1–5)** là trung bình độ vui của các khách gần đây. Sao cao thì có nhiều khách hơn, và sao là điều kiện để lên cấp tiệm.
 - Một đơn có thể gồm nhiều loại bánh. Loại cao cấp giá cao hơn.

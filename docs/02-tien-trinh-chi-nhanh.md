@@ -33,7 +33,7 @@ Màn hình luôn hiện một dòng **mục tiêu kế tiếp** (còn thiếu g�
 
 | Tab | Nâng cấp |
 |---|---|
-| Bếp | Máy nhào (6 cấp), Bàn topping (6), Lò nướng (8), Phân bón (5), Máy món phụ tự động (1), Tốc độ máy món phụ (5) |
+| Bếp | Máy nhào (6 cấp), Bàn topping (6), Tốc độ băng chuyền (5, cần Băng chuyền 1: mỗi cấp +30%, từ ~1,9 lên ~4,7 bánh/giây), Lò nướng (8), Phân bón (5), Máy món phụ tự động (1), Tốc độ máy món phụ (5) |
 | Món | Công thức pizza (15 cấp, cứ 3 cấp mở loại bánh mới), Món phụ ngon (6) |
 | Người | Bưng nhiều (8), Chạy nhanh (6), Đào tạo nhân viên (8), Xe giao (6) |
 | Trong | Sơn tường, Đèn treo, Cây cảnh, Loa nhạc: mỗi món 3 cấp, tăng độ vui |

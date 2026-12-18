@@ -6,7 +6,7 @@
 export const BASE_PRICE = 5;
 export const FLOOR = { x0: -10, x1: 12, z0: -9, z1: 8.4, yardZ1: 14 };
 const DOOR = { x: 15, inZ: 1.7, outZ: 3.1 };
-const QUEUE_MAX = 7;
+const QUEUE_MAX = 5;
 const HAND_CD = 0.09;         // giây giữa 2 lần chuyền đồ
 const SWITCH_T = 0.6;         // giây nghỉ khi đổi từ bỏ xuống sang lấy lên (hoặc ngược lại) ở cùng 1 ô
 const STOP_T = 0.25;          // đứng yên bao lâu trong vòng tròn thì bắt đầu làm
@@ -284,6 +284,7 @@ const FIELD_T = 4.2; // giây ruộng ra 1 bó (1 ruộng chỉ đủ cho tiệm
 const MIX_T = 1.0;  // giây nhào ra 1 phần bột
 const MIX_CAP = 2; // bột mua sẵn chỉ nâng máy nhào tới cấp này
 const ovenT = (l) => 1.5 * 0.88 ** l;
+const BELT_V = 1.8; // m/giây, mỗi món cách nhau 0,95 m → ~1,9 món/giây; nâng Tốc độ băng chuyền +30% mỗi cấp
 const tripT = (l) => 18 * 0.85 ** l;
 // Nội thất: mỗi cấp cộng độ vui lúc khách vào. Ngoại thất: mỗi cấp thêm % khách.
 export const INSIDE = { paint: 5, lamp: 5, plants: 4, music: 6 };
@@ -296,6 +297,7 @@ const dong = (id) => (l) => (l ? `khách +${Math.round(l * OUTSIDE[id] * 100)}%`
 export const UPGRADES = [
   { id: 'mixer', tab: 'kitchen', name: 'Máy nhào', max: 6, base: 80, k: 1.85, show: (l, s) => `${(MIX_T * (s && s.mill ? 0.8 : 1) * 0.85 ** l / (s ? s.autoMix : 1)).toFixed(2)}s/bột${s && s.autoMix < 1 ? ' (bột mua sẵn, tự nhào chậm)' : ''}` },
   { id: 'prepSpd', tab: 'kitchen', name: 'Bàn topping', max: 6, base: 100, k: 1.85, show: (l) => `+${l * 18}%` },
+  { id: 'beltSpd', tab: 'kitchen', name: 'Tốc độ băng chuyền', max: 5, base: 500, k: 2, need: 'belt1', show: (l) => `${(BELT_V * (1 + 0.3 * l) / 0.95).toFixed(1)} bánh/giây` },
   { id: 'oven', tab: 'kitchen', name: 'Lò nướng', max: 8, base: 120, k: 1.8, show: (l, s) => `${(s ? s.ovenAt(l) : ovenT(l)).toFixed(1)}s/bánh` },
   { id: 'farmSpd', tab: 'kitchen', name: 'Phân bón', need: 'farm', max: 5, base: 300, k: 1.9, show: (l) => `+${l * 25}%` },
   { id: 'sideAuto', tab: 'kitchen', name: 'Máy tự động', need: 'drink', max: 1, base: 1200, k: 1, show: (l) => (l ? 'tự làm' : 'cần người đứng') },
@@ -1233,7 +1235,8 @@ export class Sim {
     }
   }
   runBelt(items, dt, src, pick, x0, x1) {
-    for (const b of items) b.x = Math.min(x1(b.to), b.x + 1.8 * dt);
+    const v = BELT_V * (1 + 0.3 * this.lv('beltSpd'));
+    for (const b of items) b.x = Math.min(x1(b.to), b.x + v * dt);
     const last = items[items.length - 1];
     if (src.n > 0 && (!last || last.x > x0 + 0.95)) {
       const to = pick();
@@ -1342,7 +1345,7 @@ export class Sim {
   // Tỷ lệ một hành khách ghé tiệm: không cho người chơi thấy, mỗi chuyến dao động ngẫu nhiên
   rideBase() {
     const ad = this.lv('stopAd'); const out = Math.min(0.15, Object.entries(OUTSIDE).reduce((n, [id, v]) => n + this.lv(id) * v, 0) * 0.3);
-    const crowd = Math.max(0.3, 1 - this.queue.length / (QUEUE_MAX + 8)); // hàng dài quá thì ngại vào
+    const crowd = Math.max(0.15, 1 - this.queue.length / (QUEUE_MAX + 2)); // hàng dài quá thì ngại vào
     return { base: 0.22 + 0.06 * this.stars + 0.07 * ad + out + (this.mastery(0) ? 0.05 : 0), crowd, ad, out };
   }
   rideChance(b) { const r = this.rideBase(); return clamp(r.base * b.luck * r.crowd, 0.05, 0.92); }
@@ -1379,7 +1382,7 @@ export class Sim {
       if (b.drop > 0 && (b.dropT -= dt) <= 0) {
         b.dropT = 0.3; b.drop--;
         const [x, z] = r.at();
-        const want = Math.random() < this.rideChance(b) * (0.8 + Math.random() * 0.4) && this.queue.length < QUEUE_MAX + 8;
+        const want = Math.random() < this.rideChance(b) * (0.8 + Math.random() * 0.4) && this.queue.length < QUEUE_MAX + 1; // bếp làm có hạn: hàng dài hơn không bán thêm được, chỉ thêm người đứng chờ
         if (want) { const c = this.addCustomer(x, z); if (!c.vip && this.tut >= 7 && Math.random() < r.vip - 0.06) { c.vip = true; c.want += 2; this.emit('vip', { who: c }); } }
         else { // đi thẳng, không ghé tiệm
           const c = this.agent('customer', x, z); c.state = 'leave'; c.passer = true; c.mood = 60;
