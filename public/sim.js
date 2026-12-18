@@ -286,7 +286,7 @@ export const TABS = [['kitchen', 'Bếp'], ['menu', 'Món'], ['staff', 'Người
 const vui = (id) => (l) => (l ? `vui +${l * INSIDE[id]}` : '—');
 const dong = (id) => (l) => (l ? `khách +${Math.round(l * OUTSIDE[id] * 100)}%` : '—');
 export const UPGRADES = [
-  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào', max: 6, base: 80, k: 1.85, show: (l, s) => `${(MIX_T * (s && s.mill ? 0.8 : 1) * 0.85 ** l).toFixed(2)}s/bột` },
+  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào', max: 6, base: 80, k: 1.85, show: (l, s) => `${(MIX_T * (s && s.mill ? 0.8 : 1) * 0.85 ** l / (s ? s.autoMix : 1)).toFixed(2)}s/bột${s && s.autoMix < 1 ? ' (bột mua sẵn, tự nhào chậm)' : ''}` },
   { id: 'prepSpd', tab: 'kitchen', name: 'Bàn topping', max: 6, base: 100, k: 1.85, show: (l) => `+${l * 18}%` },
   { id: 'oven', tab: 'kitchen', name: 'Lò nướng', max: 8, base: 120, k: 1.8, show: (l, s) => `${(s ? s.ovenAt(l) : ovenT(l)).toFixed(1)}s/bánh` },
   { id: 'farmSpd', tab: 'kitchen', name: 'Phân bón', need: 'farm', max: 5, base: 300, k: 1.9, show: (l) => `+${l * 25}%` },
@@ -487,6 +487,9 @@ export class Sim {
   get chilly() { return this.map === 4 && !this.has('heater'); } // Đồi thông chưa có lò sưởi
   upCost(id) { const u = UP[id]; const l = this.lv(id); return l >= u.max ? null : Math.round(u.base * u.k ** l / 5) * 5; }
   // Bột mua sẵn: máy nhào chỉ nhanh tới cấp 2. Có cối xay (bột tự xay) mới nâng tiếp được và nhanh thêm 20%.
+  // Máy nhào tự chạy với bột mua sẵn (chưa có cối xay): cấp tiệm 1–2 nhanh như người đứng, cấp 3 còn 60%, cấp 4+ còn 40%.
+  // Người đứng ở máy luôn nhào đủ tốc độ; có cối xay (bột tự xay) thì hết bị chậm.
+  get autoMix() { return this.mill ? 1 : this.shopLv <= 2 ? 1 : this.shopLv === 3 ? 0.6 : 0.4; }
   get mixT() { return this.mill ? MIX_T * 0.8 * 0.85 ** this.lv('mixer') : MIX_T * 0.85 ** Math.min(MIX_CAP, this.lv('mixer')); }
   oldShopLv() { let l = 1; while (l < SHOP_LV.length && this.unlocked.size >= SHOP_LV[l]) l++; return l; }
   get shopLv() { return this.slv; }
@@ -1165,9 +1168,9 @@ export class Sim {
         this.emit('made', { item: 'dough', at: m.out });
       }
     };
-    mixAt(mixer, this.has('mixerAuto') && !this.isFault('pipe') ? 1 : 0);
+    mixAt(mixer, this.has('mixerAuto') && !this.isFault('pipe') ? this.autoMix : 0);
     // Máy nhào 2 làm bột ra khay riêng; có băng chuyền thì chạy sang bàn topping 2, chưa có thì phải tự bưng
-    if (this.mixer2) mixAt(this.mixer2, 1);
+    if (this.mixer2) mixAt(this.mixer2, this.autoMix);
     // Phủ topping
     const chefs = this.staff.filter((a) => a.kind === 'chef' && a.ready).length; // bàn topping 2 có đầu bếp riêng
     const cook = (this.here.has(prep) ? this.handWork : 0) + chefs * (1 + 0.08 * this.lv('staff')) * (this.fork(4) === 'A' ? 1.5 : 1);
