@@ -29,6 +29,7 @@
 | `CROPS` | Cây trồng ở ruộng (lúa mì, cà chua, cỏ) |
 | `SHOP_LV`, `SHOP_REQ` | Điều kiện lên cấp tiệm |
 | `CHAPTERS`, `CONTRACTS`, `ACHIEVEMENTS` | Nhiệm vụ chương, hợp đồng ngắn hạn, thành tích |
+| `BIG_CONTRACTS`, `BADGES` | Hợp đồng quản lý ca cuối chi nhánh (có giờ hạn), huy hiệu chi nhánh (lưu ở `badges`, reset khi mở chi nhánh) |
 | `FORKS` | Chuyên môn hoá ở cấp 2, 3, 4 |
 | `META` | Cây kỹ năng chuỗi (Điểm Thương Hiệu) |
 | `MAPS` | 5 bản đồ chi nhánh |
@@ -47,6 +48,8 @@
 | Chuyền đồ | `give` (người → chồng), `take` (chồng → người), `dump` (thùng rác) |
 | Tiền, tiến trình | `buyUpgrade`, `buyDish`, `shopReq`, `checkProgress`, `brandGain` / `brandCap`, `branchReady`, `maxedOut` |
 | Gợi ý | `goal` (mục tiêu kế tiếp), `hint` (việc nên làm ngay) |
+| Cuối chi nhánh | `lateGame`, `newBig` / `updateBig` / `bigInfo` (hợp đồng ca), `badgeProg` / `badgeReward`, `stockT` (thời gian không hết hàng) |
+| Khách ở trạm | `rideBase` (dùng chung cho `rideChance`), `rideMoodNow` → `rideMood` {lv, why, at} |
 | Lưu | `toSave`, `branchSave` |
 
 Trạm có các chồng đồ dạng `pile(item, max, x, y, z)`: `in` / `ins` là khay vào, `out` là khay ra. Người chơi dừng trong `zone` của trạm thì tự chuyền đồ.

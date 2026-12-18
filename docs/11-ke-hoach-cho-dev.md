@@ -36,6 +36,8 @@ Tài liệu này chuyển bộ góp ý gameplay thành việc có thể triển 
 
 ### P0-A. Nhịp cuối chi nhánh: “Hợp đồng quản lý ca”
 
+> **Đã làm** (xem `docs/06`): 4 loại (VIP, giao nhanh, giữ 4,8 sao, không hết hàng), hạn 4 phút, thưởng ≈ 75 giây thu nhập. Simtest 45 phút: 3–4 hợp đồng ca trong ~13 phút cuối nhánh.
+
 **Vấn đề:** Khi đã mở gần hết ô, người chơi chỉ chờ xu để nâng cấp/mở chi nhánh.
 
 **Giải pháp:** Khi tiệm đạt ngưỡng cuối nhánh (đề xuất: `shopLv >= 5` hoặc mở >= 80% ô của bản đồ), thay 1 slot hợp đồng thường bằng hợp đồng lớn 3–5 phút.
@@ -62,6 +64,8 @@ Tài liệu này chuyển bộ góp ý gameplay thành việc có thể triển 
 
 ### P0-B. Phản hồi “khách ghé trạm” (ẩn số nhưng có lý do)
 
+> **Đã làm** (xem `docs/04`): chip 10 giây mỗi khi xe tới trạm. Chưa có lý do thời tiết vì thời tiết không ảnh hưởng tỉ lệ ghé trạm (chỉ ảnh hưởng khách đi bộ).
+
 **Vấn đề:** Tỉ lệ khách xuống xe ghé tiệm bị ảnh hưởng bởi sao, quảng cáo, trang trí, hàng dài nhưng người chơi không thấy.
 
 **Giải pháp:** Hiển thị trạng thái mơ hồ 3 mức tại HUD/trạm: `Vắng / Vừa / Đông` + tối đa 2 lý do ngắn.
@@ -85,6 +89,8 @@ Tài liệu này chuyển bộ góp ý gameplay thành việc có thể triển 
 ---
 
 ### P0-C. Huy hiệu hoàn hảo trước khi mở chi nhánh
+
+> **Đã làm** (xem `docs/06`): 3 huy hiệu, thưởng xu (chốt câu hỏi 6.2 theo hướng xu, không cộng Điểm Thương Hiệu).
 
 **Vấn đề:** Đạt trần điểm thương hiệu sớm khiến cuối nhánh mất mục tiêu.
 

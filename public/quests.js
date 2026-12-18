@@ -1,6 +1,6 @@
 // Giao diện phần mở rộng: nhiệm vụ, thành tích, chuyên môn hoá, điều kiện lên cấp, chi nhánh + cây kỹ năng chuỗi.
 // Chỉ dựng HTML từ trạng thái Sim; app.js lo mở bảng và bắt sự kiện bấm.
-import { ACHIEVEMENTS, FORKS, META, WEATHER, forkCost, branchName, MAPS, CROPS, INGS, ING_IDS, PORTION, RACK_MAX, SKUS, RECIPES } from './sim.js';
+import { ACHIEVEMENTS, BADGES, FORKS, META, WEATHER, forkCost, branchName, MAPS, CROPS, INGS, ING_IDS, PORTION, RACK_MAX, SKUS, RECIPES } from './sim.js';
 import { coin } from './icons.js';
 
 export const fmt = (n) => (n < 10000 ? String(n) : n < 1e6 ? (Math.floor(n / 100) / 10).toLocaleString('vi') + 'K' : (Math.floor(n / 1e4) / 100).toLocaleString('vi') + 'M');
@@ -76,10 +76,17 @@ export function questSheet(sim) {
       <p class="text-xs text-[#7a5f4c]">${esc(a.desc || stat(a))}: <b class="${done ? 'text-[#2f7a3f]' : ''}">${esc(a.buff)}</b></p>
       ${done ? '' : `<div class="mt-1 flex items-center gap-2">${bar(v, a.n, '#ffc22e', a.name).replace('class="h-2', 'class="flex-1 h-2')}<span class="text-xs tabular-nums text-[#7a5f4c]">${a.k === 'star5' ? Math.floor(v / 60) + "'" + String(Math.floor(v % 60)).padStart(2, '0') : fmt(v)}/${a.k === 'star5' ? "5'00" : fmt(a.n)}</span></div>`}</div></li>`;
   }).join('');
-  return `${chap}
+  const b = sim.bigInfo;
+  const big = b ? `<div class="mt-4 rounded-xl bg-[#fff1d6] border-2 border-[#e0a43a] p-3">
+      <div class="flex items-center gap-2">${ic('contract', 'w-8 h-8')}<p class="flex-1 font-bold text-[#3a2018]">Hợp đồng quản lý ca</p><span class="tabular-nums text-sm font-bold text-[#b3271a]">${clock(b.left)}</span></div>
+      <div class="mt-1 flex justify-between gap-2 text-sm font-semibold text-[#3a2018]"><span>${esc(b.text)}</span><span class="tabular-nums shrink-0">${b.hold ? clock(b.cur) : b.cur}/${b.hold ? clock(b.need) : b.need}</span></div>${bar(b.cur, b.need, '#e0a43a', b.text)}
+      <p class="mt-1 flex items-center gap-1 text-sm text-[#7a5f4c]">${b.hold ? 'Đứt giữa chừng thì đếm lại. ' : ''}Thưởng ${coin()}<b class="text-[#3a2018]">${fmt(b.r)}</b></p></div>`
+    : sim.lateGame ? '<p class="mt-4 rounded-xl bg-[#fff1d6] px-3 py-2 text-sm text-[#7a5f4c]">Hợp đồng quản lý ca kế tiếp sắp tới</p>' : '';
+  return `${chap}${big}
     <p class="mt-4 font-bold text-[#3a2018]">Hợp đồng ngắn hạn</p><p class="text-xs text-[#7a5f4c]">Xong là tự nhận xu và đổi hợp đồng mới</p><ul>${contracts}</ul>
     <p class="mt-4 font-bold text-[#3a2018]">Thành tích <span class="text-sm font-semibold text-[#7a5f4c]">${sim.ach.size}/${ACHIEVEMENTS.length} · giữ qua mọi chi nhánh</span></p><ul>${ach}</ul>`;
 }
+const clock = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 const stat = (a) => ({ made: `Nướng ${a.n} bánh`, fast: `Giao ${a.n} đơn trong 40 giây`, milled: `Xay ${a.n} bao bột`, cleaned: `Dọn ${a.n} chỗ ngồi`, side: `Bán ${a.n} món phụ` })[a.k] || '';
 
 // Tab Chi nhánh: điều kiện, tổng kết, điểm thương hiệu và cây kỹ năng chuỗi
@@ -113,15 +120,31 @@ export function branchBody(sim) {
       <p class="mt-1 flex items-center gap-1 font-bold text-[#7a2f52]">${ic('brand', 'w-5 h-5')}<span class="flex-1">Sẽ nhận ${sim.brandGain} Điểm Thương Hiệu</span><span class="tabular-nums">${sim.brandGain}/${sim.brandCap}</span></p>
       <div class="mt-1 h-2 rounded-full bg-[#f3d4e2]"><div class="h-2 rounded-full bg-[#b5487a]" style="width:${Math.round(100 * sim.brandGain / sim.brandCap)}%"></div></div>
       <p class="mt-1 text-xs ${sim.brandGain >= sim.brandCap ? 'font-bold text-brand' : 'text-[#7a5f4c]'}">${sim.brandGain >= sim.brandCap ? 'Đã đạt tối đa của chi nhánh này. Mở chi nhánh mới để nhận thêm!' : `Chơi tiếp để tăng điểm, chi nhánh này tối đa ${sim.brandCap} điểm`}</p></div>
+    ${badgeBox(sim)}
     <button data-act="branch" ${ok ? '' : 'disabled'} class="${BTN} mt-3 bg-brand text-white disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]">${ok ? 'Mở chi nhánh mới' : 'Chưa đủ điều kiện'}</button>
     <div class="mt-5 flex items-center gap-2">${ic('brand', 'w-7 h-7')}<p class="flex-1 font-bold text-[#3a2018]">Cây kỹ năng chuỗi</p><span class="font-bold text-[#7a2f52] tabular-nums">${sim.points} điểm</span></div>
     <p class="text-xs text-[#7a5f4c]">Mua bằng Điểm Thương Hiệu, giữ mãi qua mọi chi nhánh</p>${chain}
     <ul>${meta}</ul>`;
 }
 
+// Huy hiệu chi nhánh: tuỳ chọn, thưởng xu 1 lần, không bắt buộc để mở chi nhánh
+function badgeBox(sim) {
+  const rows = BADGES.map((b) => {
+    const done = sim.badges.has(b.id); const lock = sim.badgeLocked(b); const q = sim.badgeProg(b.id);
+    const prog = done ? '<span class="text-xs font-bold text-[#2f7a3f]">Đã nhận</span>' : lock ? '<span class="text-xs text-[#8a6a55]">Cần nguyên liệu tự làm</span>'
+      : q.need > 1 ? `<span class="text-xs tabular-nums text-[#7a5f4c]">${clock(q.cur)}/${clock(q.need)}</span>` : '';
+    return `<li class="flex items-center gap-3 py-2 border-b border-[#ecd9bc] last:border-0">${ic(done ? 'trophy' : 'lockAch', 'w-8 h-8')}
+      <div class="flex-1 min-w-0"><p class="font-bold leading-tight ${done ? 'text-[#3a2018]' : 'text-[#7a5f4c]'}">${esc(b.name)}</p><p class="text-xs text-[#7a5f4c]">${esc(b.desc)}</p>
+      ${!done && !lock && q.need > 1 ? `<div class="mt-1">${bar(q.cur, q.need, '#ffc22e', b.name)}</div>` : ''}</div>${prog}</li>`;
+  }).join('');
+  return `<div class="mt-3 rounded-xl bg-[#fff8ec] p-3"><div class="flex items-center gap-2"><p class="flex-1 font-bold text-[#3a2018]">Huy hiệu chi nhánh <span class="text-sm font-semibold text-[#7a5f4c]">${sim.badges.size}/${BADGES.length}</span></p><span class="flex items-center gap-1 text-sm font-bold text-[#3a2018]">${coin()}${fmt(sim.badgeReward)}/cái</span></div>
+    <p class="text-xs text-[#7a5f4c]">Không bắt buộc. Thưởng xu 1 lần, làm lại ở chi nhánh mới</p><ul>${rows}</ul></div>`;
+}
 // Chip mục tiêu chính trên HUD
 export function questChip(sim) {
   if (sim.tut < 7) return '';
+  const b = sim.bigInfo; // hợp đồng ca có giờ hạn nên hiện trước
+  if (b) return `Ca ${clock(b.left)} · ${b.text} ${b.hold ? clock(b.cur) : b.cur}/${b.hold ? clock(b.need) : b.need}`;
   const f = sim.questFocus;
   if (f) return `Chương ${f.ch} · ${f.text} ${num(f, f.cur)}/${num(f, f.need)}`;
   const c = sim.contractList()[0];
@@ -133,6 +156,8 @@ export function eventChip(sim) {
   if (sim.press > 0) out.push(`Lên báo: khách +50%, boa +30% · ${Math.ceil(sim.press)}s`);
   if (sim.weather === 'sun') out.push('Nắng: khách +25%');
   if (sim.weather === 'rain') out.push('Mưa: ít khách ngồi, đơn giao ×2, ship +30%');
+  const m = sim.rideMood; // xe vừa tới trạm: báo 10 giây mức khách ghé và lý do, không lộ %
+  if (m && sim.time - m.at < 10) out.push(`Khách ở trạm: ${['Vắng', 'Vừa', 'Đông'][m.lv]}${m.why.length ? ' · ' + m.why.join(', ') : ''}`);
   return out.join('\n');
 }
 // Thông báo ngắn cho sự kiện từ Sim (null = không báo)
@@ -166,6 +191,8 @@ export function toastText(e) {
     case 'reward': return `${e.what}: +${fmt(e.v)} xu`;
     case 'achievement': return `Thành tích mới: ${e.name} (${e.buff})`;
     case 'shopUp': return `Tiệm lên cấp ${e.lv}!`;
+    case 'bigStart': return `Hợp đồng quản lý ca: ${e.text} (thưởng ${fmt(e.r)} xu)`;
+    case 'bigFail': return `Hết giờ hợp đồng ca: ${e.text}`;
     case 'partyWarn': if (e.yacht) return 'Du thuyền sắp cập bến với 8–10 khách VIP! Làm sẵn bánh';
       return e.bus ? 'Đoàn khách du lịch sắp tới sau 15 giây! Làm sẵn bánh' : 'Sắp có đơn tiệc lớn sau 15 giây! Làm sẵn bánh';
     case 'partyStart': if (e.yacht) return 'Du thuyền cập bến! Khách VIP đang lên, bán kịp trong 90 giây để được x2,5';

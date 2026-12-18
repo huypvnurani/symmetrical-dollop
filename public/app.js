@@ -254,12 +254,12 @@ function hud() {
   set('quest', questChip(sim), (v) => { $('questText').textContent = v; $('btnQuest').classList.toggle('hidden', !v); });
   set('imp', importChip(sim), (v) => { $('importText').textContent = v; $('btnImport').classList.toggle('hidden', !v); });
   set('evt', eventChip(sim), (v) => { $('evt').textContent = v; $('evt').classList.toggle('hidden', !v); });
-  if (sheetKind === 'quest') set('questBody', JSON.stringify([sim.chapter, sim.contractList(), sim.ach.size]), () => { const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = questSheet(sim); $('sheetBody').scrollTop = y; });
+  if (sheetKind === 'quest') set('questBody', JSON.stringify([sim.chapter, sim.contractList(), sim.ach.size, sim.bigInfo]), () => { const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = questSheet(sim); $('sheetBody').scrollTop = y; });
 }
 function sounds(e) {
   if (e.type === 'move' && e.who === sim.player) play('pop', sim.player.n);
   else if (e.type === 'coin' || e.type === 'pay' || e.type === 'sale' || e.type === 'unlock' || e.type === 'upgrade') play(e.type);
-  else if (e.type === 'rush' || e.type === 'vip' || e.type === 'shopUp' || e.type === 'achievement' || e.type === 'partyStart' || e.type === 'press') play('unlock');
+  else if (e.type === 'rush' || e.type === 'vip' || e.type === 'shopUp' || e.type === 'achievement' || e.type === 'partyStart' || e.type === 'press' || e.type === 'bigStart') play('unlock');
   else if (e.type === 'reward') play('sale');
 }
 
