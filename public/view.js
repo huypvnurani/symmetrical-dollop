@@ -17,7 +17,7 @@ const THEMES = [ // theo bản đồ: Phố thường, Phố cổ, Bãi biển, 
   { grass: 0x5f7a8f, path: 0x3e4752, tree: 'building', tile: 0x6b5a80, tileB: 0x5a4a6e, yard: 0x7d6f8f, yardB: 0x6f6182, wall: 0x4a3f5e, trim: 0xff5fa2, base: 0x2fd0c8, dusk: true },
   { grass: 0xeef3f5, path: 0xcfd8dc, tree: 'pine', tile: 0xe8d2b0, tileB: 0xd9bf98, yard: 0x9cae7e, yardB: 0x8fa271, wall: 0x9c6b45, trim: 0xf4f8fa, base: 0x6b4a2e, snow: true },
 ];
-const SKU_COL = ['#e8453a', '#ffcf4d', '#c4553a', '#4d8fd0', '#6f8f3a', '#8a5a2e']; // màu chấm từng loại bánh trên bong bóng
+const SKU_COL = ['#e8453a', '#ffcf4d', '#c4553a', '#4d8fd0', '#6f8f3a', '#8a5a2e', '#ff9f1c']; // màu chấm từng loại bánh trên bong bóng
 const PAINT = [null, 0xf7d6e0, 0xd9ecd0, 0xfff1b8];
 const SCOOTER_COLS = [0xe8453a, 0x4d7fd0, 0x46a06b, 0xf2c14e, 0x7a5bb5, 0x50697d];
 
@@ -228,6 +228,9 @@ export class View {
       this.addRack(); o = this.put(M.barn(), sim.barn.box[0], sim.barn.box[1]); this.zone(sim.barn);
       this.world.add(new M.Build().box(15, 0.08, 3.2, this.theme.path, -4.5, -0.12, -11, 0, 0.01).box(1.6, 0.08, 1.2, this.theme.path, -11.2, -0.12, -9, 0, 0.01).mesh(false)); // lối sau bếp tới máy làm phô mai
       for (let i = 0; i < 3; i++) { const c = this.put(M.cow(i / 3), -24 + i * 0.9, -1 + i * 1.3, i * 2); c.userData = { ph: i * 2.1, x: -24 + i * 0.9, z: -1 + i * 1.3 }; this.cows.push(c); }
+    } else if (id === 'coop') {
+      this.addRack(); o = this.put(M.coop(), sim.coop.box[0], sim.coop.box[1]); this.zone(sim.coop);
+      for (let i = 0; i < 4; i++) { const x = -25 + (i % 2) * 2.2; const z = 3.2 + Math.floor(i / 2) * 0.5; const c = this.put(M.chicken(i / 4), x, z, i); c.userData = { ph: i * 1.7, x, z, s: 0.5 }; this.cows.push(c); }
     } else if (id === 'cold') {
       // Kho lạnh sau tường sau, góc phải; xe tải đỗ làn trong bên phải, dỡ thùng ra pallet
       this.addRack(); o = this.put(M.coldStore(), sim.store.box[0], sim.store.box[1]); this.zone(sim.store);
@@ -313,19 +316,19 @@ export class View {
     if (this.rackMesh || !this.sim.rack) return;
     const r = this.sim.rack; this.rackMesh = this.put(M.rack(), r.box[0], r.box[1]); this.zone(r);
     this.rackBoard = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); this.rackBoard.renderOrder = 9; this.rackBoard.center.set(0.5, 0);
-    this.rackTex = canvasTex(256, 206, (ctx, rows) => { // tối đa 4 dòng nguyên liệu
+    this.rackTex = canvasTex(256, 246, (ctx, rows) => { // tối đa 5 dòng nguyên liệu
       const h = 52 + (rows || []).length * 38 + 4;
-      ctx.fillStyle = 'rgba(58,32,24,.85)'; ctx.beginPath(); ctx.roundRect(4, 206 - h, 248, h - 4, 24); ctx.fill();
-      const top = 206 - h; ctx.fillStyle = '#fff'; font(ctx, 24); ctx.fillText('Tủ đệm', 128, top + 22);
+      ctx.fillStyle = 'rgba(58,32,24,.85)'; ctx.beginPath(); ctx.roundRect(4, 246 - h, 248, h - 4, 24); ctx.fill();
+      const top = 246 - h; ctx.fillStyle = '#fff'; font(ctx, 24); ctx.fillText('Tủ đệm', 128, top + 22);
       (rows || []).forEach(([k, v], i) => {
-        const y = top + 48 + i * 38; const col = { sauce: '#e8453a', cheese: '#ffcf4d', cold: '#5aa0e0', mush: '#c9a27a' }[k];
+        const y = top + 48 + i * 38; const col = { sauce: '#e8453a', cheese: '#ffcf4d', cold: '#5aa0e0', mush: '#c9a27a', egg: '#ff9f1c' }[k];
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(30, y + 12, 12, 0, 7); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.roundRect(52, y, 184, 24, 12); ctx.fill();
         ctx.fillStyle = v <= 0 ? '#ff6b5a' : col; ctx.beginPath(); ctx.roundRect(52, y, Math.max(24, 184 * v), 24, 12); ctx.fill();
         if (v <= 0) { ctx.fillStyle = '#fff'; font(ctx, 20); ctx.fillText('Hết', 144, y + 13); }
       });
     });
-    this.rackBoard.material.map = this.rackTex; this.rackBoard.position.set(r.box[0], 1.9, r.box[1]); this.rackBoard.scale.set(1.5, 1.2, 1); this.world.add(this.rackBoard);
+    this.rackBoard.material.map = this.rackTex; this.rackBoard.position.set(r.box[0], 1.9, r.box[1]); this.rackBoard.scale.set(1.5, 1.44, 1); this.world.add(this.rackBoard);
   }
   // Trang trí riêng từng bản đồ
   mapDecor() {
@@ -546,7 +549,7 @@ export class View {
     if (sim.mixer2) piles.push(sim.mixer2.out);
     if (sim.prepIn2) piles.push(sim.prepIn2);
     if (sim.deliv) piles.push(sim.deliv.in);
-    for (const st of [sim.sauceM, sim.barn, sim.store, sim.pallet, sim.rack]) if (st) piles.push(...(st.ins || (st.in ? [st.in] : [])), ...(st.out ? [st.out] : []));
+    for (const st of [sim.sauceM, sim.barn, sim.coop, sim.store, sim.pallet, sim.rack]) if (st) piles.push(...(st.ins || (st.in ? [st.in] : [])), ...(st.out ? [st.out] : []));
     for (const p of piles) {
       const n = p.n - (this.hidden.get(p) || 0);
       for (let i = 0; i < n; i++) { this.slot(p, i, v); this.item(p.item, v.x, v.y, v.z, i * 1.3); }
@@ -708,7 +711,7 @@ export class View {
       if (sim.map === 2) { const k = (T.z - TRUCK.fromZ) / (TRUCK.stopZ - TRUCK.fromZ); this.truckMesh.position.set(6.6 + (1 - k) * 50, 0.05, -26); this.truckMesh.rotation.y = T.state === 'go' ? Math.PI : 0; }
       else { this.truckMesh.position.z = T.z; this.truckMesh.rotation.y = T.state === 'go' ? 0 : Math.PI; }
     }
-    for (const c of this.cows) { const u = c.userData; const k = t * 0.25 + u.ph; c.position.x = u.x + Math.sin(k) * 0.8; c.position.z = u.z + Math.sin(k * 0.7) * 0.6; c.rotation.y = Math.atan2(-Math.cos(k * 0.7) * 0.42, Math.cos(k) * 0.8); }
+    for (const c of this.cows) { const u = c.userData; const k = t * 0.25 + u.ph; const a = u.s || 1; c.position.x = u.x + Math.sin(k) * 0.8 * a; c.position.z = u.z + Math.sin(k * 0.7) * 0.6 * a; c.rotation.y = Math.atan2(-Math.cos(k * 0.7) * 0.42, Math.cos(k) * 0.8); }
     for (const f of this.fires) f.scale.setScalar(0.85 + Math.sin(t * 13 + f.id) * 0.15);
     if (this.rackBoard) {
       const rows = ING_IDS.filter((k) => sim.ingOwn(k)).map((k) => [k, Math.round(Math.min(1, sim.stock(k) / (RACK_MAX * PORTION)) * 20) / 20]);

@@ -213,7 +213,7 @@ export function toastText(e) {
     case 'weather': return e.w === 'normal' ? 'Trời đẹp trở lại' : WEATHER[e.w];
     case 'truckBroke': return 'Không đủ tiền trả thùng đồ lạnh, chuyến hàng quay về';
     case 'crop': return `Ruộng đổi sang ${CROPS[e.c].name.toLowerCase()}`;
-    case 'unlock': return e.id === 'press' ? 'Đứng ở biển báo đầu ruộng để trồng cà chua cho máy ép sốt' : e.id === 'barn' ? 'Bò ăn cỏ hoặc lúa mì, làm ra phô mai. Trồng cỏ ở biển báo đầu ruộng'
+    case 'unlock': return e.id === 'press' ? 'Đứng ở biển báo đầu ruộng để trồng cà chua cho máy ép sốt' : e.id === 'barn' ? 'Bò ăn cỏ hoặc lúa mì, làm ra phô mai. Trồng cỏ ở biển báo đầu ruộng' : e.id === 'coop' ? 'Gà tự đẻ trứng chậm, cho ăn lúa mì thì đẻ nhanh. Có trứng thì bán được pizza trứng bacon'
       : e.id === 'homes1' ? 'Có thêm đơn giao. Xe chạy tới tận cửa nhà khách, ghim đỏ trên nóc là nhà đang chờ pizza'
       : e.id === 'homes2' ? 'Khu dân cư 2 xa hơn: đơn nhiều hơn, mỗi đơn trả thêm 35%'
       : e.id === 'drone' ? 'Drone bay thẳng tới nhà khách, nhanh gấp đôi xe máy'

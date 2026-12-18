@@ -25,7 +25,7 @@
 | `PADS` | Ô mở khoá trên sàn: `id`, `lv` (cấp tiệm cần), `cost`, `at` (toạ độ ô), `need` / `needAny`, `maps` / `noMaps` |
 | `UPGRADES`, `TABS` | Nâng cấp theo cấp, chia tab |
 | `DISHES` | Máy món phụ (kể cả món riêng của từng bản đồ) |
-| `RECIPES`, `SKUS`, `INGS` | Loại bánh, nguyên liệu mỗi loại cần, nguồn nguyên liệu |
+| `RECIPES`, `SKUS`, `INGS` | Loại bánh, nguyên liệu mỗi loại cần, nguồn nguyên liệu (thêm vào cuối: `egg` từ `coop`, SKU 6 Trứng bacon) |
 | `CROPS` | Cây trồng ở ruộng (lúa mì, cà chua, cỏ, nấm); `maps` = chỉ trồng ở các bản đồ này (`cropOk`) |
 | `SHOP_LV`, `SHOP_REQ` | Điều kiện lên cấp tiệm |
 | `CHAPTERS`, `CONTRACTS`, `ACHIEVEMENTS` | Nhiệm vụ chương, hợp đồng ngắn hạn, thành tích |
@@ -60,6 +60,7 @@ Trạm có các chồng đồ dạng `pile(item, max, x, y, z)`: `in` / `ins` l�
 - Tiệm: x −10…12, z −9…8,4. Sân mở rộng tới z 14. Tường sau bếp ở z −9.
 - Bếp (hàng trên cùng, z ≈ −6): máy nhào x −6,4 · bàn topping x −1,5 · tủ đệm x 1,05 · lò x 4 và 8.
 - **Trái tiệm (x < −10,4)**: nông trại (4 ruộng, cối xay, máy ép, chuồng bò).
+- **Chuồng gà** (`coop`): box (−23,8; 5,6) 2,6×1,8, đứng ở (−23,8; 3,6); lúa vào bên trái, rổ trứng ra bên phải.
 - **Sau tiệm, góc phải**: kho lạnh (10,4; −10,8), pallet (`PALLET` 12,35; −11,2). Xe tải (`TRUCK`) chạy làn trong x 13,9 từ phía bắc (z −60) xuống, đỗ z −13. Vùng đi `[3, 12.9, −12.6, −9.4, 'cold']` + lối nối lề phải `[12.2, 13.4, −9.6, −8.4]`.
 - **Sau bếp (z −12,6…−9,4)**: lối đi và máy làm phô mai (1, −11,6), có ống qua tường vào tủ đệm.
 - **Phải tiệm**: đường + bãi giữ xe (x 13…25,6), làn xe buýt 2 làn (x 15,1…19,3), ga tàu (x ≈ 28,6), đường ray (x 31), sân bay (nhà ga x ≈ 43, đường băng x 52).
