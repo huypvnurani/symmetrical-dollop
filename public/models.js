@@ -357,3 +357,28 @@ export function bus() { // xe buýt chạy dọc trục z
   for (const z of [-2.1, 2.1]) for (const x of [-0.95, 0.95]) b.add(new THREE.CylinderGeometry(0.45, 0.45, 0.35, 14).rotateZ(Math.PI / 2), C.dark, x, 0.45, z);
   return b.mesh();
 }
+export function tram() { // tàu điện 2 toa chạy dọc trục z
+  const b = new Build();
+  for (const z0 of [-3.6, 3.6]) {
+    b.box(2.3, 2.3, 6.8, 0xf4f4f0, 0, 0.35, z0, 0, 0.3).box(2.34, 0.5, 6.84, C.teal, 0, 0.35, z0, 0, 0.1).box(2.34, 0.12, 6.84, C.teal, 0, 2.45, z0, 0, 0.04);
+    for (let i = 0; i < 4; i++) for (const x of [-1.16, 1.16]) b.box(0.05, 0.85, 1.2, 0x7fc4e6, x, 1.25, z0 - 2.4 + i * 1.6, 0, 0.03);
+    for (const z of [z0 - 2.4, z0 + 2.4]) for (const x of [-0.9, 0.9]) b.add(new THREE.CylinderGeometry(0.32, 0.32, 0.25, 12).rotateZ(Math.PI / 2), C.dark, x, 0.32, z);
+  }
+  b.box(1.9, 0.9, 0.05, 0x7fc4e6, 0, 1.3, 7.02, 0, 0.03).box(0.06, 1.1, 0.06, C.dark, 0, 2.6, 0, 0, 0).box(1.4, 0.06, 0.06, C.dark, 0, 3.7, 0, 0, 0);
+  return b.mesh();
+}
+export function tramStation() { // sân ga + mái che + đường ray dài
+  const b = new Build();
+  b.box(2.2, 0.4, 7, 0xc9c2b4, 0, 0, 0, 0, 0.04).box(0.15, 0.06, 7, C.gold, 0.95, 0.4, 0);
+  for (const z of [-3, 3]) b.box(0.15, 2.6, 0.15, C.steelD, -0.6, 0.4, z);
+  b.box(2.6, 0.12, 7.6, C.teal, 0, 3, 0, 0, 0.04).box(0.8, 0.14, 2.6, C.woodL, -0.45, 0.85, 0, 0, 0.03);
+  b.box(0.1, 0.7, 1.4, C.teal, -0.85, 2.1, 0, 0, 0.03).box(0.11, 0.4, 1, C.white, -0.85, 2.25, 0, 0, 0.02);
+  return b.mesh();
+}
+export function rails(len) { // đường ray dọc trục z
+  const b = new Build();
+  b.box(2.6, 0.05, len, 0x8a8172, 0, -0.06, 0, 0, 0.01);
+  for (const x of [-0.75, 0.75]) b.box(0.1, 0.08, len, C.steelD, x, 0, 0);
+  for (let z = -len / 2; z < len / 2; z += 1.1) b.box(2, 0.05, 0.25, C.woodD, 0, -0.03, z);
+  return b.mesh(false);
+}

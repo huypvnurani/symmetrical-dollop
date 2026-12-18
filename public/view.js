@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import * as M from './models.js';
 
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
-import { FLOOR, PADS, DISHES, BUS_STOP, branchName } from './sim.js';
+import { FLOOR, PADS, DISHES, BUS_STOP, TRAM_STOP, branchName } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 const FLY = 0.24; // giây bay của món đồ
@@ -124,7 +124,7 @@ export class View {
     this.wallMesh = null; this.paintWalls();
     put(M.fence(8.6), 11.9, -4.4, Math.PI / 2); put(M.fence(4), 11.9, 6.3, Math.PI / 2);
     put(M.plant(1.1), 11.2, 0.7); put(M.plant(1.1), 11.2, 4.4); put(M.plant(0.9), 11.2, -8.2);
-    const trees = [[29, -8, 1.5], [29, 4, 1.2], [28, 15, 1.6], [-14, 12, 1.5], [-20, 12, 1.3], [-4, 19, 1.4], [5, 20, 1.2], [4, -13, 1.6], [-8, -13, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [16, -15, 1.3], [-18, -13, 1.4]];
+    const trees = [[35, -8, 1.5], [35, 4, 1.2], [28, 15, 1.6], [-14, 12, 1.5], [-20, 12, 1.3], [-4, 19, 1.4], [5, 20, 1.2], [4, -13, 1.6], [-8, -13, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [16, -15, 1.3], [-18, -13, 1.4]];
     for (const [x, z, s] of trees) {
       const o = T.tree === 'palm' ? M.palm(s) : T.tree === 'pine' ? M.pine(s, T.snow) : T.tree === 'building' ? M.building(3 + s * 2, 3 + s * 3, 3, [0x6c5b8a, 0x4b6584, 0x8a5b6c][Math.round(s * 10) % 3]) : M.tree(s);
       put(o, x, z, T.tree === 'building' ? 0 : x);
@@ -137,7 +137,7 @@ export class View {
     for (const st of [sim.mixer, sim.prep, sim.counter]) this.zone(st);
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(), sim.tables[0].x, sim.tables[0].z);
-    this.hook2 = null; this.busMesh = null;
+    this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.etas = [];
     this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.blades = null; this.board = null; this.lotMesh = null;
     this.decor = new THREE.Group(); w.add(this.decor);
     for (const id of sim.unlocked) this.addUnlocked(id, false);
@@ -229,7 +229,11 @@ export class View {
     else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -2.6, Math.PI); this.hook2 = o.userData.hook; }
     else if (id === 'prep2') o = this.put(M.prep(), -1.5, -2.6, Math.PI);
     else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
-    else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); }
+    else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
+    else if (id === 'tram') {
+      this.put(M.rails(140), TRAM_STOP.road, 0); o = this.put(M.tramStation(), TRAM_STOP.x + 0.7, TRAM_STOP.z);
+      this.tramMesh = this.put(M.tram(), TRAM_STOP.road, -45); this.addEta('tram', TRAM_STOP.x + 0.7, 3.9, TRAM_STOP.z);
+    }
     else if (id === 'yard') {
       o = this.put(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z1, FLOOR.yardZ1, 'yard', this.theme), 0, 0);
       if (this.edge) { this.world.remove(this.edge); this.edge = null; }
@@ -238,6 +242,19 @@ export class View {
     }
     if (id === 'oven2' && this.belts.belt2) this.makeBelt2();
     if (o && anim) this.pops.push({ o, t: 0 });
+  }
+  addEta(kind, x, y, z) {
+    const tex = canvasTex(256, 96, (ctx, key) => {
+      ctx.fillStyle = 'rgba(58,32,24,.85)'; ctx.beginPath(); ctx.roundRect(4, 4, 248, 88, 28); ctx.fill();
+      // xe nhỏ vẽ tay
+      ctx.fillStyle = kind === 'bus' ? '#ffc22e' : '#1f8a83'; ctx.beginPath(); ctx.roundRect(22, 26, 62, 40, 8); ctx.fill();
+      ctx.fillStyle = '#bfe6f6'; ctx.fillRect(30, 33, 18, 13); ctx.fillRect(56, 33, 18, 13);
+      ctx.fillStyle = '#3a3033'; for (const x of [36, 70]) { ctx.beginPath(); ctx.arc(x, 68, 7, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#fff'; font(ctx, 40);
+      ctx.fillText(key === 'stop' ? 'Đang đón' : key === 'go' ? 'Vừa đi' : (key || '?') + 's', 166, 50);
+    });
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })); s.renderOrder = 9; s.center.set(0.5, 0);
+    s.position.set(x, y, z); s.scale.set(2.1, 0.8, 1); this.world.add(s); this.etas.push({ kind, tex, key: null });
   }
   addBike(b) { const g = this.put(M.deliveryBike(), 13.6, -6.3 + b.i * 1.7); this.bikes.push({ g, b }); }
   buildLot() {
@@ -294,7 +311,7 @@ export class View {
     [[19.4, -7], [19.4, 0], [12.8, -0.6], [19.4, 7], [19.4, 13], [12.8, -8.8]].slice(0, lv('lights') * 2).forEach(([x, z]) => add(M.streetLamp(), x, z, x > 16 ? Math.PI : 0));
     // Người phát tờ rơi
     [[16.5, -2.5], [16.2, 7.5], [17, -9], [16.8, 12.5]].slice(0, lv('flyer')).forEach(([x, z], i) => {
-      this.mascots.push(add(M.person('mascot', 0.3 + i * 0.2), x, z, -Math.PI / 4));
+      this.mascots.push(add(M.person('mascot', 0.3 + i * 0.2), x, z, Math.PI / 4)); // quay mặt ra phía người xem
     });
   }
 
@@ -431,7 +448,11 @@ export class View {
 
     // Máy móc
     if (sim.mixer.on) { this.hook.rotation.y += dt * 9; if (this.hook2) this.hook2.rotation.y += dt * 9; }
-    if (this.busMesh && sim.bus) { this.busMesh.position.z = sim.bus.z; this.busMesh.visible = sim.bus.state !== 'away'; }
+    for (const [m, r] of [[this.busMesh, sim.bus], [this.tramMesh, sim.tram]]) if (m && r) { m.position.z = r.z; m.visible = r.state !== 'away'; }
+    for (const e of this.etas) { // bảng đếm giây xe tới
+      const r = sim[e.kind]; const eta = sim.rideEta(r); const key = r.state === 'stop' ? 'stop' : r.state === 'go' ? 'go' : String(Math.ceil(eta));
+      if (e.key !== key) { e.key = key; e.tex.userData.redraw(key); }
+    }
     if (this.blades && sim.mill.on) this.blades.rotation.z += dt * 2.5;
     for (const { g, o } of this.ovens) g.userData.mouth.material.color.setHex(o.on ? 0xff7a1f : 0x3a1a12).multiplyScalar(o.on ? 0.85 + Math.sin(t * 11) * 0.15 : 1);
     for (const b of Object.values(this.belts)) b.userData.tick(t);
@@ -557,7 +578,7 @@ export class View {
         // Đang ngồi chờ món phụ → hiện món; xếp hàng hoặc đứng dậy ra về → hiện mặt theo độ vui
         const want = a.state === 'eat' && a.side && !a.sideOk;
         const head = sim.queue.indexOf(a) < sim.lanes && sim.queue.includes(a) && a.ready; // người đầu mỗi quầy đã có bong bóng số bánh
-        u.icon.visible = want || (a.state === 'queue' && !head) || a.state === 'leave' || a.angry;
+        u.icon.visible = !a.passer && (want || (a.state === 'queue' && !head) || a.state === 'leave' || a.angry);
         if (u.icon.visible) {
           const key = want ? 'd:' + a.side : moodKey(a.mood);
           if (u.iconKey !== key) { u.iconKey = key; u.icon.material.map = this.headTex(key); u.icon.material.needsUpdate = true; }

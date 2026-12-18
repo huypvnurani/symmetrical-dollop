@@ -18,6 +18,7 @@ const WALK = [
   [-9.6, 11.6, -8.6, null], // trong tiệm
   [11.4, 13.2, 1.1, 3.9],   // cửa chính bên phải
   [13, 25.6, -8.6, 13.6],   // đường + bãi giữ xe
+  [25.6, 29.4, -6.6, 0.6],   // lối ra ga tàu điện
   [-10.6, -9.4, -2.1, -0.7], // cửa sau bên trái
   [-25.6, -10.4, -8.6, 8],  // nông trại
 ];
@@ -72,12 +73,19 @@ export const PADS = [
   { id: 'cashier2', lv: 3, name: 'Quầy bán 2', cost: 600, at: [3.4, -2.4], need: ['cashier'] },
   { id: 'prep2', lv: 4, name: 'Bàn topping 2', cost: 1400, at: [-1.5, -2.6], need: ['chef'] },
   { id: 'busstop', lv: 4, name: 'Trạm xe buýt', cost: 1800, at: [14.2, 7] },
+  { id: 'tram', lv: 5, name: 'Ga tàu điện', cost: 4500, at: [27.4, -3], need: ['busstop'] },
   { id: 'cashier3', lv: 5, name: 'Quầy bán 3', cost: 2000, at: [5, -2.4], need: ['cashier2'] },
 ];
 const PAD = Object.fromEntries(PADS.map((p) => [p.id, p]));
 const PAD_CHOICES = 3; // số ô được chọn cùng lúc
 export const LANE_X = [1, 3.4, 5]; // chỗ khách đứng mua ở từng quầy bán
 export const BUS_STOP = { x: 14.2, z: 7, road: 16.3 }; // trạm xe buýt bên đường
+export const TRAM_STOP = { x: 28.6, z: -3, road: 31 };  // ga tàu điện, đường ray dọc trục z ở x = 31
+// Xe chở khách: chạy tới trạm, thả khách rồi đi. Khách xuống tự quyết có vào tiệm hay không (tỷ lệ ẩn, dao động).
+const RIDES = {
+  bus: { stop: BUS_STOP, speed: 9, wait: [40, 65], first: 12, drop: [4, 9], out: [[16, 16], [16, -12]] },
+  tram: { stop: TRAM_STOP, speed: 7, wait: [70, 100], first: 20, drop: [8, 16], out: [[27.6, -6.4], [27.6, 0.4]] },
+};
 // Cấp tiệm: mở càng nhiều ô/món thì tiệm càng lên cấp; nâng cấp cao phải chờ tiệm đủ cấp
 export const SHOP_LV = [0, 3, 7, 11, 16, 22]; // cần mở bao nhiêu ô/món để lên cấp 1…6
 export const shopNeed = (max, k) => Math.min(SHOP_LV.length, 1 + Math.floor((k - 1) * SHOP_LV.length / max));
@@ -179,6 +187,7 @@ export const UPGRADES = [
   { id: 'lights', tab: 'outside', name: 'Đèn đường', max: 3, base: 350, k: 3, show: dong('lights') },
   { id: 'flyer', tab: 'outside', name: 'Tờ rơi', max: 4, base: 300, k: 2.6, show: dong('flyer') },
   { id: 'lot', tab: 'outside', name: 'Bãi đỗ', need: 'parking', max: 3, base: 800, k: 2.5, show: (l) => `${6 + 6 * l} chỗ` },
+  { id: 'stopAd', tab: 'outside', name: 'Quảng cáo ở trạm', need: 'busstop', max: 4, base: 900, k: 2.2, show: (l) => (l ? `mức ${l}, khách xuống xe dễ ghé hơn` : '—') },
 ];
 const UP = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 
@@ -227,7 +236,7 @@ export class Sim {
     this.counter = { id: 'counter', zone: { x: 1, z: -1, r: 1.25 }, box: [1, 0.3, 3.2, 1], in: pile('pizza', 20, 0.2, 1.05, 0.3, 2), serveT: 0 };
     this.bin = { id: 'bin', zone: { x: -8.4, z: 1.2, r: 1.7 }, box: [-8.6, 1.2, 1, 1] };
     this.tables = []; this.sides = []; this.fields = [];
-    this.mill = null; this.deliv = null; this.lot = null; this.bus = null;
+    this.mill = null; this.deliv = null; this.lot = null; this.bus = null; this.tram = null;
     this.belts = { belt1: [], belt2: [] };
     this.counterCash = { id: 'cash', x: -1.6, z: 1.3, n: 0 };
     this.customers = []; this.queue = []; this.staff = []; this.spawnT = 0.5;
@@ -469,7 +478,8 @@ export class Sim {
     else if (id === 'cashier') this.staff.push(Object.assign(this.agent('cashier', 3.8, -1.3), { home: [1, -0.9], lane: 0 }));
     else if (id === 'cashier2' || id === 'cashier3') { const k = id === 'cashier2' ? 1 : 2; this.staff.push(Object.assign(this.agent('cashier', PAD[id].at[0], PAD[id].at[1]), { home: [LANE_X[k], -0.9], lane: k })); }
     else if (id === 'prep2') this.staff.push(Object.assign(this.agent('chef', PAD[id].at[0], PAD[id].at[1] + 1.4), { home: [-1.5, -1.2], second: true }));
-    else if (id === 'busstop') this.bus = { state: 'away', t: 12, z: -40, n: 0 };
+    else if (id === 'busstop') this.bus = this.newRide('bus');
+    else if (id === 'tram') this.tram = this.newRide('tram');
     else if (id === 'chef') this.staff.push(Object.assign(this.agent('chef', -3.9, -2.6), { home: [-1.5, -4.6] }));
     else if (id === 'guard') this.staff.push(Object.assign(this.agent('guard', 20.4, -2.6), { home: [20.4, -2.4] }));
     else if (id.startsWith('runner')) this.staff.push(this.agent('runner', PAD[id].at[0], PAD[id].at[1]));
@@ -507,6 +517,7 @@ export class Sim {
     if (this.has('prep2')) b.push([-1.5, -2.6, 2.9, 1.7]);
     if (this.has('cashier2')) b.push([4.2, 0.3, 3.2, 1]); // quầy nối dài
     if (this.has('busstop')) b.push([BUS_STOP.x + 0.4, BUS_STOP.z, 0.9, 2.4]); // mái chờ xe buýt
+    if (this.has('tram')) b.push([TRAM_STOP.x + 0.7, TRAM_STOP.z, 1.2, 6]); // sân ga
     b.push([1, -7.7, 22, 1.6]); // dải sau bếp (băng chuyền 2 chạy ở đây)
     return b;
   }
@@ -843,7 +854,7 @@ export class Sim {
       if (this.critic && !c.vip) { this.critic = false; c.critic = true; c.togo = false; c.mood = clamp(this.moodBase - 5, 0, 100); this.emit('critic', { who: c }); }
       if (slot && this.has('guard')) { const fee = Math.round(2 * this.mult); this.lot.cash.n += fee; this.income(fee); this.emit('sale', { at: this.lot.cash, v: fee, mood: 70 }); }
     }
-    this.updateBus(dt);
+    this.updateRide(this.bus, dt); this.updateRide(this.tram, dt);
     // Khách chờ lâu thì bực, hết kiên nhẫn thì bỏ về
     const slow = this.tut < 7 ? 0.5 : 1;
     for (const c of this.queue) {
@@ -907,20 +918,45 @@ export class Sim {
     return c;
   }
   get lanes() { return 1 + (this.has('cashier2') ? 1 : 0) + (this.has('cashier3') ? 1 : 0); }
-  // Xe buýt: chạy dọc đường, dừng ở trạm thả một nhóm khách rồi đi tiếp
-  updateBus(dt) {
-    const b = this.bus; if (!b) return;
-    const SPEED = 9;
-    if (b.state === 'away') { if ((b.t -= dt) <= 0) { b.state = 'come'; b.z = -40; } }
-    else if (b.state === 'come') { b.z = Math.min(BUS_STOP.z, b.z + SPEED * dt * Math.min(1, (BUS_STOP.z - b.z) / 6 + 0.25)); if (b.z >= BUS_STOP.z - 0.01) { b.state = 'stop'; b.t = 3; b.drop = 3 + Math.floor(Math.random() * 3) + Math.floor(this.attract); b.dropT = 0.3; this.emit('bus', {}); } }
-    else if (b.state === 'stop') {
+  newRide(kind) { const r = RIDES[kind]; return { kind, state: 'away', t: r.first, z: -45, drop: 0 }; }
+  // Thời gian còn lại tới khi xe tới trạm (để hiện đồng hồ đếm ngược)
+  rideEta(b) { if (!b) return null; const r = RIDES[b.kind]; return b.state === 'away' ? b.t + (r.stop.z + 45) / r.speed : b.state === 'come' ? (r.stop.z - b.z) / r.speed : 0; }
+  // Tỷ lệ một hành khách ghé tiệm: không cho người chơi thấy, mỗi chuyến dao động ngẫu nhiên
+  rideChance(b) {
+    const base = 0.22 + 0.06 * this.stars + 0.07 * this.lv('stopAd') + Math.min(0.15, Object.entries(OUTSIDE).reduce((n, [id, v]) => n + this.lv(id) * v, 0) * 0.3);
+    const crowd = Math.max(0.3, 1 - this.queue.length / (QUEUE_MAX + 8)); // hàng dài quá thì ngại vào
+    return clamp(base * b.luck * crowd, 0.05, 0.92);
+  }
+  // Xe buýt / tàu điện: chạy dọc trục z, dừng ở trạm thả khách rồi đi tiếp
+  updateRide(b, dt) {
+    if (!b) return;
+    const r = RIDES[b.kind]; const S = r.stop;
+    const ease = (d) => r.speed * dt * Math.min(1, d / 6 + 0.25);
+    if (b.state === 'away') { if ((b.t -= dt) <= 0) { b.state = 'come'; b.z = -45; } }
+    else if (b.state === 'come') {
+      b.z = Math.min(S.z, b.z + ease(S.z - b.z));
+      if (b.z >= S.z - 0.01) {
+        b.state = 'stop'; b.t = 2.5; b.dropT = 0.4;
+        b.drop = r.drop[0] + Math.floor(Math.random() * (r.drop[1] - r.drop[0] + 1));
+        b.luck = 0.6 + Math.random() * 0.8; // chuyến này đông khách ghé hay vắng: dao động, không cố định
+        this.emit(b.kind, {});
+      }
+    } else if (b.state === 'stop') {
       if (b.drop > 0 && (b.dropT -= dt) <= 0) {
-        b.dropT = 0.35; b.drop--;
-        if (this.queue.length < QUEUE_MAX + 6) this.addCustomer(BUS_STOP.x + 0.6, BUS_STOP.z + (Math.random() - 0.5) * 1.6);
-        else this.stat.lost++;
+        b.dropT = 0.3; b.drop--;
+        const x = S.x + 0.5 - Math.random() * 0.4; const z = S.z + (Math.random() - 0.5) * (b.kind === 'tram' ? 4 : 1.6);
+        const want = Math.random() < this.rideChance(b) * (0.8 + Math.random() * 0.4) && this.queue.length < QUEUE_MAX + 8;
+        if (want) this.addCustomer(x, z);
+        else { // đi thẳng, không ghé tiệm
+          const c = this.agent('customer', x, z); c.state = 'leave'; c.passer = true; c.mood = 60;
+          c.exit = r.out[Math.floor(Math.random() * r.out.length)]; this.customers.push(c);
+        }
       }
       if (!b.drop && (b.t -= dt) <= 0) b.state = 'go';
-    } else if (b.state === 'go') { b.z += SPEED * dt * Math.min(1, (b.z - BUS_STOP.z) / 6 + 0.25); if (b.z > 45) { b.state = 'away'; b.t = 40 + Math.random() * 25; } }
+    } else if (b.state === 'go') {
+      b.z += ease(b.z - S.z);
+      if (b.z > 50) { b.state = 'away'; b.t = r.wait[0] + Math.random() * (r.wait[1] - r.wait[0]); }
+    }
   }
   income(v) { this.earned += v; this.earnedHere += v; this.rateAcc += v; }
   spawnCustomer(slot, party = false) {
@@ -1063,7 +1099,7 @@ export class Sim {
       }
     } else {
       // Ra về: đi xe thì quay lại bãi lấy xe
-      const [x, z] = c.slot ? [c.slot.x, c.slot.z - 0.9] : [DOOR.x, DOOR.outZ];
+      const [x, z] = c.exit ? c.exit : c.slot ? [c.slot.x, c.slot.z - 0.9] : [DOOR.x, DOOR.outZ];
       if (this.walk(c, x, z, dt)) { c.gone = true; if (c.slot) c.slot.who = null; }
     }
   }
