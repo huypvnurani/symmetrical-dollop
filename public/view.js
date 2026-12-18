@@ -1,6 +1,8 @@
 // Vẽ tiệm bằng Three.js: đọc trạng thái từ Sim mỗi khung hình, không tự quyết định luật chơi.
 import * as THREE from 'three';
 import * as M from './models.js';
+
+export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
 import { FLOOR, PADS, DISHES, BUS_STOP, branchName } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
@@ -94,6 +96,7 @@ export class View {
     this.bubbles = []; // bong bóng số bánh của khách đầu mỗi quầy
     this.floatTex = new Map();
     this.setSim(sim);
+    this.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, +localStorage.getItem('yuhpizza.zoom') || 1));
     this.resize();
     addEventListener('resize', () => this.resize());
   }
@@ -523,9 +526,15 @@ export class View {
     for (const [id, g] of this.people) if (!seen.has(id)) { this.world.remove(g); g.traverse((o) => { o.geometry?.dispose(); if (o.isSprite) o.material.dispose(); }); this.people.delete(id); }
   }
 
+  // Phóng to/thu nhỏ khung nhìn (chỉ camera trong game, trang web vẫn chặn zoom)
+  setZoom(z) {
+    this.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+    try { localStorage.setItem('yuhpizza.zoom', String(this.zoom)); } catch { /* bộ nhớ đầy hoặc bị chặn */ }
+    this.resize();
+  }
   resize() {
     const w = innerWidth; const h = innerHeight; this.renderer.setSize(w, h, false);
-    const a = w / h; const half = a < 1 ? Math.max(6.2, 8.2 * a) : 8 * a; // dọc: giữ bề ngang ~12m
+    const a = w / h; const half = (a < 1 ? Math.max(6.2, 8.2 * a) : 8 * a) * this.zoom; // dọc: giữ bề ngang ~12m; zoom > 1 = nhìn rộng hơn
     this.cam.left = -half; this.cam.right = half; this.cam.top = half / a; this.cam.bottom = -half / a; this.cam.updateProjectionMatrix();
     const r = Math.max(half, half / a) + 5; const c = this.sun.shadow.camera;
     c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 1; c.far = 60; c.updateProjectionMatrix();

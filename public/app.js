@@ -40,14 +40,28 @@ async function sync() {
 // ---------- điều khiển ----------
 const keys = new Set(); const joy = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
 const stage = $('stage'); const stick = $('stick'); const knob = $('knob');
+// Hai ngón chụm/mở để thu nhỏ/phóng to, lăn chuột trên máy tính
+const touches = new Map(); let pinch = null;
+const gap = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+stage.addEventListener('pointerdown', (e) => { touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (touches.size === 2) { release(); pinch = { d: gap(), z: view.zoom }; } }, true);
+stage.addEventListener('pointermove', (e) => {
+  if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && touches.size === 2) view.setZoom(pinch.z * pinch.d / Math.max(20, gap()));
+}, true);
+const lift = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+stage.addEventListener('pointerup', lift, true); stage.addEventListener('pointercancel', lift, true);
+stage.addEventListener('wheel', (e) => { e.preventDefault(); view.setZoom(view.zoom * Math.exp(e.deltaY * 0.0015)); }, { passive: false });
+$('zoomIn').onclick = () => view.setZoom(view.zoom / 1.25);
+$('zoomOut').onclick = () => view.setZoom(view.zoom * 1.25);
+
 stage.addEventListener('pointerdown', (e) => {
-  unlockSound(); if (joy.id !== null) return;
+  unlockSound(); if (joy.id !== null || pinch) return;
   Object.assign(joy, { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: 0, y: 0 });
   stage.setPointerCapture(e.pointerId);
   stick.style.left = e.clientX + 'px'; stick.style.top = e.clientY + 'px'; stick.classList.remove('hidden'); knob.style.transform = '';
 });
 stage.addEventListener('pointermove', (e) => {
-  if (e.pointerId !== joy.id) return;
+  if (e.pointerId !== joy.id || pinch) return;
   let dx = e.clientX - joy.x0; let dy = e.clientY - joy.y0; const d = Math.hypot(dx, dy);
   if (d > 46) { dx *= 46 / d; dy *= 46 / d; }
   joy.x = dx / 46; joy.y = dy / 46; knob.style.transform = `translate(${dx}px,${dy}px)`;

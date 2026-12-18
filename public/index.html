@@ -66,7 +66,11 @@
   </header>
 
   <!-- Nút nâng cấp -->
-  <div class="pointer-events-none absolute inset-x-0 bottom-0 safe-bottom flex justify-end px-4">
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 safe-bottom flex justify-end items-end gap-2 px-4">
+    <div class="pointer-events-auto mb-2 flex flex-col overflow-hidden rounded-2xl bg-white/90 shadow-lg">
+      <button id="zoomIn" aria-label="Phóng to" class="w-12 h-12 flex items-center justify-center text-[#3a2018] active:bg-[#f3e2c6]"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+      <button id="zoomOut" aria-label="Thu nhỏ, xem rộng hơn" class="w-12 h-12 flex items-center justify-center border-t border-[#ecd9bc] text-[#3a2018] active:bg-[#f3e2c6]"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+    </div>
     <button id="btnUp" aria-label="Nâng cấp" class="pointer-events-auto relative mb-2 flex items-center justify-center rounded-2xl bg-brand text-brand-fg w-16 h-16 shadow-lg active:opacity-80">
       <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" /></svg>
       <span id="upDot" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#ffc22e] border-2 border-white"></span>
