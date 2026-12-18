@@ -140,7 +140,7 @@ export class View {
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(this.tableKind(sim.tables[0])), sim.tables[0].x, sim.tables[0].z);
     this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
-    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.blades = null; this.board = null; this.lotMesh = null; this.homesMesh = null; this.homePins = [];
+    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.blades = null; this.board = null; this.lotMesh = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null;
     this.decor = new THREE.Group(); w.add(this.decor);
     this.fieldMeshes = {}; this.cows = []; this.fires = []; this.truckMesh = null; this.trays = null; this.trayKey = null; this.rackMesh = null; this.rackKey = null; this.yachtMesh = null; this.lightBase = null; this.nightK = 0;
     this.mapDecor();
@@ -273,6 +273,15 @@ export class View {
     }
     if (id === 'oven2' && this.belts.belt2) this.makeBelt2();
     if (o && anim) this.pops.push({ o, t: 0 });
+  }
+  heartTex(k) { // tim đỏ (khách quen) hoặc mặt giận
+    this.heartTexs = this.heartTexs || {};
+    if (this.heartTexs[k]) return this.heartTexs[k];
+    const t = this.heartTexs[k] = canvasTex(96, 96, (ctx) => {
+      if (k === 'h') { ctx.fillStyle = '#e8453a'; ctx.beginPath(); ctx.moveTo(48, 82); ctx.bezierCurveTo(4, 50, 14, 10, 48, 30); ctx.bezierCurveTo(82, 10, 92, 50, 48, 82); ctx.fill(); }
+      else { ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.arc(48, 48, 38, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a2018'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(26, 34); ctx.lineTo(40, 40); ctx.moveTo(70, 34); ctx.lineTo(56, 40); ctx.moveTo(32, 68); ctx.quadraticCurveTo(48, 56, 64, 68); ctx.stroke(); }
+    });
+    t.userData.redraw(); return t;
   }
   addEta(kind, x, y, z) {
     const tex = canvasTex(256, 96, (ctx, key) => {
@@ -576,7 +585,35 @@ export class View {
     // Ghim trên nhà đang chờ pizza
     if (this.homePins.length && sim.deliv) {
       const want = new Set([...sim.deliv.orders.map((o) => o.house), ...sim.deliv.bikes.filter((b) => b.state === 'out').map((b) => b.house)]);
+      const bk = sim.book; if (bk) want.add(bk.house);
       this.homePins.forEach((p, i) => { if (p) { p.visible = want.has(i); p.position.y = 3.3 + Math.sin(t * 3 + i) * 0.15; p.rotation.y = t * 1.5; } });
+      // Tim trên nóc nhà khách quen; nhà đang giận hiện mặt cau
+      const hk = HOUSES.map((h, i) => (this.homePins[i] ? (sim.mad[i] > 0 ? 'm' : sim.love[i] >= 3 ? 'h' : '') : '')).join(',');
+      if (hk !== this.heartKey) {
+        this.heartKey = hk; (this.hearts || []).forEach((s) => this.world.remove(s)); this.hearts = [];
+        HOUSES.forEach((h, i) => {
+          const k = hk.split(',')[i]; if (!k) return;
+          const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.heartTex(k), transparent: true, depthTest: false })); s.renderOrder = 8;
+          s.position.set(h.x - 0.9, 2.9, h.z); s.scale.set(0.8, 0.8, 1); this.world.add(s); this.hearts.push(s);
+        });
+      }
+      // Đồng hồ đếm ngược trên ghim nhà có đơn hẹn
+      const bkKey = bk ? Math.max(0, Math.ceil(bk.due - sim.time)) + '|' + bk.house : '';
+      if (bkKey !== this.bookKey) {
+        this.bookKey = bkKey;
+        if (!this.bookTag) {
+          this.bookTex = canvasTex(192, 80, (ctx, s) => {
+            ctx.fillStyle = 'rgba(58,32,24,.88)'; ctx.beginPath(); ctx.roundRect(4, 4, 184, 72, 24); ctx.fill();
+            ctx.strokeStyle = '#ffc22e'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(40, 40, 20, 0, 7); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(40, 40); ctx.lineTo(40, 27); ctx.moveTo(40, 40); ctx.lineTo(50, 44); ctx.stroke();
+            ctx.fillStyle = '#fff'; font(ctx, 38); ctx.fillText((s ?? '') + 's', 120, 42);
+          });
+          this.bookTag = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.bookTex, transparent: true, depthTest: false })); this.bookTag.renderOrder = 9; this.bookTag.center.set(0.5, 0);
+          this.bookTag.scale.set(1.7, 0.7, 1); this.world.add(this.bookTag);
+        }
+        this.bookTag.visible = !!bk;
+        if (bk) { const h = HOUSES[bk.house]; this.bookTag.position.set(h.x, 4.1, h.z); this.bookTex.userData.redraw(Math.max(0, Math.ceil(bk.due - sim.time))); }
+      }
     }
     for (const { g, b } of this.bikes) {
       const px = b.drone ? DRONE_DOCK.x : 13.6; const pz = b.drone ? DRONE_DOCK.z : -6.3 + b.i * 1.7;

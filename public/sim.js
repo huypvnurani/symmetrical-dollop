@@ -264,7 +264,7 @@ export const META = [
   { id: 'm4', grp: 'map', map: 4, name: 'Lò sưởi ấm cúng', max: 1, cost: [5], show: (l) => (l ? 'Đồi thông: có lò sưởi thì khách vui thêm +5' : 'Đồi thông: như cũ') },
 ];
 export const BOOK_PAD = (map) => (map === 4 ? 'heater' : 'mixerAuto'); // ô Sổ tay chi nhánh mở sẵn
-export const WEATHER = { normal: 'Trời đẹp', sun: 'Nắng đẹp: khách đông hơn 25%', rain: 'Trời mưa: ít khách ngồi ăn, đơn giao gấp đôi, phí ship +30%' };
+export const WEATHER = { normal: 'Trời đẹp', sun: 'Nắng đẹp: khách đông hơn 25%', rain: 'Trời mưa: ít khách ngồi ăn, đơn giao gấp đôi, phí ship +30%, ruộng mọc nhanh hơn' };
 const FAULTS = {
   pipe: { name: 'Ống bột bị nghẹt', at: [-8.3, -3.5], need: 'mixerAuto' },
   mill: { name: 'Cối xay kẹt lúa', at: [-11.4, -3.3], need: 'mill' },
@@ -342,6 +342,9 @@ export class Sim {
     this.life = { ...STAT0(), star5: 0, ...(s.life || {}) };
     this.ach = new Set((s.achievements || []).filter((id) => ACHIEVEMENTS.some((a) => a.id === id)));
     this.freeUp = Math.max(0, Math.min(9, s.freeUp | 0)); // lượt nâng cấp miễn phí (thưởng xong chương)
+    // Khách quen ở khu dân cư: mỗi nhà 0…5 tim (lưu thành chuỗi số ngắn); nhà đang giận thì tạm không đặt
+    this.love = HOUSES.map((_, i) => clamp(+String(s.homes || '')[i] || 0, 0, 5)); this.mad = HOUSES.map(() => 0);
+    this.book = null; this.bookT = 80; // đơn hẹn giờ
     this.forks = Object.fromEntries(Object.entries(s.techForkChoices || {}).filter(([l, v]) => FORKS[l] && (v === 'A' || v === 'B')));
     this.points = Math.max(0, s.branchSkillPoints | 0); this.meta = { ...(s.meta || {}) }; this.chain = (s.chain || []).filter((v) => v > 0);
     this.quest = s.quest && CHAPTERS[s.quest.ch] !== undefined ? { ch: s.quest.ch, base: { ...s.quest.base } } : s.quest && s.quest.ch >= CHAPTERS.length ? { ch: CHAPTERS.length, base: {} } : { ch: 0, base: this.snap() };
@@ -584,7 +587,7 @@ export class Sim {
       rate: Math.round(this.rate * 100) / 100, tut: this.tut, rating: Math.round(this.rating * 10) / 10, branch: this.branch,
       unlocked: [...this.unlocked], paid: { ...this.paid }, up: { ...this.up }, at: now,
       shopLv: this.slv, bs: { ...this.bs }, life: { ...this.life }, quest: { ch: this.quest.ch, base: { ...this.quest.base } }, contracts: this.contracts.map((c) => ({ ...c })),
-      freeUp: this.freeUp || undefined, achievements: [...this.ach], techForkChoices: { ...this.forks }, branchSkillPoints: this.points, meta: { ...this.meta }, chain: [...this.chain],
+      freeUp: this.freeUp || undefined, homes: this.love.some(Boolean) ? this.love.join('') : undefined, achievements: [...this.ach], techForkChoices: { ...this.forks }, branchSkillPoints: this.points, meta: { ...this.meta }, chain: [...this.chain],
       badges: [...this.badges], mapsDone: [...this.mapsDone], map: this.map, farmPlotTypes: { ...this.crops },
       storageBuffers: this.rack ? { n: this.bufferPiles().map((q) => (q ? q.n : null)), u: ING_IDS.map((k) => this.rack.used[k]) } : null,
     };
@@ -1129,7 +1132,7 @@ export class Sim {
     // Ruộng lúa mì tự lớn, gặt sẵn lên xe
     for (const f of this.fields) {
       f.on = f.out.n < f.out.max;
-      if (f.on && (f.t += dt * (1 + 0.25 * this.lv('farmSpd'))) >= 1.3) { f.t = 0; f.out.n++; }
+      if (f.on && (f.t += dt * (1 + 0.25 * this.lv('farmSpd')) * (this.weather === 'rain' ? 1.5 : 1)) >= 1.3) { f.t = 0; f.out.n++; } // mưa: ruộng mọc nhanh hơn
     }
     // Cối xay: lúa → bột, chạy theo ống vào máy nhào
     if (mill) {
@@ -1372,6 +1375,19 @@ export class Sim {
   // Khu dân cư
   get districts() { return this.map === 1 ? 0 : (this.has('homes1') ? 1 : 0) + (this.has('homes2') ? 1 : 0); }
   get homes() { const n = this.districts; return HOUSES.map((h, i) => (h.d <= n ? i : -1)).filter((i) => i >= 0); }
+  get regulars() { return this.homes.filter((i) => this.love[i] >= 3).length; } // số nhà khách quen (từ 3 tim)
+  // Chọn nhà đặt đơn: nhà nhiều tim đặt thường hơn, nhà đang giận / đang có đơn hẹn thì bỏ qua
+  pickHouse() {
+    const hs = this.homes.filter((i) => this.mad[i] <= 0 && !(this.book && this.book.house === i)); if (!hs.length) return -1;
+    const w = (i) => 1 + 0.6 * this.love[i]; let r = Math.random() * hs.reduce((s, i) => s + w(i), 0);
+    return hs.find((i) => (r -= w(i)) < 0) ?? hs[0];
+  }
+  homeLove(i, k) {
+    if (i < 0 || !HOUSES[i]) return;
+    const was = this.love[i]; this.love[i] = clamp(was + k, 0, 5);
+    if (k > 0 && was < 3 && this.love[i] >= 3) this.emit('regular', { house: i });
+    if (k < 0) { this.mad[i] = 90; this.emit('homeMad', { house: i }); }
+  }
   // Đường xe tới nhà: ra đường lớn, xuống đường ngang, tới cửa. Drone bay thẳng, nhanh gấp 2,2.
   routeTo(b, h) {
     const door = [h.x, h.z < STREET.z ? STREET.z - 1.1 : STREET.z + 1.1];
@@ -1471,14 +1487,16 @@ export class Sim {
     const d = this.deliv; if (!d) return;
     if ((d.orderT -= dt) <= 0 && d.orders.filter((q) => !q.big).length < this.maxOrders) {
       const n = 2 + Math.floor(Math.random() * 4) + this.districts; // khu dân cư: đơn to hơn
-      const homes = this.homes; const house = homes.length ? homes[Math.floor(Math.random() * homes.length)] : -1;
+      const house = this.homes.length ? this.pickHouse() : -1;
       d.orders.push({ n, age: 0, skus: this.pickSkus(n), house });
-      d.orderT = (12 + Math.random() * 10) / Math.sqrt(this.attract) / (this.weather === 'rain' ? 2 : 1) / (this.night ? 1.5 : 1) / (1 + 0.35 * this.districts + (this.has('drone') ? 0.5 : 0));
+      d.orderT = (12 + Math.random() * 10) / Math.sqrt(this.attract) / (this.weather === 'rain' ? 2 : 1) / (this.night ? 1.5 : 1) / (1 + 0.35 * this.districts + (this.has('drone') ? 0.5 : 0)) / (1 + 0.08 * this.regulars);
     }
+    for (let i = 0; i < this.mad.length; i++) if (this.mad[i] > 0) this.mad[i] -= dt;
+    this.updateBooking(dt);
     for (const o of d.orders) o.age += dt;
     // Đơn tiệc quá 90 giây thì thành đơn thường (mất thưởng, không bị trừ sao)
     for (const o of d.orders) if (o.big && o.age > 90) { o.big = false; o.age = 0; if (this.party && this.party.order === o) this.partyEnd(false); }
-    if (d.orders.length && !d.orders[0].big && d.orders[0].age > 120) { d.orders.shift(); this.rating = Math.max(0, this.rating - 1); this.emit('orderLost', {}); }
+    if (d.orders.length && !d.orders[0].big && d.orders[0].age > 120) { const lost = d.orders.shift(); this.homeLove(lost.house, -2); this.rating = Math.max(0, this.rating - 1); this.emit('orderLost', {}); }
     const o = d.orders[0]; const bike = d.bikes.find((b) => b.state === 'park' && !b.drone) || d.bikes.find((b) => b.state === 'park');
     // Phố cổ: khách tới quầy mang đi lấy luôn, không cần xe
     if (this.map === 1 && o && d.in.n >= o.n) {
@@ -1489,12 +1507,12 @@ export class Sim {
       d.cash.n += pay; this.income(pay); this.served++; this.stat.sold += o.n; this.count('sold', o.n); this.count('deliv');
       if (o.age < 40) this.count('fast');
       this.emit('sale', { at: d.cash, v: pay, mood: 80 });
-    } else if (o && bike && d.in.n >= o.n) {
+    } else if (o && bike && d.in.n >= o.n + (this.book && !this.book.out && this.book.due - this.time < 40 ? this.book.n : 0)) {
       d.in.n -= o.n; d.orders.shift();
       const pay = Math.round(this.sellSkus(o.skus || this.pickSkus(o.n)) * 1.5 * (o.age < 40 ? 1.2 : 1) * (this.weather === 'rain' ? 1.3 : 1));
       const h = HOUSES[o.house];
       Object.assign(bike, { state: 'out', t: 0, T: this.tripTime, n: o.n, pay, fast: o.age < 40, big: o.big, house: h ? o.house : -1, route: null });
-      if (h) { const r = this.routeTo(bike, h); bike.route = r.pts; bike.T = r.T; bike.pay = Math.round(pay * (h.d === 2 ? 1.6 : 1.25)); }
+      if (h) { const r = this.routeTo(bike, h); bike.route = r.pts; bike.T = r.T; bike.pay = Math.round(pay * (h.d === 2 ? 1.6 : 1.25) * (1 + 0.06 * this.love[o.house])); bike.late = o.age > 60; } // khách quen boa thêm
       if (o.big && this.party && this.party.order === o) { bike.pay = Math.round(o.n * this.price * 2.5); this.partyEnd(true, Math.round(bike.pay * 0.4)); }
       for (let i = 0; i < o.n; i++) this.emit('move', { item: 'pizza', from: { x: d.in.x, y: 1.1, z: d.in.z }, to: { x: 13.6, y: 0.9, z: -6.3 + bike.i * 1.7 } });
       this.emit('bike', { bike });
@@ -1503,8 +1521,38 @@ export class Sim {
       if (b.state !== 'out' || (b.t += dt) < b.T) continue;
       b.state = 'park'; d.cash.n += b.pay; this.income(b.pay); this.served++; this.stat.sold += b.n; this.count('sold', b.n); this.count('deliv');
       if (b.fast) this.count('fast');
+      if (b.book) { this.homeLove(b.house, b.onTime ? 1 : -1); if (b.onTime) this.emit('bookOk', { v: b.pay }); b.book = false; }
+      else if (b.house >= 0) { if (b.late) this.homeLove(b.house, -2); else if (b.fast) this.homeLove(b.house, 1); }
+      b.late = false;
       this.emit('sale', { at: d.cash, v: b.pay, mood: 80 });
     }
+  }
+
+  // Đơn hẹn giờ: 1 nhà đặt trước N bánh nhận vào giờ cố định. Xe tự đi khi tới lúc (cần đủ bánh ở quầy giao); tới đúng giờ thưởng ×2
+  updateBooking(dt) {
+    const d = this.deliv; const B = this.book;
+    if (!B) {
+      if (this.districts && this.tut >= 7 && this.map !== 1 && (this.bookT -= dt) <= 0) {
+        this.bookT = 100 + Math.random() * 60; const house = this.pickHouse(); if (house < 0) return;
+        const n = 4 + Math.floor(Math.random() * 3);
+        this.book = { house, n, due: this.time + 75 + Math.random() * 30, skus: this.pickSkus(n), out: false };
+        this.emit('book', { n, s: Math.round(this.book.due - this.time) });
+      }
+      return;
+    }
+    if (B.out) return;
+    const h = HOUSES[B.house]; const bike = d.bikes.find((b) => b.state === 'park' && !b.drone) || d.bikes.find((b) => b.state === 'park');
+    if (this.time > B.due + 10) { this.book = null; this.homeLove(B.house, -2); this.rating = Math.max(0, this.rating - 1); this.emit('bookLost', {}); return; }
+    if (!bike || d.in.n < B.n) return;
+    const r = this.routeTo(bike, h);
+    if (this.time + r.T / 2 < B.due - 12) return; // chưa tới lúc đi
+    d.in.n -= B.n; B.out = true;
+    const onTime = this.time + r.T / 2 <= B.due + 10;
+    const pay = Math.round(this.sellSkus(B.skus) * 1.5 * (h.d === 2 ? 1.6 : 1.25) * (onTime ? 2 : 1) * (1 + 0.06 * this.love[B.house]));
+    Object.assign(bike, { state: 'out', t: 0, T: r.T, route: r.pts, n: B.n, pay, fast: false, big: false, house: B.house, book: true, onTime, late: false });
+    for (let i = 0; i < B.n; i++) this.emit('move', { item: 'pizza', from: { x: d.in.x, y: 1.1, z: d.in.z }, to: { x: 13.6, y: 0.9, z: -6.3 + bike.i * 1.7 } });
+    this.emit('bike', { bike });
+    this.book = null;
   }
 
   updateCustomer(c, dt) {
@@ -1829,6 +1877,9 @@ export class Sim {
           const f = this.fields.find((q) => q.crop === 'w' && q.out.n) || this.fields.find((q) => q.crop === 'w');
           return f ? at('Hết bột xay! Ra ruộng lấy lúa mì', f.zone.x, f.zone.z) : at('Hết bột xay! Đổi 1 ruộng sang lúa mì ở biển báo', this.fields[0].sign.x, this.fields[0].sign.z);
         }
+        // Đơn hẹn giờ sắp tới mà quầy giao chưa đủ bánh
+        const bk = this.book;
+        if (bk && !bk.out && bk.due - this.time < 35 && this.deliv.in.n < bk.n) return at(`Đơn hẹn giờ: cần ${bk.n} bánh ở quầy giao, còn ${Math.max(0, Math.round(bk.due - this.time))} giây`, this.deliv.zone.x, this.deliv.zone.z);
         // Xe tải đã dỡ thùng mà chưa có nhân viên kho: bưng vào kho lạnh
         if (this.pallet && !this.has('stocker')) {
           if (p.item === 'cold' && this.store.out.n < 4) return at('Bưng thùng đồ lạnh vào kho lạnh', this.store.zone.x, this.store.zone.z);

@@ -192,6 +192,11 @@ export function toastText(e) {
   switch (e.type) {
     case 'reward': return `${e.what}: +${fmt(e.v)} xu`;
     case 'achievement': return `Thành tích mới: ${e.name} (${e.buff})`;
+    case 'book': return `Có nhà đặt trước ${e.n} bánh, giao sau khoảng ${e.s} giây. Giao đúng giờ được gấp đôi tiền`;
+    case 'bookOk': return `Giao đơn hẹn đúng giờ: +${fmt(e.v)} xu`;
+    case 'bookLost': return 'Lỡ giờ đơn hẹn, nhà đó giận rồi';
+    case 'regular': return 'Có thêm 1 nhà khách quen: đặt thường hơn, boa thêm';
+    case 'homeMad': return 'Giao trễ, 1 nhà giận, tạm không đặt bánh';
     case 'freeUp': return 'Thưởng thêm 1 lượt nâng cấp miễn phí (bấm Nâng cấp để dùng)';
     case 'shopUp': return `Tiệm lên cấp ${e.lv}!`;
     case 'bigStart': return `Hợp đồng quản lý ca: ${e.text} (thưởng ${fmt(e.r)} xu)`;
