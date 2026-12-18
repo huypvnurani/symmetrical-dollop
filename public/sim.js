@@ -414,7 +414,7 @@ export class Sim {
     this.sauceM = null; this.barn = null; this.coop = null; this.dairy = null; this.store = null; this.pallet = null; this.rack = null; this.truck = null; this.signAt = null;
     this.mill = null; this.deliv = null; this.lot = null; this.bus = null; this.tram = null; this.plane = null;
     this.belts = { belt1: [], belt2: [], belt3: [] };
-    this.mixer2 = null; this.prepIn2 = null;
+    this.mixer2 = null; this.prepIn2 = null; this.prep2 = null;
     this.counterCash = { id: 'cash', x: -1.6, z: 1.3, n: 0 };
     this.customers = []; this.queue = []; this.staff = []; this.spawnT = 0.5;
     this.player = this.agent('player', -3.6, 0.8);
@@ -866,7 +866,12 @@ export class Sim {
     else if (id === 'cashier') this.staff.push(Object.assign(this.agent('cashier', 3.8, -1.3), { home: [1, -0.9], lane: 0 }));
     else if (id === 'cashier2' || id === 'cashier3') { const k = id === 'cashier2' ? 1 : 2; this.counter.lanes[k] = pile('pizza', 12, LANE_PILE_X[k], 1.05, 0.3); this.staff.push(Object.assign(this.agent('cashier', PAD[id].at[0], PAD[id].at[1]), { home: [LANE_X[k], -0.9], lane: k })); }
     else if (id === 'mixer2') this.mixer2 = { id: 'mixer2', zone: { x: -6.4, z: -0.9, r: 1.2 }, box: [-6.4, -2.6, 2.9, 1.8], out: pile('dough', 12, -5.5, 0.75, -2.6, 2), t: 0, use: 0 };
-    else if (id === 'prep2') this.staff.push(Object.assign(this.agent('chef', PAD[id].at[0], PAD[id].at[1] + 1.4), { home: [-1.5, -1.2], second: true }));
+    else if (id === 'prep2') {
+      // Bàn topping 2: trạm riêng, bột vào bên trái (băng chuyền từ máy nhào 2 hoặc tự bưng), bánh sống ra khay bên phải
+      this.prepIn2 ||= pile('dough', 10, -2.4, 0.95, -2.6);
+      this.prep2 = { id: 'prep2', zone: { x: -1.5, z: -1.0, r: 1.2 }, box: [-1.5, -2.6, 2.9, 1.7], in: this.prepIn2, out: pile('raw', 8, -0.6, 0.95, -2.6), t: 0 };
+      this.staff.push(Object.assign(this.agent('chef', PAD[id].at[0], PAD[id].at[1] + 1.4), { home: [-1.5, -1.2], second: true }));
+    }
     else if (id === 'busstop') this.bus = this.newRide('bus');
     else if (id === 'tram') this.tram = this.newRide('tram');
     else if (id === 'airport') this.plane = this.newRide('plane');
@@ -1085,7 +1090,7 @@ export class Sim {
     return true;
   }
   inZone(a, st) { return dist(a.x, a.z, st.zone.x, st.zone.z) < st.zone.r; }
-  get stations() { return [this.mixer, ...(this.mixer2 ? [this.mixer2] : []), this.prep, ...this.ovens, this.counter, ...this.sides, ...this.fields, ...[this.mill, this.deliv, this.sauceM, this.barn, this.dairy, this.coop, this.store, this.pallet, this.rack].filter(Boolean)]; }
+  get stations() { return [this.mixer, ...(this.mixer2 ? [this.mixer2] : []), this.prep, ...(this.prep2 ? [this.prep2] : []), ...this.ovens, this.counter, ...this.sides, ...this.fields, ...[this.mill, this.deliv, this.sauceM, this.barn, this.dairy, this.coop, this.store, this.pallet, this.rack].filter(Boolean)]; }
 
   // ---------- vòng lặp ----------
   update(dt, input = { x: 0, z: 0 }) {
@@ -1261,11 +1266,15 @@ export class Sim {
     // Máy nhào 2 làm bột ra khay riêng; có băng chuyền thì chạy sang bàn topping 2, chưa có thì phải tự bưng
     if (this.mixer2) mixAt(this.mixer2, this.autoMix);
     // Phủ topping
-    const chefs = this.staff.filter((a) => a.kind === 'chef' && a.ready).reduce((t, a) => t + this.staffBoost(a), 0); // bàn topping 2 có đầu bếp riêng; đầu bếp cấp cao làm nhanh hơn
-    const cook = (this.here.has(prep) ? this.handWork : 0) + chefs * (1 + 0.08 * this.lv('staff')) * (this.fork(4) === 'A' ? 1.5 : 1);
-    const din = prep.in.n > 0 ? prep.in : this.prepIn2 && this.prepIn2.n > 0 ? this.prepIn2 : prep.in;
-    prep.on = cook > 0 && din.n > 0 && prep.out.n < prep.out.max;
-    if (prep.on && (prep.t += dt * cook * (1 + 0.18 * this.lv('prepSpd'))) >= 0.7) { prep.t = 0; din.n--; prep.out.n++; this.emit('made', { item: 'raw', at: prep.out }); }
+    // Mỗi bàn topping có đầu bếp riêng (đầu bếp cấp cao làm nhanh hơn); người chơi đứng ở bàn nào thì phụ bàn đó
+    const chefMul = (1 + 0.08 * this.lv('staff')) * (this.fork(4) === 'A' ? 1.5 : 1);
+    const chefAt = (second) => this.staff.filter((a) => a.kind === 'chef' && a.ready && !!a.second === second).reduce((t, a) => t + this.staffBoost(a), 0) * chefMul;
+    const topping = (st, cook) => {
+      st.on = cook > 0 && st.in.n > 0 && st.out.n < st.out.max;
+      if (st.on && (st.t += dt * cook * (1 + 0.18 * this.lv('prepSpd'))) >= 0.7) { st.t = 0; st.in.n--; st.out.n++; this.emit('made', { item: 'raw', at: st.out }); }
+    };
+    topping(prep, (this.here.has(prep) ? this.handWork : 0) + chefAt(false));
+    if (this.prep2) topping(this.prep2, (this.here.has(this.prep2) ? this.handWork : 0) + chefAt(true));
     // Nướng
     for (const o of this.ovens) {
       o.on = o.in.n > 0 && o.out.n < o.out.max && !(o === this.ovens[0] && this.isFault('oven'));
@@ -1691,6 +1700,7 @@ export class Sim {
         if (this.queue.length && !a.n) { a.helping = false; a.state = null; a.target = null; } else { this.cleanerStep(a, dt); if (!a.n && !dirty) a.helping = false; return; }
       }
     }
+    if (a.kind === 'chef' && a.second && this.prep2) { this.chef2Step(a, dt); return; }
     if (a.kind === 'cashier' || a.kind === 'chef' || a.kind === 'guard') {
       a.ready = this.walk(a, a.home[0], a.home[1], dt);
       if (a.ready) a.dir = a.kind === 'chef' ? Math.PI : 0;
@@ -1961,6 +1971,25 @@ export class Sim {
       return k < 0.5 ? along(out, k * 2) : along(back, k * 2 - 1);
     }
     return along([[px, pz], [LANE_N, pz], [LANE_N, pz - 45], [LANE_S, pz - 45], [LANE_S, pz], [px, pz]].map(([x, z]) => [x, z]), k);
+  }
+  // Đầu bếp bàn topping 2: phủ topping ở bàn, khay đủ vài bánh (hoặc hết bột) thì bưng sang lò đang ít bánh nhất
+  chef2Step(a, dt) {
+    const st = this.prep2;
+    if (a.n && !a.loading) {
+      a.ready = false; a.busy = false;
+      const load = (o) => o.in.n + this.belts.belt2.filter((b) => b.to === o.in).length;
+      const o = a.oven && a.oven.in.n < a.oven.in.max ? a.oven : (a.oven = this.ovens.filter((q) => q.in.n < q.in.max).sort((x, y) => load(x) - load(y))[0]);
+      if (!o) { if (this.walk(a, a.home[0], a.home[1], dt)) a.dir = Math.PI; return; } // lò nào cũng đầy: đứng chờ ở bàn
+      if (this.walk(a, o.x - 1.4, -4.2, dt)) { a.dir = Math.PI; this.give(a, o.in); }
+      return;
+    }
+    a.oven = null;
+    a.ready = this.walk(a, a.home[0], a.home[1], dt);
+    if (!a.ready) { a.busy = false; return; }
+    a.dir = Math.PI; a.busy = st.on;
+    const go = st.out.n >= Math.min(4, this.capOf(a)) || (st.out.n > 0 && !st.on);
+    if (go) a.loading = true;
+    if (a.loading) { this.take(a, st.out); if (a.n >= this.capOf(a) || !st.out.n) a.loading = false; } // lấy hết khay (tới sức bưng) rồi mới đi
   }
   cleanerStep(a, dt) {
     if (a.state !== 'dump') {

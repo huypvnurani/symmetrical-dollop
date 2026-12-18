@@ -256,7 +256,7 @@ export class View {
     else if (id === 'parking') { o = this.put(M.booth(), 20.4, -3.9); this.buildLot(); }
     else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -2.6); this.hook2 = o.userData.hook; this.zone(sim.mixer2); } // khay bột quay về phía băng chuyền 3
     else if (id === 'belt3') { o = this.put(M.belt(2.1), -3.9, -2.6); this.belts.belt3 = o; }
-    else if (id === 'prep2') o = this.put(M.prep(), -1.5, -2.6, Math.PI);
+    else if (id === 'prep2') { o = this.put(M.prep(), -1.5, -2.6, Math.PI); if (sim.prep2) this.zone(sim.prep2); }
     else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
     else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
     if (id === 'tram' || id === 'airport') { this.world.remove(this.walkMesh); this.walkMesh = this.put(M.sidewalk(SIDEWALKS.filter((w) => sim.has(w[4]))), 0, 0); }
@@ -549,6 +549,7 @@ export class View {
     if (sim.mill) piles.push(sim.mill.in, sim.mixer.in);
     if (sim.mixer2) piles.push(sim.mixer2.out);
     if (sim.prepIn2) piles.push(sim.prepIn2);
+    if (sim.prep2) piles.push(sim.prep2.out);
     if (sim.deliv) piles.push(sim.deliv.in);
     for (const st of [sim.sauceM, sim.barn, sim.coop, sim.store, sim.pallet, sim.rack]) if (st) piles.push(...(st.ins || (st.in ? [st.in] : [])), ...(st.out ? [st.out] : []));
     for (const p of piles) {

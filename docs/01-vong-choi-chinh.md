@@ -16,7 +16,7 @@ Bột ──► Máy nhào ──► Bàn topping ──► Lò nướng ──�
 |---|---|---|
 | Nhào bột | Đứng ở máy nhào | Máy nhào tự động, Máy nhào 2 |
 | Bột → bàn topping | Bưng | Băng chuyền 1 (máy nhào 2 có băng chuyền riêng) |
-| Phủ topping | Đứng ở bàn | Đầu bếp; Bàn topping 2 có đầu bếp riêng |
+| Phủ topping | Đứng ở bàn | Đầu bếp; Bàn topping 2 là trạm riêng (bột từ máy nhào 2 qua Băng chuyền 3 hoặc tự bưng, khay bánh sống riêng), đầu bếp bàn 2 tự bưng bánh sang lò ít bánh nhất |
 | Topping → lò | Bưng | Băng chuyền 2 (chia đều cho các lò) |
 | Nướng | Lò tự nướng | Lò thứ 2 |
 | Bánh chín → quầy bán | Bưng | Người bưng bánh (tối đa 2) |
