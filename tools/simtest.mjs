@@ -24,6 +24,8 @@ function decide() {
   if (p.item === 'wheat') return sim.mill ? z(sim.mill) : sim.barn ? z(sim.barn) : [-7.4, 1.2];
   if (p.item === 'tomato' && sim.sauceM) return z(sim.sauceM);
   if (p.item === 'grass' && sim.barn) return z(sim.barn);
+  if (p.item === 'cold' && sim.pallet && !p.fromStore) return z(sim.store); // thùng từ pallet xe tải → kho lạnh
+  if (!p.n && sim.pallet && !sim.has('stocker') && sim.pallet.out.n >= 2 && sim.store.out.n < 4) return z(sim.pallet);
   if (ING_IDS.includes(p.item) && sim.rack) return sim.rackPile(p.item).n < 8 ? z(sim.rack) : [-7.4, 1.2];
   if (p.item && p.item !== 'pizza' && p.item !== 'raw' && p.item !== 'dough') return [-7.4, 1.2];
   // Chưa có nhân viên kho: tủ đệm sắp hết thì tự đi lấy
@@ -33,7 +35,7 @@ function decide() {
     const f = sim.fields.find((q) => q.out.n >= 4 && sim.feedOf(q.out.item).some((d) => d.q.n < 3));
     if (f) return z(f);
   }
-  if (sim.mixer.starved && !sim.has('farmer')) return z(sim.fields.find((f) => f.crop === 'w') || sim.fields[0]);
+  if (sim.mixer.starved && !sim.has('farmer') && (!p.n || p.item === 'wheat')) return z(sim.fields.find((f) => f.crop === 'w') || sim.fields[0]);
   if (p.item === 'pizza') return z(sim.counter);
   if (p.item === 'raw') return z(sim.ovens.reduce((a, b) => (b.in.n < a.in.n ? b : a)));
   if (p.item === 'dough') return sim.prep.in.n >= sim.prep.in.max ? [-7.4, 1.2] : z(sim.prep); // bàn đầy → bỏ bớt

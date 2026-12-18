@@ -143,8 +143,26 @@ export function bin() {
   b.box(0.95, 1, 0.95, C.teal, 0, 0, 0, 0, 0.1).box(1.05, 0.14, 1.05, 0x166660, 0, 1, 0, 0, 0.06).box(0.5, 0.03, 0.4, C.dark, 0, 1.13, 0, 0, 0.01);
   return b.mesh();
 }
-export function table() {
+// Bàn ngoài sân theo bản đồ: 'beach' = bàn nhựa + dù che nắng + ghế bãi biển, 'camp' = bàn gỗ cắm trại + ghế gốc cây + đèn bão
+export function table(kind) {
   const b = new Build();
+  if (kind === 'beach') {
+    b.cyl(0.8, 0.8, 0.06, C.white, 0, 0.74, 0, 22).cyl(0.06, 0.06, 0.74, C.steel, 0, 0, 0, 8).cyl(0.04, 0.04, 2.1, C.white, 0, 0.8, 0, 6);
+    const ring = [0xff6b8a, C.white, 0x2f8fc4, C.white];
+    for (let i = 0; i < 8; i++) b.add(new THREE.ConeGeometry(1.45, 0.55, 3, 1, true, i * Math.PI / 4, Math.PI / 4), ring[i % 4], 0, 2.62, 0);
+    for (const [x, z] of [[-1.25, 0], [1.25, 0], [0, -1.25], [0, 1.25]]) {
+      const a = Math.atan2(-x, -z);
+      b.box(0.6, 0.08, 0.6, 0x2f8fc4, x, 0.36, z, a, 0.04).box(0.6, 0.5, 0.07, 0x2f8fc4, x * 1.22, 0.4, z * 1.22, a, 0.03).cyl(0.03, 0.03, 0.36, C.white, x, 0, z, 6);
+    }
+    return b.mesh();
+  }
+  if (kind === 'camp') {
+    b.box(1.6, 0.08, 1.6, C.wood, 0, 0.72, 0, 0, 0.02);
+    for (const [x, z] of [[-0.65, -0.65], [0.65, -0.65], [-0.65, 0.65], [0.65, 0.65]]) b.box(0.12, 0.72, 0.12, C.woodD, x, 0, z, 0, 0.01);
+    for (const [x, z] of [[-1.25, 0], [1.25, 0], [0, -1.25], [0, 1.25]]) b.cyl(0.26, 0.3, 0.42, C.woodD, x, 0, z, 10).cyl(0.26, 0.26, 0.02, C.woodL, x, 0.42, z, 10);
+    b.cyl(0.1, 0.12, 0.26, C.dark, 0.45, 0.8, -0.45, 8).cyl(0.07, 0.07, 0.14, 0xffc86b, 0.45, 0.88, -0.45, 8);
+    return b.mesh();
+  }
   b.cyl(0.85, 0.82, 0.1, C.woodL, 0, 0.74, 0, 22).cyl(0.7, 0.7, 0.012, C.white, 0, 0.835, 0, 22).cyl(0.55, 0.55, 0.014, C.red, 0, 0.837, 0, 22).cyl(0.42, 0.42, 0.016, C.white, 0, 0.839, 0, 22);
   b.cyl(0.11, 0.11, 0.72, C.woodD, 0, 0.02, 0, 10).cyl(0.42, 0.48, 0.07, C.woodD, 0, 0, 0, 14);
   for (const [x, z] of [[-1.25, 0], [1.25, 0], [0, -1.25], [0, 1.25]]) {
@@ -369,6 +387,12 @@ export function truck() { // xe tải chở đồ lạnh: đầu xe hướng -z
   b.box(1.9, 1.7, 3.2, 0xe8f1f5, 0, 0.45, 0.9, 0, 0.08).box(1.92, 0.3, 3.22, 0x4d8fd0, 0, 1.0, 0.9, 0, 0.03);
   b.box(1.8, 1.25, 1.3, 0x4d8fd0, 0, 0.45, -1.4, 0, 0.12).box(1.6, 0.55, 0.06, 0xbfe6f6, 0, 1.05, -2.06, 0, 0.03);
   for (const [x, z] of [[-0.9, -1.4], [0.9, -1.4], [-0.9, 1.6], [0.9, 1.6]]) b.add(new THREE.CylinderGeometry(0.35, 0.35, 0.25, 12), C.dark, x, 0.35, z, 0, 0, Math.PI / 2);
+  return b.mesh();
+}
+export function pallet() { // pallet gỗ cạnh chỗ xe tải đỗ
+  const b = new Build();
+  for (let i = 0; i < 3; i++) b.box(1.3, 0.08, 0.14, C.wood, 0, 0, -0.5 + i * 0.5, 0, 0.01);
+  for (let i = 0; i < 5; i++) b.box(0.22, 0.06, 1.3, C.wood, -0.52 + i * 0.26, 0.08, 0, 0, 0.01);
   return b.mesh();
 }
 export function rack() { // tủ đệm nguyên liệu cạnh bàn topping: 3 ngăn (sốt, phô mai, đồ lạnh)
