@@ -1058,6 +1058,11 @@ export class Sim {
       }
     }
     if (!this.walkable(p.x, p.z)) { p.x = ox0; p.z = oz0; }
+    // Vẫn nằm trong đồ vật (vừa mở ô ngay chỗ đang đứng, kẹt giữa đồ và tường) → ra ô trống gần nhất
+    if (this.solid.some(([bx, bz, w, d]) => Math.abs(p.x - bx) < w / 2 + 0.05 && Math.abs(p.z - bz) < d / 2 + 0.05)) {
+      const g = this.grid; const k = this.cell(p.x, p.z);
+      if (!g.block[k]) { p.x = g.x0 + (k % g.w) / 2; p.z = g.z0 + Math.floor(k / g.w) / 2; }
+    }
 
     // Phải dừng lại trong vòng tròn mới làm việc, đi ngang qua thì thôi
     this.here.clear();
