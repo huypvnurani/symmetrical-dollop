@@ -1047,7 +1047,11 @@ export class Sim {
     // Va chạm: đẩy ra khỏi đồ vật
     for (const [bx, bz, w, d] of this.solid) {
       const ox = w / 2 + 0.32 - Math.abs(p.x - bx); const oz = d / 2 + 0.32 - Math.abs(p.z - bz);
-      if (ox > 0 && oz > 0) { if (ox < oz) p.x += p.x < bx ? -ox : ox; else p.z += p.z < bz ? -oz : oz; }
+      if (ox > 0 && oz > 0) {
+        // Đẩy ra theo hướng gần nhất; hướng đó là tường thì đẩy theo hướng còn lại (vd. vừa mở ô sát tường mà đang đứng trên ô)
+        const nx = p.x + (p.x < bx ? -ox : ox); const nz = p.z + (p.z < bz ? -oz : oz);
+        if ((ox < oz && this.walkable(nx, p.z)) || !this.walkable(p.x, nz)) p.x = nx; else p.z = nz;
+      }
     }
     if (!this.walkable(p.x, p.z)) { p.x = ox0; p.z = oz0; }
 
