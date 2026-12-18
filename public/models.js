@@ -66,7 +66,7 @@ export function pizzaGeo(baked, tier = 2) {
   return b.geo();
 }
 export const ITEM_H = { dough: 0.23, raw: 0.115, pizza: 0.115, trash: 0.16, coin: 0.075, drink: 0.36, icecream: 0.36, chicken: 0.24, wheat: 0.2, flour: 0.28,
-  tomato: 0.2, grass: 0.2, sauce: 0.3, cheese: 0.2, cold: 0.32, garlic: 0.16, coconut: 0.38, fruitice: 0.36, cocoa: 0.3 };
+  tomato: 0.2, grass: 0.2, milk: 0.34, sauce: 0.3, cheese: 0.2, cold: 0.32, garlic: 0.16, coconut: 0.38, fruitice: 0.36, cocoa: 0.3 };
 export function itemGeos() {
   const dough = new THREE.SphereGeometry(0.27, 12, 8); dough.scale(1, 0.5, 1);
   return {
@@ -81,6 +81,7 @@ export function itemGeos() {
     flour: new Build().box(0.5, 0.26, 0.36, C.white, 0, 0, 0, 0, 0.1).box(0.3, 0.1, 0.37, C.red, 0, 0.08, 0, 0, 0.02).geo(),
     // Nông sản + nguyên liệu topping
     tomato: new Build().box(0.46, 0.12, 0.34, C.woodL, 0, 0, 0, 0, 0.03).ball(0.1, 0xe8453a, -0.11, 0.17, 0, 8).ball(0.1, 0xd93a2f, 0.11, 0.17, 0.03, 8).ball(0.1, 0xf0553f, 0, 0.17, -0.08, 8).ball(0.03, 0x3f8a3a, 0, 0.28, -0.08, 5).geo(),
+    milk: new Build().cyl(0.14, 0.16, 0.26, 0xf4f6f8, 0, 0, 0, 12).cyl(0.08, 0.14, 0.06, 0xf4f6f8, 0, 0.26, 0, 12).cyl(0.085, 0.085, 0.04, 0x4d8fd0, 0, 0.31, 0, 10).box(0.22, 0.08, 0.02, 0x4d8fd0, 0, 0.1, 0.15, 0, 0.01).geo(),
     grass: new Build().cyl(0.2, 0.22, 0.12, 0x9a7a3a, 0, 0, 0, 10).add(new THREE.ConeGeometry(0.2, 0.18, 8), 0x7cbf4a, 0, 0.21, 0).box(0.42, 0.03, 0.05, 0x6b4a2e, 0, 0.06, 0, 0, 0.01).geo(),
     sauce: new Build().cyl(0.13, 0.13, 0.26, 0xcf3a24, 0, 0, 0, 12).cyl(0.14, 0.14, 0.05, C.white, 0, 0.25, 0, 12).box(0.2, 0.1, 0.02, 0xfff1d6, 0, 0.09, 0.13, 0, 0.01).geo(),
     cheese: new Build().add(new THREE.CylinderGeometry(0.26, 0.26, 0.18, 3), 0xffcf4d, 0, 0.09, 0, 0, 0.5, 0).ball(0.04, 0xe6a92f, 0.05, 0.18, 0.02, 6).ball(0.03, 0xe6a92f, -0.08, 0.18, -0.04, 6).geo(),
@@ -319,6 +320,17 @@ export function cropSign(crop) { // biển báo đầu ruộng: cọc gỗ + b�
   if (crop === 't') b.ball(0.15, 0xe8453a, 0, 1.31, 0.08, 10).ball(0.05, 0x3f8a3a, 0, 1.46, 0.08, 6);
   else if (crop === 'g') b.add(new THREE.ConeGeometry(0.1, 0.32, 5), 0x6aad3d, -0.12, 1.32, 0.08).add(new THREE.ConeGeometry(0.1, 0.38, 5), 0x7cbf4a, 0.06, 1.35, 0.08).add(new THREE.ConeGeometry(0.08, 0.28, 5), 0x6aad3d, 0.2, 1.3, 0.08);
   else b.cyl(0.03, 0.03, 0.3, 0x8fae3e, 0, 1.12, 0.08, 5).add(new THREE.ConeGeometry(0.09, 0.26, 6), 0xe3b94f, 0, 1.38, 0.08);
+  return b.mesh();
+}
+export function dairy() { // máy làm phô mai: bồn sữa inox + khuôn ép, ống vàng chạy qua tường vào tủ đệm
+  const b = new Build();
+  b.box(2.4, 0.95, 1.2, 0xb8c4cc, 0, 0, 0, 0, 0.08).box(2.42, 0.08, 1.22, 0xffcf4d, 0, 0.9, 0, 0, 0.03);
+  b.cyl(0.42, 0.42, 0.8, 0xdfe6ea, 0.55, 0.95, -0.1, 14).cyl(0.44, 0.44, 0.06, 0x4d8fd0, 0.55, 1.75, -0.1, 14);
+  b.box(0.7, 0.3, 0.6, C.woodL, -0.55, 0.95, 0.1, 0, 0.04).box(0.06, 0.6, 0.06, C.dark, -0.55, 1.25, 0.1, 0, 0.01).box(0.5, 0.06, 0.5, C.steelD, -0.55, 1.6, 0.1, 0, 0.02);
+  // ống: lên cao, vắt qua tường sau, xuống tủ đệm
+  b.cyl(0.09, 0.09, 1.8, 0xe0a92f, 0.05, 0.95, 0.45, 8);
+  b.box(0.18, 0.18, 5.05, 0xe0a92f, 0.05, 2.7, 2.9, 0, 0.06);
+  b.cyl(0.09, 0.09, 1.1, 0xe0a92f, 0.05, 1.6, 5.35, 8);
   return b.mesh();
 }
 export function saucePress() { // máy ép sốt: phễu cà chua + nồi nấu + hũ sốt

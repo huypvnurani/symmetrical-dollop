@@ -126,7 +126,7 @@ export class View {
     this.wallMesh = null; this.paintWalls();
     put(M.fence(8.6), 11.9, -4.4, Math.PI / 2); put(M.fence(4), 11.9, 6.3, Math.PI / 2);
     put(M.plant(1.1), 11.2, 0.7); put(M.plant(1.1), 11.2, 4.4); put(M.plant(0.9), 11.2, -8.2);
-    const trees = [[35, -8, 1.5], [35, 4, 1.2], [28, 15, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-4, 19, 1.4], [5, 20, 1.2], [4, -13, 1.6], [-8, -13, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [22.5, -15, 1.3], [-18, -13, 1.4]];
+    const trees = [[35, -8, 1.5], [35, 4, 1.2], [28, 15, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-4, 19, 1.4], [5, 20, 1.2], [5.5, -14.6, 1.6], [-8, -14.6, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [22.5, -15, 1.3], [-18, -13, 1.4]];
     for (const [x, z, s] of trees) {
       const o = T.tree === 'palm' ? M.palm(s) : T.tree === 'pine' ? M.pine(s, T.snow) : T.tree === 'building' ? M.building(3 + s * 2, 3 + s * 3, 3, [0x6c5b8a, 0x4b6584, 0x8a5b6c][Math.round(s * 10) % 3]) : M.tree(s);
       put(o, x, z, T.tree === 'building' ? 0 : x);
@@ -219,8 +219,12 @@ export class View {
       o = this.drawField(f); this.put(M.cart(), f.box[0], f.box[1]); this.zone(f);
       if (id === 'farm') { this.put(M.fence(15.4), -18.1, -8.9); this.put(M.fence(16.6), -25.8, -0.5, Math.PI / 2); this.put(M.fence(15.4), -18.1, 8.2); }
     } else if (id === 'press') { this.addRack(); o = this.put(M.saucePress(), sim.sauceM.box[0], sim.sauceM.box[1]); this.zone(sim.sauceM); }
+    else if (id === 'dairy') {
+      o = this.put(M.dairy(), sim.dairy.box[0], sim.dairy.box[1]); this.zone(sim.dairy);
+    }
     else if (id === 'barn') {
       this.addRack(); o = this.put(M.barn(), sim.barn.box[0], sim.barn.box[1]); this.zone(sim.barn);
+      this.world.add(new M.Build().box(15, 0.08, 3.2, this.theme.path, -4.5, -0.12, -11, 0, 0.01).box(1.6, 0.08, 1.2, this.theme.path, -11.2, -0.12, -9, 0, 0.01).mesh(false)); // lối sau bếp tới máy làm phô mai
       for (let i = 0; i < 3; i++) { const c = this.put(M.cow(i / 3), -24 + i * 0.9, -1 + i * 1.3, i * 2); c.userData = { ph: i * 2.1, x: -24 + i * 0.9, z: -1 + i * 1.3 }; this.cows.push(c); }
     } else if (id === 'cold') {
       this.addRack(); o = this.put(M.coldStore(), sim.store.box[0], sim.store.box[1]); this.zone(sim.store);
