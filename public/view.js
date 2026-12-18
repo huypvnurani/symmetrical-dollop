@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import * as M from './models.js';
 
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
-import { FLOOR, PADS, DISHES, BUS_STOP, TRAM_STOP, branchName } from './sim.js';
+import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, TRAM_STOP, branchName } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 const FLY = 0.24; // giây bay của món đồ
@@ -229,7 +229,7 @@ export class View {
     else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -2.6, Math.PI); this.hook2 = o.userData.hook; }
     else if (id === 'prep2') o = this.put(M.prep(), -1.5, -2.6, Math.PI);
     else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
-    else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
+    else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
     else if (id === 'tram') {
       this.put(M.rails(140), TRAM_STOP.road, 0); o = this.put(M.tramStation(), TRAM_STOP.x + 0.7, TRAM_STOP.z);
       this.tramMesh = this.put(M.tram(), TRAM_STOP.road, -45); this.addEta('tram', TRAM_STOP.x + 0.7, 3.9, TRAM_STOP.z);
@@ -310,7 +310,7 @@ export class View {
     // Đèn đường
     [[19.4, -7], [19.4, 0], [12.8, -0.6], [19.4, 7], [19.4, 13], [12.8, -8.8]].slice(0, lv('lights') * 2).forEach(([x, z]) => add(M.streetLamp(), x, z, x > 16 ? Math.PI : 0));
     // Người phát tờ rơi
-    [[16.5, -2.5], [16.2, 7.5], [17, -9], [16.8, 12.5]].slice(0, lv('flyer')).forEach(([x, z], i) => {
+    [[18.5, -2.5], [18.5, 9.8], [18.5, -5.6], [18.5, 11.6]].slice(0, lv('flyer')).forEach(([x, z], i) => {
       this.mascots.push(add(M.person('mascot', 0.3 + i * 0.2), x, z, Math.PI / 4)); // quay mặt ra phía người xem
     });
   }

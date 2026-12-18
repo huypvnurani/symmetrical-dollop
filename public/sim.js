@@ -80,10 +80,12 @@ const PAD = Object.fromEntries(PADS.map((p) => [p.id, p]));
 const PAD_CHOICES = 3; // số ô được chọn cùng lúc
 export const LANE_X = [1, 3.4, 5]; // chỗ khách đứng mua ở từng quầy bán
 export const BUS_STOP = { x: 14.2, z: 7, road: 16.3 }; // trạm xe buýt bên đường
+// Làn riêng cho xe buýt; người đi bộ chỉ băng qua ở vạch qua đường trước cửa tiệm
+export const BUS_LANE = { x0: 15.2, x1: 17.4, cross0: 0.6, cross1: 4.4 };
 export const TRAM_STOP = { x: 28.6, z: -3, road: 31 };  // ga tàu điện, đường ray dọc trục z ở x = 31
 // Xe chở khách: chạy tới trạm, thả khách rồi đi. Khách xuống tự quyết có vào tiệm hay không (tỷ lệ ẩn, dao động).
 const RIDES = {
-  bus: { stop: BUS_STOP, speed: 9, wait: [40, 65], first: 12, drop: [4, 9], out: [[16, 16], [16, -12]] },
+  bus: { stop: BUS_STOP, speed: 9, wait: [40, 65], first: 12, drop: [4, 9], out: [[13.6, 13.2], [13.6, -8.2]] },
   tram: { stop: TRAM_STOP, speed: 7, wait: [70, 100], first: 20, drop: [8, 16], out: [[27.6, -6.4], [27.6, 0.4]] },
 };
 // Cấp tiệm: mở càng nhiều ô/món thì tiệm càng lên cấp; nâng cấp cao phải chờ tiệm đủ cấp
@@ -361,6 +363,7 @@ export class Sim {
   }
   walkable(x, z) {
     const z1 = (this.has('yard') ? FLOOR.yardZ1 : FLOOR.z1) - 0.3;
+    if (this.bus && x > BUS_LANE.x0 && x < BUS_LANE.x1 && (z < BUS_LANE.cross0 || z > BUS_LANE.cross1)) return false; // làn xe buýt, chỉ qua ở vạch
     return WALK.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= (d ?? z1));
   }
 
@@ -931,7 +934,9 @@ export class Sim {
   updateRide(b, dt) {
     if (!b) return;
     const r = RIDES[b.kind]; const S = r.stop;
-    const ease = (d) => r.speed * dt * Math.min(1, d / 6 + 0.25);
+    // Có người phía trước đầu xe thì dừng chờ, không chạy xuyên qua
+    const blocked = () => [this.player, ...this.staff, ...this.customers].some((a) => Math.abs(a.x - S.road) < 1.4 && a.z > b.z + 2.6 && a.z < b.z + 6);
+    const ease = (d) => (blocked() ? 0 : r.speed * dt * Math.min(1, d / 6 + 0.25));
     if (b.state === 'away') { if ((b.t -= dt) <= 0) { b.state = 'come'; b.z = -45; } }
     else if (b.state === 'come') {
       b.z = Math.min(S.z, b.z + ease(S.z - b.z));
@@ -944,7 +949,8 @@ export class Sim {
     } else if (b.state === 'stop') {
       if (b.drop > 0 && (b.dropT -= dt) <= 0) {
         b.dropT = 0.3; b.drop--;
-        const x = S.x + 0.5 - Math.random() * 0.4; const z = S.z + (Math.random() - 0.5) * (b.kind === 'tram' ? 4 : 1.6);
+        const x = b.kind === 'tram' ? S.x + 0.3 - Math.random() * 0.4 : BUS_LANE.x0 - 0.25 - Math.random() * 0.3;
+        const z = b.kind === 'tram' ? S.z + (Math.random() - 0.5) * 4 : S.z - 1.6 + Math.random() * 0.5;
         const want = Math.random() < this.rideChance(b) * (0.8 + Math.random() * 0.4) && this.queue.length < QUEUE_MAX + 8;
         if (want) this.addCustomer(x, z);
         else { // đi thẳng, không ghé tiệm

@@ -382,3 +382,11 @@ export function rails(len) { // đường ray dọc trục z
   for (let z = -len / 2; z < len / 2; z += 1.1) b.box(2, 0.05, 0.25, C.woodD, 0, -0.03, z);
   return b.mesh(false);
 }
+export function busLane(L) { // làn nhựa cho xe buýt + vạch qua đường
+  const b = new Build(); const cx = (L.x0 + L.x1) / 2; const w = L.x1 - L.x0;
+  b.box(w, 0.04, 140, 0x55595e, cx, -0.07, 0, 0, 0.01);
+  for (const x of [L.x0 + 0.08, L.x1 - 0.08]) b.box(0.08, 0.02, 140, C.white, x, -0.03, 0);
+  for (let z = -70; z < 70; z += 3) if (z + 1.5 < L.cross0 || z > L.cross1) b.box(0.1, 0.02, 1.5, C.gold, cx, -0.03, z + 0.75);
+  for (let z = L.cross0 + 0.2; z < L.cross1; z += 0.55) b.box(w - 0.2, 0.025, 0.3, C.white, cx, -0.02, z + 0.15);
+  return b.mesh(false);
+}
