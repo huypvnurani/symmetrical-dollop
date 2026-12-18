@@ -286,10 +286,14 @@ export class View {
   addEta(kind, x, y, z) {
     const tex = canvasTex(256, 96, (ctx, key) => {
       ctx.fillStyle = 'rgba(58,32,24,.85)'; ctx.beginPath(); ctx.roundRect(4, 4, 248, 88, 28); ctx.fill();
-      // xe nhỏ vẽ tay
-      ctx.fillStyle = kind === 'bus' ? '#ffc22e' : kind === 'plane' ? '#3b82c4' : '#1f8a83'; ctx.beginPath(); ctx.roundRect(22, 26, 62, 40, 8); ctx.fill();
-      ctx.fillStyle = '#bfe6f6'; ctx.fillRect(30, 33, 18, 13); ctx.fillRect(56, 33, 18, 13);
-      ctx.fillStyle = '#3a3033'; for (const x of [36, 70]) { ctx.beginPath(); ctx.arc(x, 68, 7, 0, 7); ctx.fill(); }
+      // đồng hồ đếm ngược (viền màu theo loại xe: buýt vàng, tàu điện xanh lục, máy bay xanh dương)
+      const col = kind === 'bus' ? '#ffc22e' : kind === 'plane' ? '#3b82c4' : '#1f8a83';
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(54, 50, 32, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(54, 50, 25, 0, 7); ctx.fill();
+      ctx.fillStyle = col; ctx.fillRect(48, 10, 12, 8); ctx.fillRect(44, 6, 20, 6); // núm bấm
+      ctx.strokeStyle = '#3a2018'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(54, 50); ctx.lineTo(54, 33); ctx.moveTo(54, 50); ctx.lineTo(66, 56); ctx.stroke();
+      ctx.fillStyle = '#3a2018'; ctx.beginPath(); ctx.arc(54, 50, 4, 0, 7); ctx.fill();
       ctx.fillStyle = '#fff'; font(ctx, 40);
       ctx.fillText(key === 'stop' ? 'Đang đón' : key === 'go' ? 'Vừa đi' : (key || '?') + 's', 166, 50);
     });
