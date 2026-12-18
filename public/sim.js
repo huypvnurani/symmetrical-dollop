@@ -101,6 +101,7 @@ export const PADS = [
   { id: 'guard', lv: 3, name: 'Người giữ xe', cost: 350, at: [20.4, -2.6], need: ['parking'] },
   { id: 'farm', lv: 3, name: 'Ruộng lúa mì', cost: 400, at: [-18, -5.6] },
   { id: 'waiter', lv: 2, name: 'Phục vụ bàn', cost: 400, at: [-6.6, 3], needAny: ['drink', 'coconut', 'cocoa'] },
+  { id: 'waiter2', lv: 4, name: 'Phục vụ bàn', cost: 1800, at: [-6.2, 7.6], need: ['waiter'] },
   { id: 'belt2', lv: 3, name: 'Băng chuyền', cost: 480, at: [1.2, -5.9] },
   { id: 'parking', lv: 4, name: 'Bãi giữ xe', cost: 500, at: [22.8, 2.6], need: ['yard'], noMaps: [1] },
   { id: 'farmer', lv: 4, name: 'Nông dân', cost: 500, at: [-14.4, -1.4], need: ['mill'] },
@@ -797,6 +798,7 @@ export class Sim {
     else if (id.startsWith('runner')) this.staff.push(this.agent('runner', PAD[id].at[0], PAD[id].at[1]));
     else if (id.startsWith('cleaner')) this.staff.push(this.agent('cleaner', PAD[id].at[0], PAD[id].at[1]));
     else if (id === 'waiter' || id === 'farmer') this.staff.push(this.agent(id, PAD[id].at[0], PAD[id].at[1]));
+    else if (id === 'waiter2') this.staff.push(this.agent('waiter', PAD[id].at[0], PAD[id].at[1]));
   }
   unlock(id) {
     this.unlocked.add(id); delete this.paid[id];
@@ -1657,32 +1659,42 @@ export class Sim {
   }
   waiterStep(a, dt) {
     {
+      // Có 2 phục vụ bàn: món người kia đang cầm / đang đi lấy thì không tranh, mỗi người đứng lệch chỗ nhau
+      const others = this.staff.filter((b) => b !== a && b.kind === 'waiter');
+      const covered = (item) => others.reduce((n, b) => n + (b.item === item ? b.n : 0) + (!b.n && b.fetch === item ? 1 : 0), 0);
+      const open = (item) => this.sideOrders(item) - covered(item);
+      const dz = others.length ? (others.some((b) => b.id < a.id) ? 0.45 : -0.45) : 0;
       if (a.state !== 'serve') {
-        // Lấy món phụ mà khách đã chờ lâu nhất
+        // Lấy món phụ mà khách đã chờ lâu nhất (bỏ qua món người kia đã lo đủ)
         let best = null;
-        for (const t of this.tables) for (const s of t.seats) { const c = s.who; if (c && c.state === 'eat' && c.side && !c.sideOk && (!best || c.sideT < best.sideT)) best = c; }
+        for (const t of this.tables) for (const s of t.seats) { const c = s.who; if (c && c.state === 'eat' && c.side && !c.sideOk && (a.item === c.side || open(c.side) > 0) && (!best || c.sideT < best.sideT)) best = c; }
         const m = best && this.sides.find((q) => q.id === best.side);
+        a.fetch = m ? m.id : null;
         if (a.n && (!m || a.item !== m.id)) { a.state = 'serve'; return; }
         a.at = null;
         if (!m) { // rảnh: về chỗ đứng chờ khách gọi món
           const idle = this.sides.find((q) => q.want > 0);
-          if (!idle) { if (this.walk(a, -6.6, 3, dt)) a.dir = Math.PI / 2; return; }
-          if (this.walk(a, -7.6, idle.dish.z, dt)) { a.dir = -Math.PI / 2; a.at = idle; a.busy = idle.on; }
+          if (!idle) { if (this.walk(a, -6.6, 3 + dz * 2.5, dt)) a.dir = Math.PI / 2; return; }
+          if (this.walk(a, -7.6, idle.dish.z + dz, dt)) { a.dir = -Math.PI / 2; a.at = idle; a.busy = idle.on; }
           return;
         }
-        if (this.walk(a, -7.6, m.dish.z, dt)) {
+        if (this.walk(a, -7.6, m.dish.z + dz, dt)) {
           a.at = m; a.busy = m.on;
           a.dir = -Math.PI / 2; this.take(a, m.out);
-          if (a.n >= Math.min(this.capOf(a), this.sideOrders(m.id))) a.state = 'serve';
+          if (a.n >= Math.min(this.capOf(a), Math.max(1, open(m.id)))) { a.state = 'serve'; a.fetch = null; }
         }
         return;
       }
-      a.at = null; a.busy = false;
-      if (!a.n) { a.state = 'fetch'; return; }
-      const t = this.tables.find((q) => q.seats.some((s) => s.who && s.who.state === 'eat' && s.who.side === a.item && !s.who.sideOk));
+      a.at = null; a.busy = false; a.fetch = null;
+      if (!a.n) { a.state = 'fetch'; a.tbl = null; return; }
+      // Bàn đang có khách chờ món này; ưu tiên bàn người kia không đang mang tới
+      const want = (q) => q.seats.some((s) => s.who && s.who.state === 'eat' && s.who.side === a.item && !s.who.sideOk);
+      const busyT = others.map((b) => b.tbl);
+      if (!a.tbl || !want(a.tbl)) a.tbl = this.tables.filter(want).sort((x, y) => busyT.includes(x) - busyT.includes(y))[0] || null;
+      const t = a.tbl;
       if (!t) { if ((a.idle = (a.idle || 0) + dt) > 4 && this.walk(a, -7.4, 1.2, dt)) this.dump(a); return; }
       a.idle = 0;
-      if (this.walk(a, t.x - 1.4, t.z - 1.4, dt)) { a.dir = Math.PI / 4; this.serveSide(a, t); }
+      if (this.walk(a, t.x - 1.4, t.z - 1.4 + dz, dt)) { a.dir = Math.PI / 4; this.serveSide(a, t); }
     }
   }
   // Nơi nhận từng loại nông sản: lúa → cối xay hoặc chuồng bò, cà chua → máy ép, cỏ → chuồng bò
