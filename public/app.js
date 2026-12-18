@@ -1,5 +1,5 @@
 import { registerPWA } from './pwa.js';
-import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName } from './sim.js';
+import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_ROLE, STAFF_MAX, staffName } from './sim.js';
 import { levelBox, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, cropSheet, stockBox, importChip } from './quests.js';
 import { icon, coin } from './icons.js';
 import { View } from './view.js';
@@ -135,6 +135,13 @@ function showUpgrades() {
       ? row(d.id, esc(d.name), `${sim.sidePrice(d.id)} xu/phần`, '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>')
       : row(d.id, esc(d.name) + ' <span class="ml-1 rounded-full bg-brand px-2 py-0.5 text-[10px] text-white align-middle">MỚI</span>', `${Math.round(d.price * sim.mult)} xu/phần`, sim.dishLocked(d.id) ? lockNote(sim.dishLocked(d.id)) : buyBtn(`data-dish="${d.id}"`, d.cost, d.name))));
     body = `<ul>${rows.join('')}</ul>`;
+    // Từng nhân viên: tên, việc, cấp; mỗi cấp nhanh thêm 12% và bưng thêm 1 món
+    if (tab === 'staff' && sim.crew.length) body += `<p class="mt-4 mb-1 font-extrabold text-[#3a2018]">Nhân viên</p><ul>${sim.crew.map((a) => {
+      const l = sim.staffLv(a); const c = sim.staffPrice(a); const nm = staffName(a.pad);
+      const right = c == null ? '<span class="w-24 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>' : buyBtn(`data-staff="${a.pad}"`, c, nm);
+      const eff = (k) => (k ? `nhanh +${k * 12}%, bưng +${k}` : 'mới vào nghề');
+      return row('staff', `${esc(nm)} <span class="text-sm font-semibold text-[#7a5f4c]">· ${STAFF_ROLE[a.kind] || ''} · Cấp ${l + 1}</span>`, `${eff(l)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${eff(l + 1)}</b>`}`, right, pips(l, STAFF_MAX));
+    }).join('')}</ul>`;
     if (tab === 'kitchen') body += stockBox(sim) + forkBox(sim);
   }
   const adv = advice();
@@ -191,6 +198,7 @@ function showAway(v) {
 $('sheetBody').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.up) { if (sim.buyUpgrade(b.dataset.up)) { saveLocal(); showUpgrades(); } return; }
+  if (b.dataset.staff) { const y = $('sheetBody').scrollTop; if (sim.buyStaff(b.dataset.staff)) { saveLocal(); showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.dish) { if (sim.buyDish(b.dataset.dish)) { saveLocal(); showUpgrades(); } return; }
   if (b.dataset.fork) {
     const [l, v] = b.dataset.fork.split(':');
@@ -242,7 +250,7 @@ function hud() {
   set('money', fmt(sim.money), (v) => { $('money').textContent = v; });
   set('hint', sim.hint()?.text || '', (v) => { $('hint').textContent = v; $('hint').classList.toggle('hidden', !v); });
   set('star', sim.maxedOut, (v) => { $('upStar').classList.toggle('hidden', !v); $('btnUp').setAttribute('aria-label', v ? 'Nâng cấp, nên mở chi nhánh mới' : 'Nâng cấp'); });
-  set('dot', !sim.maxedOut && (sim.freeUp > 0 || UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); })), (v) => $('upDot').classList.toggle('hidden', !v));
+  set('dot', !sim.maxedOut && (sim.freeUp > 0 || UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }) || sim.crew.some((a) => { const c = sim.staffCost(a); return c != null && c <= sim.money; })), (v) => $('upDot').classList.toggle('hidden', !v));
   set('stars', sim.stars.toFixed(1), (v) => { $('stars').textContent = v; });
   // Điểm Thương Hiệu sẽ nhận ở chi nhánh này / tối đa
   set('brand', `${sim.brandGain}/${sim.brandCap}`, () => {

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import * as M from './models.js';
 
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
+import { staffName } from './sim.js';
 import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
@@ -757,6 +758,18 @@ export class View {
     t.userData.redraw(); return (this.tex[key] = t);
   }
 
+  // Bảng tên nhân viên (dùng chung theo tên + cấp)
+  tagTex(key) {
+    this.tagTexs ||= {}; if (this.tagTexs[key]) return this.tagTexs[key];
+    const [nm, lv] = key.split('|');
+    const t = this.tagTexs[key] = canvasTex(192, 64, (ctx) => {
+      ctx.fillStyle = 'rgba(58,32,24,0.78)'; ctx.beginPath(); ctx.roundRect(4, 6, 184, 52, 26); ctx.fill();
+      ctx.fillStyle = '#ffd04a'; ctx.beginPath(); ctx.arc(34, 32, 20, 0, 7); ctx.fill();
+      ctx.fillStyle = '#3a2018'; font(ctx, 28); ctx.fillText(lv, 34, 33);
+      ctx.fillStyle = '#fff'; fitText(ctx, nm, 30, 120); ctx.fillText(nm, 116, 33);
+    });
+    t.userData.redraw(); return t;
+  }
   drawPeople(dt, t) {
     const sim = this.sim; const seen = new Set();
     for (const a of [sim.player, ...sim.staff, ...sim.customers]) {
@@ -767,6 +780,10 @@ export class View {
         if (a.kind === 'customer') {
           const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); s.renderOrder = 8; s.center.set(0.5, 0);
           s.position.y = a.vip ? 2.05 : 1.75; s.scale.set(0.55, 0.55, 1); g.add(s); g.userData.icon = s;
+        }
+        if (a.pad) { // bảng tên nhỏ trên đầu nhân viên: tên + cấp
+          const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); s.renderOrder = 7; s.center.set(0.5, 0);
+          s.position.y = 1.72; s.scale.set(1.35, 0.45, 1); g.add(s); g.userData.tag = s;
         }
       }
       const u = g.userData; const sit = a.state === 'eat';
@@ -779,6 +796,10 @@ export class View {
       const carry = a.n > 0;
       u.arms[0].rotation.x = carry ? -1.35 : sit || work ? -1.1 + Math.sin(t * 9 + u.ph) * 0.35 : -sw;
       u.arms[1].rotation.x = carry ? -1.35 : sit || work ? -1.1 - Math.sin(t * 9 + u.ph) * 0.35 : sw;
+      if (u.tag) {
+        const key = staffName(a.pad) + '|' + (sim.staffLv(a) + 1);
+        if (u.tagKey !== key) { u.tagKey = key; u.tag.material.map = this.tagTex(key); u.tag.material.needsUpdate = true; }
+      }
       if (u.icon) {
         // Đang ngồi chờ món phụ → hiện món; xếp hàng hoặc đứng dậy ra về → hiện mặt theo độ vui
         const want = a.state === 'eat' && a.side && !a.sideOk;

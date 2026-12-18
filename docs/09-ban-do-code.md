@@ -24,6 +24,7 @@
 |---|---|
 | `PADS` | Ô mở khoá trên sàn: `id`, `lv` (cấp tiệm cần), `cost`, `at` (toạ độ ô), `need` / `needAny`, `maps` / `noMaps` |
 | `UPGRADES`, `TABS` | Nâng cấp theo cấp, chia tab |
+| `STAFF_ROLE`, `STAFF_MAX`, `staffName` | Nhân viên có tên (theo id ô thuê, không trùng) và cấp. Agent có `pad` = id ô; cấp lưu trong `up['n.<id ô>']`; `staffLv`, `staffBoost`, `staffCost`, `buyStaff`, `crew`. Bảng tên trên đầu: `tagTex` trong view.js |
 | `DISHES` | Máy món phụ (kể cả món riêng của từng bản đồ) |
 | `RECIPES`, `SKUS`, `INGS` | Loại bánh, nguyên liệu mỗi loại cần, nguồn nguyên liệu (thêm vào cuối: `egg` từ `coop`, SKU 6 Trứng bacon) |
 | `CROPS` | Cây trồng ở ruộng (lúa mì, cà chua, cỏ, nấm); `maps` = chỉ trồng ở các bản đồ này (`cropOk`) |
