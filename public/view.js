@@ -195,6 +195,7 @@ export class View {
     const T = this.theme; const p = PAINT[this.sim.lv('paint')];
     if (this.wallMesh) this.world.remove(this.wallMesh);
     this.wallMesh = M.walls(p || T.wall || M.C.wall, T.trim || M.C.red, T.base || M.C.teal); this.world.add(this.wallMesh);
+    this.wallMesh.material = this.wallMesh.material.clone(); this.wallMesh.material.transparent = true; this.wallFade = 1; // để làm mờ khi đứng sau bếp
   }
 
   zone(st) { // viền nét đứt: chỗ đứng để làm việc
@@ -351,7 +352,7 @@ export class View {
       ctx.fillStyle = '#fff'; fitText(ctx, sim.title, 112, 940); ctx.fillText(sim.title, 512, 100);
     }); nameTex.userData.redraw();
     const nameBoard = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.2), new THREE.MeshBasicMaterial({ map: nameTex, transparent: true }));
-    nameBoard.position.set(1, 3.05, -9.05); d.add(nameBoard);
+    nameBoard.position.set(1, 3.05, -9.05); d.add(nameBoard); this.nameBoard = nameBoard;
     // Đèn treo
     if (lv('lamp')) for (const t of sim.tables) add(M.lamp(), t.x, t.z).position.y = 0.4;
     if (lv('lamp') >= 2) for (const [x, z] of [[1, -1.6], [-1.5, -3], [6, -3]]) add(M.lamp(), x, z).position.y = 0.4;
@@ -477,6 +478,12 @@ export class View {
   // ---------- khung hình ----------
   render(dt) {
     const sim = this.sim; this.time += dt; const t = this.time;
+    // Nhân vật ra sau tường bếp thì tường + bảng tên mờ đi để còn thấy người
+    if (this.wallMesh) {
+      const goal = sim.player.z < -9.2 ? 0.25 : 1; const f = this.wallFade = this.wallFade + (goal - this.wallFade) * Math.min(1, dt * 8);
+      this.wallMesh.material.opacity = f; this.wallMesh.material.depthWrite = f > 0.95; this.wallMesh.castShadow = f > 0.95;
+      if (this.nameBoard) this.nameBoard.material.opacity = f;
+    }
     for (const m of Object.values(this.inst)) m.count = 0;
     // Đổi hình bánh khi lên công thức mới
     if (this.tier !== sim.tier) {
