@@ -304,6 +304,19 @@ const BELT_V = 1.8; // m/giây, mỗi món cách nhau 0,95 m → ~1,9 món/giây
 const tripT = (l) => 18 * 0.85 ** l;
 // Nội thất: mỗi cấp cộng độ vui lúc khách vào. Ngoại thất: mỗi cấp thêm % khách.
 export const INSIDE = { paint: 5, lamp: 5, plants: 4, music: 6 };
+// Trang trí: mua 1 lần, khách vui hơn và boa thêm (vui +N = boa +N%, vẫn có ích khi khách đã vui tối đa); giá nhân theo chi nhánh (chỗ tiêu xu khi đã nâng hết). floor = kiểu sàn, mua rồi đổi qua lại miễn phí.
+// Chỉ thêm vào cuối, không đổi id (bản lưu).
+export const DECOR = [
+  { id: 'art', name: 'Tranh treo tường', cost: 600, vui: 3 },
+  { id: 'cloth', name: 'Khăn trải bàn', cost: 900, vui: 3 },
+  { id: 'fl1', name: 'Sàn gỗ', cost: 1000, vui: 2, floor: 1 },
+  { id: 'fish', name: 'Bể cá', cost: 1500, vui: 4 },
+  { id: 'fl2', name: 'Sàn đá hoa', cost: 1800, vui: 2, floor: 2 },
+  { id: 'piano', name: 'Đàn piano', cost: 2600, vui: 5 },
+  { id: 'fl3', name: 'Sàn gạch bông', cost: 2600, vui: 2, floor: 3 },
+  { id: 'fountain', name: 'Đài phun nước', cost: 3800, vui: 5, need: 'yard' },
+];
+const DECO = Object.fromEntries(DECOR.map((d) => [d.id, d]));
 export const OUTSIDE = { sign: 0.15, flowers: 0.1, lights: 0.1, flyer: 0.15, lot: 0.12, neon: 0.15 };
 const LOT_BASE = 0.25; // có bãi giữ xe: thêm 25% khách
 
@@ -364,6 +377,7 @@ export const newSave = () => ({
   // v3: cấp tiệm lưu riêng (null = bản cũ, tính lại theo số ô để không bị hạ cấp), bộ đếm, nhiệm vụ, thành tích, chuyên môn, điểm thương hiệu
   shopLv: null, bs: null, life: null, quest: null, contracts: null, achievements: [], techForkChoices: {}, branchSkillPoints: 0, meta: {}, chain: [],
   badges: [], // huy hiệu của chi nhánh đang chơi
+  decor: [], floorStyle: 0, // đồ trang trí đã mua, kiểu sàn đang dùng
 });
 
 export class Sim {
@@ -388,6 +402,7 @@ export class Sim {
     this.points = Math.max(0, s.branchSkillPoints | 0); this.meta = { ...(s.meta || {}) }; this.chain = (s.chain || []).filter((v) => v > 0);
     this.quest = s.quest && CHAPTERS[s.quest.ch] !== undefined ? { ch: s.quest.ch, base: { ...s.quest.base } } : s.quest && s.quest.ch >= CHAPTERS.length ? { ch: CHAPTERS.length, base: {} } : { ch: 0, base: this.snap() };
     this.contracts = Array.isArray(s.contracts) ? s.contracts.filter((c) => STAT_NAME[c.k]).slice(0, 2) : [];
+    this.decor = new Set((Array.isArray(s.decor) ? s.decor : []).filter((id) => DECO[id])); this.floorStyle = DECOR.some((d) => d.floor === s.floorStyle && this.decor.has(d.id)) ? s.floorStyle : 0;
     this.badges = new Set((Array.isArray(s.badges) ? s.badges : []).filter((id) => BADGES.some((b) => b.id === id)));
     // Hợp đồng ca (không lưu: tải lại thì mất hợp đồng đang chạy), đồng hồ không hết hàng, mức khách ghé trạm
     this.big = null; this.bigT = 30; this.stockT = 0; this.rideMood = null;
@@ -458,6 +473,22 @@ export class Sim {
   lv(id) { return this.up[id] || 0; }
   has(id) { return this.unlocked.has(id); }
   get mult() { return 1 + 0.6 * this.branch; }
+  // ---------- trang trí ----------
+  get decorVui() { let v = 0; for (const id of this.decor) v += DECO[id].vui; return v; }
+  decorShown(d) { return !d.need || this.has(d.need); }
+  decorCost(id) { return this.decor.has(id) ? null : Math.round((DECO[id].cost * this.mult) / 5) * 5; }
+  buyDecor(id) {
+    const d = DECO[id]; const c = d && this.decorCost(id);
+    if (c == null || !this.decorShown(d) || this.money < c) return false;
+    this.money -= c; this.decor.add(id);
+    if (d.floor) this.floorStyle = d.floor; // mua sàn mới thì lát luôn
+    this.emit('decor', { id });
+    return true;
+  }
+  setFloor(n) {
+    if (n !== 0 && !DECOR.some((d) => d.floor === n && this.decor.has(d.id))) return false;
+    this.floorStyle = n; this.emit('decor', { id: 'floor' }); return true;
+  }
   fork(l) { return this.forks[l] || null; }
   metaLv(id) { return this.meta[id] || 0; }
   hasAch(id) { return this.ach.has(id); }
@@ -467,8 +498,8 @@ export class Sim {
   get tier() { return tierOf(this.lv('price')); }
   sidePrice(id) { return Math.round(DISH[id].price * (1 + 0.25 * this.lv('side')) * this.mult * (this.hasAch('side') ? 1.05 : 1)); }
   get stars() { return 1 + this.rating * 0.04; }
-  get moodBase() { return MOOD0 + Object.entries(INSIDE).reduce((s, [id, v]) => s + this.lv(id) * v, 0) + (this.fork(2) === 'A' ? 10 : 0) - (this.chilly ? 15 : 0) + (this.map === 4 && this.fork(2) === 'A' ? 5 : 0) + 3 * this.metaLv('regular') + (this.mastery(4) && this.has('heater') ? 5 : 0); }
-  get tipMult() { return (this.fork(3) === 'A' ? 1.35 : 1) * (this.hasAch('star5') ? 1.05 : 1) * (this.press > 0 ? 1.3 : 1) * (this.night ? 1.5 + 0.1 * this.lv('neon') + (this.mastery(3) ? 0.15 : 0) : 1) * (this.weekIs('tip') ? 1.15 : 1); }
+  get moodBase() { return MOOD0 + Object.entries(INSIDE).reduce((s, [id, v]) => s + this.lv(id) * v, 0) + this.decorVui + (this.fork(2) === 'A' ? 10 : 0) - (this.chilly ? 15 : 0) + (this.map === 4 && this.fork(2) === 'A' ? 5 : 0) + 3 * this.metaLv('regular') + (this.mastery(4) && this.has('heater') ? 5 : 0); }
+  get tipMult() { return (1 + this.decorVui / 100) * (this.fork(3) === 'A' ? 1.35 : 1) * (this.hasAch('star5') ? 1.05 : 1) * (this.press > 0 ? 1.3 : 1) * (this.night ? 1.5 + 0.1 * this.lv('neon') + (this.mastery(3) ? 0.15 : 0) : 1) * (this.weekIs('tip') ? 1.15 : 1); }
   ovenAt(l) { const f = this.fork(2); return ovenT(l) * (f === 'A' ? 1.25 : f === 'B' ? 1 / 1.8 : 1); }
   get ovenTime() { return this.ovenAt(this.lv('oven')); }
   tripAt(l) { return tripT(l) / ((this.fork(3) === 'B' ? 1.4 : 1) * (this.hasAch('ship') ? 1.05 : 1)); }
@@ -656,7 +687,7 @@ export class Sim {
       unlocked: [...this.unlocked], paid: { ...this.paid }, up: { ...this.up }, at: now,
       shopLv: this.slv, bs: { ...this.bs }, life: { ...this.life }, quest: { ch: this.quest.ch, base: { ...this.quest.base } }, contracts: this.contracts.map((c) => ({ ...c })),
       freeUp: this.freeUp || undefined, homes: this.love.some(Boolean) ? this.love.join('') : undefined, achievements: [...this.ach], techForkChoices: { ...this.forks }, branchSkillPoints: this.points, meta: { ...this.meta }, chain: [...this.chain],
-      week: { ...this.week }, badges: [...this.badges], mapsDone: [...this.mapsDone], map: this.map, farmPlotTypes: { ...this.crops },
+      week: { ...this.week }, badges: [...this.badges], decor: [...this.decor], floorStyle: this.floorStyle, mapsDone: [...this.mapsDone], map: this.map, farmPlotTypes: { ...this.crops },
       storageBuffers: this.rack ? { n: this.bufferPiles().map((q) => (q ? q.n : null)), u: ING_IDS.map((k) => this.rack.used[k]) } : null,
     };
   }
@@ -1413,7 +1444,7 @@ export class Sim {
   get maxedOut() {
     if (!PADS.every((p) => this.has(p.id) || !inMap(p, this.map)) || !DISHES.every((d) => this.has(d.id) || !this.dishShown(d))) return false;
     if (this.branchReady && this.brandGain >= this.brandCap) return true;
-    return this.branchReady || (UPGRADES.every((u) => this.upCost(u.id) == null || this.upLocked(u.id) || this.upHidden(u.id)) && this.crew.every((a) => this.staffCost(a) == null));
+    return this.branchReady || (UPGRADES.every((u) => this.upCost(u.id) == null || this.upLocked(u.id) || this.upHidden(u.id)) && this.crew.every((a) => this.staffCost(a) == null) && DECOR.every((d) => this.decor.has(d.id) || !this.decorShown(d)));
   }
   get lanes() { return 1 + (this.has('cashier2') ? 1 : 0) + (this.has('cashier3') ? 1 : 0); }
   newRide(kind) { const r = RIDES[kind]; return { kind, state: 'away', t: r.first, z: -45, drop: 0 }; }

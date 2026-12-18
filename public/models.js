@@ -178,6 +178,49 @@ export function table(kind) {
   }
   return b.mesh();
 }
+// ---------- trang trí ----------
+// Tranh treo tường (mặt tranh quay theo +x khi ry = 0): khung gỗ + phong cảnh đơn giản
+const ART = [[0x8fd3f0, 0x5aa04a, 0xffd23f], [0xf7c59f, 0xe2513c, 0xfff1d6], [0x2f3a66, 0x6bd3ff, 0xfff4b0]];
+export function painting(seed = 0) {
+  const [sky, land, sun] = ART[seed % ART.length]; const b = new Build();
+  b.box(0.08, 0.95, 1.25, C.woodD, 0, 0, 0, 0, 0.02).box(0.04, 0.75, 1.05, sky, 0.04, 0.1, 0, 0, 0.005).box(0.045, 0.3, 1.05, land, 0.045, 0.1, 0, 0, 0.005).ball(0.11, sun, 0.07, 0.62, 0.25, 10);
+  return b.mesh(false);
+}
+// Khăn trải bàn ca-rô phủ mặt bàn tròn
+export function tablecloth() {
+  const b = new Build(); b.cyl(0.93, 0.96, 0.16, 0xfff6e8, 0, 0.7, 0, 22).cyl(0.94, 0.94, 0.012, 0xe2513c, 0, 0.862, 0, 22).cyl(0.72, 0.72, 0.014, 0xfff6e8, 0, 0.865, 0, 22).cyl(0.14, 0.12, 0.2, C.white, 0, 0.87, 0, 10).ball(0.08, 0xff6b8a, 0, 1.12, 0, 8);
+  return b.mesh(false);
+}
+// Bể cá dài theo trục z, có tủ đỡ
+export function fishTank() {
+  const g = new THREE.Group(); const b = new Build();
+  b.box(0.55, 0.7, 1.5, C.woodD, 0, 0, 0, 0, 0.04).box(0.5, 0.06, 1.44, 0xd9c79a, 0, 0.72, 0, 0, 0.01).box(0.58, 0.08, 1.54, C.dark, 0, 1.38, 0, 0, 0.01);
+  b.cyl(0.03, 0.03, 0.35, 0x3f9a4a, 0, 0.74, -0.45, 6).cyl(0.03, 0.03, 0.45, 0x3f9a4a, 0.05, 0.74, 0.4, 6);
+  g.add(b.mesh(false));
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.62, 1.46), new THREE.MeshLambertMaterial({ color: 0x6fd0ea, transparent: true, opacity: 0.45 }));
+  glass.position.y = 1.08; g.add(glass);
+  const fish = []; for (const [c, y] of [[0xff8c2e, 1.0], [0xffd23f, 1.2], [0xff6b8a, 0.9]]) { const f = new Build().ball(0.06, c, 0, 0, 0, 8).add(new THREE.ConeGeometry(0.05, 0.08, 6), c, 0, 0, -0.08, -Math.PI / 2).mesh(false); f.position.y = y; g.add(f); fish.push(f); }
+  g.userData.fish = fish; return g;
+}
+// Đàn piano đứng, mặt phím quay theo +x
+export function piano() {
+  const b = new Build();
+  b.box(0.55, 1.25, 1.5, 0x2a2228, 0, 0, 0, 0, 0.05).box(0.38, 0.08, 1.42, 0x2a2228, 0.42, 0.7, 0, 0, 0.02).box(0.3, 0.03, 1.36, C.white, 0.42, 0.78, 0, 0, 0.005);
+  for (let i = 0; i < 9; i++) b.box(0.16, 0.04, 0.06, 0x111111, 0.36, 0.8, -0.6 + i * 0.15, 0, 0.005);
+  b.box(0.5, 0.45, 0.8, 0x2a2228, 1.05, 0, 0, 0, 0.04).box(0.06, 0.3, 0.4, C.white, -0.28, 0.85, 0.3, 0, 0.01);
+  for (const z of [-0.6, 0.6]) b.box(0.08, 0.7, 0.08, 0x2a2228, 0.55, 0, z, 0, 0.01);
+  return b.mesh();
+}
+// Đài phun nước: bể tròn 2 tầng, tia nước nhấp nháy (userData.jet)
+export function fountain() {
+  const g = new THREE.Group(); const b = new Build();
+  b.cyl(0.95, 1.0, 0.4, 0xd9d2c3, 0, 0, 0, 24).cyl(0.82, 0.82, 0.02, 0x5cc4e0, 0, 0.36, 0, 24).cyl(0.12, 0.16, 0.8, 0xd9d2c3, 0, 0.36, 0, 12).cyl(0.42, 0.3, 0.14, 0xd9d2c3, 0, 1.1, 0, 18).cyl(0.36, 0.36, 0.02, 0x5cc4e0, 0, 1.2, 0, 18);
+  g.add(b.mesh());
+  const jet = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.6, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0xbfeaf6, transparent: true, opacity: 0.7 }));
+  jet.rotation.x = Math.PI; jet.position.y = 1.52; g.add(jet); g.userData.jet = jet; return g;
+}
+// Màu sàn phòng ăn theo kiểu sàn đã chọn (0 = ca-rô theo bản đồ)
+export const FLOOR_STYLES = [null, { tile: 0xc98f55, tileB: 0xb07a45, plank: true }, { tile: 0xf4f1ea, tileB: 0xdcd6ca }, { tile: 0x6fb3b0, tileB: 0xf3e6c9 }];
 export function belt(len) {
   const g = new THREE.Group();
   const b = new Build();
@@ -245,7 +288,7 @@ export function floor(x0, x1, z0, z1, split, T = {}) {
   const b = new Build();
   b.box(x1 - x0, 0.3, z1 - z0, C.woodD, (x0 + x1) / 2, -0.32, (z0 + z1) / 2, 0, 0.05);
   for (let x = x0, i = 0; x < x1; x++, i++) for (let z = z0, j = 0; z < z1 - 0.01; z++, j++) {
-    const d = Math.min(1, z1 - z); const odd = (i + j) % 2;
+    const d = Math.min(1, z1 - z); const odd = T.plank && z >= split ? (j + (i >> 1)) % 2 : (i + j) % 2; // sàn gỗ: ván so le
     const col = split === 'yard' ? (odd ? T.yard || 0xd9b48a : T.yardB || 0xcfa678) : z < split ? (odd ? kit : kitB) : (odd ? tile : tileB);
     const pg = new THREE.PlaneGeometry(1, d); b.add(pg, col, x + 0.5, 0, z + d / 2, -Math.PI / 2);
   }

@@ -123,7 +123,7 @@ export class View {
     path.rotation.x = -Math.PI / 2; path.position.set(16, -0.13, 0); path.receiveShadow = true; w.add(path);
     w.add(new M.Build().box(2, 0.12, 4, T.path, 13, -0.14, 2.4).mesh(false));
     w.add(new M.Build().box(1.2, 0.1, 1.6, T.path, -10.6, -0.13, -1.4).mesh(false)); // bậc cửa sau
-    w.add(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z0, FLOOR.z1, -2, T));
+    this.floorMesh = null; this.layFloor();
     this.wallMesh = null; this.paintWalls();
     put(M.fence(8.6), 11.9, -4.4, Math.PI / 2); put(M.fence(4), 11.9, 6.3, Math.PI / 2);
     put(M.plant(1.1), 11.2, 0.7); put(M.plant(1.1), 11.2, 4.4); put(M.plant(0.9), 11.2, -8.2);
@@ -191,6 +191,12 @@ export class View {
     g.userData.fill.scale.setScalar(Math.max(0.01, Math.min(1, f.t / this.sim.fixTime)));
     g.userData.icon.position.y = 1.7 + Math.abs(Math.sin(t * 4)) * 0.3;
     g.children[0].material.opacity = 0.55 + Math.sin(t * 8) * 0.35;
+  }
+  // Sàn phòng ăn theo kiểu sàn đã chọn (trang trí); bếp giữ màu theo bản đồ
+  layFloor() {
+    if (this.floorMesh) this.world.remove(this.floorMesh);
+    const st = M.FLOOR_STYLES[this.sim.floorStyle];
+    this.floorMesh = M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z0, FLOOR.z1, -2, st ? { ...this.theme, ...st } : this.theme); this.world.add(this.floorMesh);
   }
   paintWalls() {
     const T = this.theme; const p = PAINT[this.sim.lv('paint')];
@@ -381,8 +387,15 @@ export class View {
   // Trang trí theo cấp nội thất / ngoại thất
   buildDecor() {
     const sim = this.sim; const d = this.decor; const lv = (id) => sim.lv(id);
-    d.traverse((o) => { if (o.material?.map) o.material.map.dispose(); }); d.clear(); this.mascots = [];
+    d.traverse((o) => { if (o.material?.map) o.material.map.dispose(); }); d.clear(); this.mascots = []; this.fishes = []; this.jet = null;
     const add = (o, x, z, ry = 0) => { o.position.x = x; o.position.z = z; o.rotation.y = ry; d.add(o); return o; };
+    // Trang trí đã mua
+    const has = (id) => sim.decor.has(id);
+    if (has('art')) [[-9.95, 1.0, 0, 0], [-9.95, -3.5, 0, 1], [8.6, -8.97, -Math.PI / 2, 2]].forEach(([x, z, ry, i]) => { const o = add(M.painting(i), x, z, ry); o.position.y = 1.3; });
+    if (has('cloth')) for (const t of sim.tables) if (!this.tableKind(t)) add(M.tablecloth(), t.x, t.z);
+    if (has('fish')) { const o = add(M.fishTank(), 11.2, 2.55); this.fishes = o.userData.fish; }
+    if (has('piano')) add(M.piano(), 10.6, 6.9, Math.PI); // góc phải phòng ăn, phím quay vào trong
+    if (has('fountain') && sim.has('yard')) this.jet = add(M.fountain(), 9.9, 11.4).userData.jet;
     // Bảng tên tiệm trên tường bếp
     const nameTex = canvasTex(1024, 192, (ctx) => {
       ctx.fillStyle = '#3a2018'; ctx.beginPath(); ctx.roundRect(8, 8, 1008, 176, 40); ctx.fill();
@@ -463,7 +476,8 @@ export class View {
       if (this.fly.length < 140) { this.fly.push({ item: e.item, a: this.spot(e.from, e.item, 1), to: e.to, t: 0, pend }); if (pend) this.hidden.set(pend, (this.hidden.get(pend) || 0) + 1); }
     } else if (e.type === 'coin' || e.type === 'pay') {
       if (this.fly.length < 140) this.fly.push({ item: 'coin', a: this.spot(e.from, 'coin', 0), to: e.to, t: 0, coin: true });
-    } else if (e.type === 'unlock') { this.addUnlocked(e.id); this.syncPads(); }
+    } else if (e.type === 'unlock') { this.addUnlocked(e.id); this.syncPads(); if ((e.id.startsWith('table') && this.sim.decor.has('cloth')) || (e.id === 'yard' && this.sim.decor.has('fountain'))) this.buildDecor(); }
+    else if (e.type === 'decor') { if (e.id === 'floor' || /^fl\d/.test(e.id)) this.layFloor(); else this.buildDecor(); }
     else if (e.type === 'shopUp') this.syncPads(); // lên cấp: ô cấp mới hết khoá ngay
     else if (e.type === 'upgrade') {
       if (e.id === 'paint') this.paintWalls();
@@ -593,6 +607,8 @@ export class View {
     for (const p of this.pops) { p.t += dt / 0.4; const k = Math.min(1, p.t); p.o.scale.setScalar(1 + Math.sin(k * Math.PI * 1.5) * 0.18 * (1 - k) - (1 - k) ** 3 * 0.7); if (k === 1) p.o.scale.setScalar(1); }
     this.pops = this.pops.filter((p) => p.t < 1);
     for (const { m, st } of this.zones) { const on = sim.here.has(st); const near = !on && sim.inZone(sim.player, st); m.material.color.setHex(on ? 0xffc22e : near ? 0xfff0b8 : 0xffffff); if (on) m.rotation.y += dt; }
+    (this.fishes || []).forEach((f, i) => { const a = t * (0.6 + i * 0.25) + i * 2; f.position.z = Math.sin(a) * 0.55; f.position.x = Math.cos(a * 1.3) * 0.12; f.rotation.y = Math.cos(a) > 0 ? 0 : Math.PI; });
+    if (this.jet) { this.jet.scale.y = 0.85 + Math.sin(t * 9) * 0.15; this.jet.material.opacity = 0.55 + Math.sin(t * 5) * 0.15; }
     this.mascots.forEach((g, i) => { const u = g.userData; u.arms[1].rotation.x = -2.4 + Math.sin(t * 6 + i) * 0.5; u.arms[0].rotation.x = Math.sin(t * 3 + i) * 0.3; g.position.y = Math.abs(Math.sin(t * 3 + i)) * 0.08; });
 
     // Xe giao hàng: chạy ra đường rồi quay về. Đi (−z) làn ngoài, về (+z) làn sát tiệm – cùng chiều xe buýt

@@ -1,5 +1,5 @@
 import { registerPWA } from './pwa.js';
-import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_ROLE, STAFF_MAX, staffName, profileOf } from './sim.js';
+import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_ROLE, STAFF_MAX, staffName, profileOf, DECOR } from './sim.js';
 import { levelBox, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, profileBody, cropSheet, stockBox, importChip, markImport } from './quests.js';
 import { icon, coin } from './icons.js';
 import { View } from './view.js';
@@ -142,6 +142,17 @@ function showUpgrades() {
       const eff = (k) => (k ? `nhanh +${k * 12}%, bưng +${k}` : 'mới vào nghề');
       return row('staff', `${esc(nm)} <span class="text-sm font-semibold text-[#7a5f4c]">· ${STAFF_ROLE[a.kind] || ''} · Cấp ${l + 1}</span>`, `${eff(l)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${eff(l + 1)}</b>`}`, right, pips(l, STAFF_MAX));
     }).join('')}</ul>`;
+    // Trang trí: mua 1 lần, khách vui hơn; sàn đã mua thì chọn kiểu đang lát
+    if (tab === 'inside') {
+      const ds = DECOR.filter((d) => sim.decorShown(d));
+      const on = '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đang lát</span>';
+      const lay = (n) => `<button data-floor="${n}" class="w-24 h-12 shrink-0 rounded-xl bg-[#f3e2c6] font-bold text-[#3a2018] active:opacity-70">Lát sàn</button>`;
+      body += `<p class="mt-4 mb-1 font-extrabold text-[#3a2018]">Trang trí</p><ul>${ds.map((d) => {
+        const c = sim.decorCost(d.id);
+        const right = c != null ? buyBtn(`data-decor="${d.id}"`, c, d.name) : d.floor ? (sim.floorStyle === d.floor ? on : lay(d.floor)) : '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>';
+        return row('inside', esc(d.name), `vui +${d.vui}, boa +${d.vui}%`, right);
+      }).join('')}${DECOR.some((d) => d.floor && sim.decor.has(d.id)) ? row('inside', 'Sàn ca-rô', 'sàn ban đầu', sim.floorStyle === 0 ? on : lay(0)) : ''}</ul>`;
+    }
     if (tab === 'kitchen') body += stockBox(sim) + forkBox(sim);
   }
   const adv = advice();
@@ -209,6 +220,7 @@ function showAway(v) {
 $('sheetBody').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.up) { if (sim.buyUpgrade(b.dataset.up)) { saveLocal(); showUpgrades(); } return; }
+  if (b.dataset.decor || b.dataset.floor) { const y = $('sheetBody').scrollTop; if (b.dataset.decor ? sim.buyDecor(b.dataset.decor) : sim.setFloor(+b.dataset.floor)) { saveLocal(); showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.staff) { const y = $('sheetBody').scrollTop; if (sim.buyStaff(b.dataset.staff)) { saveLocal(); showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.dish) { if (sim.buyDish(b.dataset.dish)) { saveLocal(); showUpgrades(); } return; }
   if (b.dataset.fork) {
@@ -270,7 +282,7 @@ function hud() {
   set('money', fmt(sim.money), (v) => { $('money').textContent = v; });
   set('hint', sim.hint()?.text || '', (v) => { $('hint').textContent = v; $('hint').classList.toggle('hidden', !v); });
   set('star', sim.maxedOut, (v) => { $('upStar').classList.toggle('hidden', !v); $('btnUp').setAttribute('aria-label', v ? 'Nâng cấp, nên mở chi nhánh mới' : 'Nâng cấp'); });
-  set('dot', !sim.maxedOut && (sim.freeUp > 0 || UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }) || sim.crew.some((a) => { const c = sim.staffCost(a); return c != null && c <= sim.money; })), (v) => $('upDot').classList.toggle('hidden', !v));
+  set('dot', !sim.maxedOut && (sim.freeUp > 0 || UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }) || sim.crew.some((a) => { const c = sim.staffCost(a); return c != null && c <= sim.money; }) || DECOR.some((d) => { const c = sim.decorCost(d.id); return c != null && c <= sim.money && sim.decorShown(d); })), (v) => $('upDot').classList.toggle('hidden', !v));
   set('stars', sim.stars.toFixed(1), (v) => { $('stars').textContent = v; });
   // Điểm Thương Hiệu sẽ nhận ở chi nhánh này / tối đa
   set('brand', `${sim.brandGain}/${sim.brandCap}`, () => {
