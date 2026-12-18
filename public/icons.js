@@ -1,0 +1,45 @@
+// Icon SVG vẽ tay cho bảng nâng cấp (không dùng emoji). Khung 40x40, màu phẳng.
+const B = '#3a2018', R = '#d9432f', Y = '#ffc22e', G = '#2f8a45', C = '#f3e2c6', W = '#fff', O = '#e8892b', BL = '#3b82c4', P = '#b4527a';
+
+const P_ = {
+  // ---- bếp ----
+  mixer: `<rect x="9" y="24" width="22" height="10" rx="3" fill="${R}"/><path d="M12 24c0-8 4-14 8-14s8 6 8 14z" fill="${C}" stroke="${B}" stroke-width="2"/><path d="M20 6v14" stroke="${B}" stroke-width="3" stroke-linecap="round"/><path d="M16 18c2 3 6 3 8 0" stroke="${B}" stroke-width="2" fill="none"/>`,
+  prepSpd: `<rect x="5" y="25" width="30" height="7" rx="2" fill="#b07a4a"/><circle cx="20" cy="20" r="11" fill="${Y}" stroke="#d9963f" stroke-width="3"/><circle cx="16" cy="17" r="2.2" fill="${R}"/><circle cx="23" cy="19" r="2.2" fill="${R}"/><circle cx="18" cy="24" r="2.2" fill="${G}"/>`,
+  oven: `<path d="M6 32V18a14 14 0 0 1 28 0v14z" fill="#c9673e"/><path d="M13 32v-8a7 7 0 0 1 14 0v8z" fill="${B}"/><path d="M16 31c0-4 2-6 4-9 2 3 4 5 4 9z" fill="${O}"/><path d="M18 31c0-2 1-3 2-5 1 2 2 3 2 5z" fill="${Y}"/>`,
+  farmSpd: `<path d="M20 34V12" stroke="#9a7b2f" stroke-width="2.5"/><g fill="${Y}" stroke="#c99a1e" stroke-width="1"><ellipse cx="16" cy="14" rx="3" ry="5" transform="rotate(-25 16 14)"/><ellipse cx="24" cy="14" rx="3" ry="5" transform="rotate(25 24 14)"/><ellipse cx="16" cy="22" rx="3" ry="5" transform="rotate(-25 16 22)"/><ellipse cx="24" cy="22" rx="3" ry="5" transform="rotate(25 24 22)"/><ellipse cx="20" cy="8" rx="3" ry="5"/></g>`,
+  sideAuto: `<rect x="8" y="8" width="20" height="26" rx="3" fill="${BL}"/><rect x="11" y="12" width="14" height="8" rx="2" fill="#bfe0f5"/><circle cx="18" cy="27" r="3" fill="${W}"/><circle cx="30" cy="12" r="7" fill="${Y}" stroke="${B}" stroke-width="2"/><path d="M27 12h6M30 9v6" stroke="${B}" stroke-width="2" stroke-linecap="round"/>`,
+  machine: `<rect x="9" y="8" width="22" height="26" rx="3" fill="${BL}"/><rect x="12" y="12" width="16" height="8" rx="2" fill="#bfe0f5"/><path d="M14 30l4-6h-3l4-6" stroke="${Y}" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="25" cy="27" r="3" fill="${W}"/>`,
+  // ---- thực đơn ----
+  price: `<circle cx="20" cy="20" r="14" fill="#d9963f"/><circle cx="20" cy="20" r="11" fill="${Y}"/><circle cx="15" cy="16" r="2.5" fill="${R}"/><circle cx="24" cy="15" r="2.5" fill="${R}"/><circle cx="25" cy="24" r="2.5" fill="${R}"/><circle cx="16" cy="25" r="2.5" fill="${G}"/><path d="M20 9v22M9 20h22" stroke="#d9963f" stroke-width="1.2"/>`,
+  side: `<path d="M8 22h24l-3 11H11z" fill="${W}" stroke="${B}" stroke-width="2"/><path d="M13 22c0-6 3-10 7-10s7 4 7 10" fill="${O}"/><path d="M28 6l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z" fill="${Y}"/>`,
+  drink: `<path d="M12 12h16l-2 22H14z" fill="${R}"/><rect x="11" y="10" width="18" height="4" rx="1.5" fill="${W}" stroke="${B}" stroke-width="1.5"/><path d="M22 10l3-6h4" stroke="${B}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 20h12" stroke="${W}" stroke-width="2"/>`,
+  icecream: `<path d="M13 20l7 15 7-15z" fill="#d9963f"/><path d="M14 22l12 0M16 26h8" stroke="#a96a28" stroke-width="1.2"/><circle cx="16" cy="17" r="5" fill="#f6a5c0"/><circle cx="24" cy="17" r="5" fill="${C}"/><circle cx="20" cy="11" r="5" fill="#8a5a3c"/>`,
+  chicken: `<path d="M24 9c6 0 9 5 7 10-2 6-8 7-12 6l-6 6a3 3 0 1 1-4-4l6-6c-1-4 1-12 9-12z" fill="#d98b2f" stroke="#a65d1a" stroke-width="1.5"/><circle cx="9" cy="32" r="2.5" fill="${C}"/><circle cx="7" cy="29" r="2.5" fill="${C}"/>`,
+  // ---- nhân viên ----
+  cap: `<rect x="6" y="18" width="28" height="4" rx="2" fill="#b07a4a"/><circle cx="20" cy="14" r="7" fill="${Y}" stroke="#d9963f" stroke-width="2"/><circle cx="12" cy="30" r="6" fill="${Y}" stroke="#d9963f" stroke-width="2"/><circle cx="28" cy="30" r="6" fill="${Y}" stroke="#d9963f" stroke-width="2"/><path d="M20 22v2M12 22v2M28 22v2" stroke="#b07a4a" stroke-width="2"/>`,
+  speed: `<path d="M10 28c0-6 3-10 9-12l7-2 2 5-7 3v6z" fill="${R}"/><path d="M9 28h20v4H9z" fill="${B}"/><path d="M3 14h7M2 20h6M4 26h4" stroke="${BL}" stroke-width="2.5" stroke-linecap="round"/>`,
+  staff: `<circle cx="20" cy="13" r="6" fill="#f2c9a0"/><path d="M13 8c0-4 14-4 14 0v2H13z" fill="${W}" stroke="${B}" stroke-width="1.5"/><path d="M9 34c0-8 5-12 11-12s11 4 11 12z" fill="${W}" stroke="${B}" stroke-width="2"/><path d="M28 24l3 3 5-6" stroke="${G}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  scooter: `<circle cx="10" cy="29" r="5" fill="${B}"/><circle cx="30" cy="29" r="5" fill="${B}"/><circle cx="10" cy="29" r="2" fill="${C}"/><circle cx="30" cy="29" r="2" fill="${C}"/><path d="M10 26h14l4-10h4" stroke="${R}" stroke-width="4" fill="none" stroke-linejoin="round"/><rect x="5" y="13" width="12" height="10" rx="2" fill="${Y}" stroke="${B}" stroke-width="1.5"/>`,
+  // ---- nội thất ----
+  paint: `<rect x="7" y="6" width="22" height="9" rx="2" fill="${BL}"/><path d="M29 10h4v9H20v5" stroke="${B}" stroke-width="2.5" fill="none"/><rect x="17" y="24" width="6" height="11" rx="2" fill="#8a5a3c"/>`,
+  lamp: `<path d="M20 4v8" stroke="${B}" stroke-width="2"/><path d="M10 22a10 10 0 0 1 20 0z" fill="${Y}" stroke="#c99a1e" stroke-width="2"/><circle cx="20" cy="25" r="3" fill="#fff3b0"/><path d="M12 30l-3 4M28 30l3 4M20 31v4" stroke="${Y}" stroke-width="2" stroke-linecap="round"/>`,
+  plants: `<path d="M13 26h14l-2 9H15z" fill="#c9673e"/><path d="M20 26V14" stroke="${G}" stroke-width="2.5"/><ellipse cx="14" cy="14" rx="6" ry="3.5" transform="rotate(-35 14 14)" fill="${G}"/><ellipse cx="26" cy="12" rx="6" ry="3.5" transform="rotate(35 26 12)" fill="#3fa85a"/><ellipse cx="20" cy="8" rx="3.5" ry="5" fill="#3fa85a"/>`,
+  music: `<rect x="8" y="6" width="16" height="28" rx="3" fill="${B}"/><circle cx="16" cy="25" r="5" fill="#6b5446"/><circle cx="16" cy="13" r="3" fill="#6b5446"/><path d="M28 12v12" stroke="${P}" stroke-width="2.5"/><circle cx="26" cy="25" r="3" fill="${P}"/><path d="M28 12l5 2" stroke="${P}" stroke-width="2.5" stroke-linecap="round"/>`,
+  // ---- ngoại thất ----
+  sign: `<path d="M11 34V22M29 34V22" stroke="#8a5a3c" stroke-width="3"/><rect x="5" y="7" width="30" height="16" rx="3" fill="${R}"/><circle cx="14" cy="15" r="4" fill="${Y}"/><path d="M21 13h10M21 18h7" stroke="${W}" stroke-width="2.5" stroke-linecap="round"/>`,
+  flowers: `<rect x="5" y="27" width="30" height="8" rx="2" fill="#c9673e"/><path d="M12 27v-8M20 27v-11M28 27v-8" stroke="${G}" stroke-width="2"/><circle cx="12" cy="17" r="4" fill="#f6a5c0"/><circle cx="20" cy="13" r="4" fill="${Y}"/><circle cx="28" cy="17" r="4" fill="${R}"/>`,
+  lights: `<path d="M18 35V10c0-3 2-5 5-5h5" stroke="#5a4a40" stroke-width="3" fill="none"/><path d="M24 10h10l-2 4h-6z" fill="#5a4a40"/><circle cx="29" cy="17" r="3.5" fill="${Y}"/><path d="M13 35h10" stroke="#5a4a40" stroke-width="3" stroke-linecap="round"/>`,
+  flyer: `<rect x="9" y="5" width="18" height="24" rx="2" fill="${W}" stroke="${B}" stroke-width="2" transform="rotate(-8 18 17)"/><circle cx="17" cy="13" r="4" fill="${Y}"/><path d="M12 21h10M12 25h7" stroke="${R}" stroke-width="2" transform="rotate(-8 18 17)"/><path d="M26 22l8-4v14l-8-4z" fill="${R}"/>`,
+  lot: `<rect x="5" y="5" width="30" height="30" rx="4" fill="${BL}"/><path d="M15 29V11h7a5 5 0 0 1 0 10h-7" stroke="${W}" stroke-width="4" fill="none" stroke-linejoin="round"/>`,
+  // ---- tab ----
+  kitchen: `<path d="M10 18c-4 0-5-7 0-8 1-4 7-5 10-2 3-3 9-2 10 2 5 1 4 8 0 8v6H10z" fill="${W}" stroke="${B}" stroke-width="2"/><rect x="10" y="24" width="20" height="9" rx="2" fill="${W}" stroke="${B}" stroke-width="2"/>`,
+  menu: `<circle cx="20" cy="20" r="14" fill="#d9963f"/><circle cx="20" cy="20" r="11" fill="${Y}"/><circle cx="15" cy="16" r="2.5" fill="${R}"/><circle cx="24" cy="15" r="2.5" fill="${R}"/><circle cx="25" cy="24" r="2.5" fill="${R}"/><circle cx="16" cy="25" r="2.5" fill="${G}"/>`,
+  inside: `<path d="M5 34h30M8 34V18h24v16" stroke="${B}" stroke-width="2" fill="${C}"/><rect x="11" y="10" width="18" height="10" rx="3" fill="${R}"/><path d="M11 24h18v6H11z" fill="${R}"/>`,
+  outside: `<path d="M4 18L20 6l16 12" fill="${R}"/><path d="M8 17h24v17H8z" fill="${C}" stroke="${B}" stroke-width="2"/><rect x="17" y="24" width="7" height="10" fill="#8a5a3c"/><circle cx="33" cy="30" r="4" fill="${G}"/>`,
+  branch: `<path d="M20 35s-11-10-11-19a11 11 0 0 1 22 0c0 9-11 19-11 19z" fill="${R}"/><circle cx="20" cy="16" r="4.5" fill="${W}"/>`,
+  lock: `<path d="M13 18v-5a7 7 0 0 1 14 0v5" stroke="#8a6a55" stroke-width="3.5" fill="none"/><rect x="9" y="18" width="22" height="16" rx="3" fill="#8a6a55"/><circle cx="20" cy="26" r="2.5" fill="${C}"/>`,
+};
+
+// Trả về thẻ <svg> của icon (không có thì trả rỗng)
+export const icon = (id, cls = 'w-10 h-10') => (P_[id] ? `<svg viewBox="0 0 40 40" class="${cls} shrink-0" aria-hidden="true">${P_[id]}</svg>` : '');
+export const coin = (cls = 'w-4 h-4') => `<svg viewBox="0 0 20 20" class="${cls} shrink-0" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#ffc22e" stroke="#c9861a" stroke-width="2"/><path d="M10 5v10" stroke="#c9861a" stroke-width="2" stroke-linecap="round"/></svg>`;

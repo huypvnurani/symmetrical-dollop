@@ -1,5 +1,6 @@
 import { registerPWA } from './pwa.js';
-import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, branchName, cleanName } from './sim.js';
+import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, SHOP_LV, newSave, branchName, cleanName } from './sim.js';
+import { icon, coin } from './icons.js';
 import { View } from './view.js';
 import { play, unlockSound, soundOn, setSound } from './sound.js';
 import { newCode, showCode, cleanCode, pull, push } from './cloud.js';
@@ -82,62 +83,49 @@ $('shade').onclick = (e) => { if (e.target === $('shade')) closeSheet(); };
 const BTN = 'w-full rounded-xl py-3 font-semibold active:opacity-80';
 const NEED = { ...Object.fromEntries(PADS.map((p) => [p.id, p.name])), ...Object.fromEntries(DISHES.map((d) => [d.id, d.name])), mill: 'Cối xay bột', farm2: 'Ruộng lúa mì thứ 2' };
 let tab = 'kitchen';
-const buyBtn = (attr, c, name, ok = true) => `<button ${attr} data-cost="${c}" ${!ok || sim.money < c ? 'disabled' : ''} class="w-24 h-12 shrink-0 rounded-xl bg-[#2f8a45] text-white font-bold tabular-nums active:opacity-80 disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(name)}, ${c} xu">${fmt(c)} xu</button>`;
-const row = (title, sub, right) => `<li class="flex items-center gap-3 py-3 border-b border-[#ecd9bc] last:border-0"><div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018]">${title}</p><p class="text-sm text-[#7a5f4c]">${sub}</p></div>${right}</li>`;
-const lockNote = (n) => `<span class="w-24 shrink-0 text-center text-xs font-semibold text-[#8a6a55]">${n.startsWith('shop:') ? `Cần tiệm cấp ${n.slice(5)}` : `Cần mở ${esc(NEED[n] || n)}`}</span>`;
-// Nhận xét nhanh: đang dư bánh hay thiếu bánh → nên nâng mục nào
+const buyBtn = (attr, c, name, ok = true) => `<button ${attr} data-cost="${c}" ${!ok || sim.money < c ? 'disabled' : ''} class="w-24 h-12 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-[#2f8a45] text-white font-bold tabular-nums active:opacity-80 disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(name)}, ${c} xu">${coin()}${fmt(c)}</button>`;
+// Vạch cấp: ô đặc = đã nâng
+const pips = (l, max) => max > 1 ? `<span class="flex gap-0.5" aria-label="cấp ${l}/${max}">${Array.from({ length: max }, (_, i) => `<span class="h-1.5 w-2.5 rounded-full ${i < l ? 'bg-[#2f8a45]' : 'bg-[#e6d5bd]'}"></span>`).join('')}</span>` : '';
+const row = (ic, title, sub, right, extra = '') => `<li class="flex items-center gap-3 py-2.5 border-b border-[#ecd9bc] last:border-0">${icon(ic)}<div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018] leading-tight">${title}</p>${extra}<p class="text-sm text-[#7a5f4c]">${sub}</p></div>${right}</li>`;
+const lockNote = (n) => `<span class="w-24 shrink-0 flex items-center justify-center gap-1 text-sm font-semibold text-[#8a6a55]">${icon('lock', 'w-5 h-5')}${n.startsWith('shop:') ? `Cấp ${n.slice(5)}` : esc(NEED[n] || n)}</span>`;
+// Nhận xét nhanh, ngắn gọn: đang thiếu gì
 function advice() {
-  const st = sim.stat; const pile = sim.counter.in.n + sim.ovens.reduce((a, o) => a + o.out.n, 0);
-  if (sim.queue.length >= 5 && sim.counter.in.n < 2) return 'Khách đang chờ đông mà quầy hết bánh: nên nâng <b>Bếp</b> hoặc thuê thêm người.';
-  if (pile > 25 && sim.queue.length <= 2) return 'Bánh đang dư mà ít khách: nên nâng <b>Ngoại thất</b> để có thêm khách, hoặc mở <b>Giao hàng</b>.';
-  if (sim.rating < 55) return 'Khách chưa vui lắm: nâng <b>Nội thất</b>, dọn bàn nhanh và bán nhanh để khách boa nhiều hơn.';
-  return `Làm ra ~${Math.round(st.makeRate)} bánh/phút, bán ~${Math.round(st.sellRate)} bánh/phút.`;
+  const pile = sim.counter.in.n + sim.ovens.reduce((a, o) => a + o.out.n, 0);
+  if (sim.queue.length >= 5 && sim.counter.in.n < 2) return ['kitchen', 'Thiếu bánh → Bếp'];
+  if (pile > 25 && sim.queue.length <= 2) return ['outside', 'Dư bánh → Ngoài'];
+  if (sim.rating < 55) return ['inside', 'Khách chưa vui → Trong'];
+  return null;
 }
 function showUpgrades() {
-  const tabs = TABS.map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="shrink-0 h-10 px-4 rounded-full font-semibold ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}">${name}</button>`).join('');
+  const tabs = TABS.map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-2xl text-xs font-bold ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}"><span class="rounded-xl ${tab === id ? 'bg-white' : ''}">${icon(id, 'w-8 h-8')}</span>${name}</button>`).join('');
   let body = '';
   if (tab === 'branch') {
     const goal = sim.branchGoal; const ok = sim.earnedHere >= goal;
-    const next = esc(branchName(sim.branch + 1)); const m2 = (sim.mult + 0.6).toFixed(1);
-    const li = (t) => `<li class="flex gap-2"><span aria-hidden="true" class="mt-2 w-1.5 h-1.5 shrink-0 rounded-full bg-current"></span><span>${t}</span></li>`;
-    body = `<p class="text-[#3a2018]">Đang ở chi nhánh <b>${esc(branchName(sim.branch))}</b>, tiền bán được nhân <b>${sim.mult.toFixed(1)}</b> lần.</p>
-      <p class="mt-3 font-bold text-[#3a2018]">Mở chi nhánh mới là gì?</p>
-      <p class="text-sm text-[#7a5f4c]">Khi tiệm này đã mua gần hết, bạn chuyển sang mở tiệm ở nơi khác và chơi lại từ đầu, nhưng kiếm tiền nhanh hơn.</p>
-      <div class="mt-3 grid gap-2 text-sm">
-        <div class="rounded-xl bg-[#e3f1df] p-3 text-[#24572f]"><p class="font-bold">Được</p><ul class="mt-1 space-y-0.5">
-          ${li(`Khung cảnh mới: <b>${next}</b>`)}
-          ${li(`Mọi món bán đắt hơn: nhân <b>${m2}</b> lần (bánh, món phụ, giao hàng, gửi xe)`)}
-          ${li('Bỏ qua phần hướng dẫn, có sẵn 100 xu để bắt đầu')}</ul></div>
-        <div class="rounded-xl bg-[#fbe3dc] p-3 text-[#8a2a1a]"><p class="font-bold">Mất (làm lại từ đầu)</p><ul class="mt-1 space-y-0.5">
-          ${li('Tiền đang có, các ô đã mở, nhân viên, máy móc')}
-          ${li('Mọi nâng cấp (bếp, thực đơn, nội thất, ngoại thất…)')}
-          ${li('Số sao quay về 3.4')}
-          ${li('Tiệm cũ không chạy tiếp, không gửi tiền về')}</ul></div>
-        <div class="rounded-xl bg-[#f3e2c6] p-3 text-[#3a2018]"><p class="font-bold">Giữ nguyên</p><ul class="mt-1 space-y-0.5">
-          ${li('Tên tiệm và mã tiệm')}
-          ${li('Tổng tiền đã kiếm, số khách đã phục vụ')}
-          ${li('Hệ số nhân tiền cộng dồn qua mỗi chi nhánh')}</ul></div>
+    const card = (bg, fg, title, items) => `<div class="rounded-xl ${bg} p-3 ${fg}"><p class="font-bold">${title}</p><p class="text-sm">${items}</p></div>`;
+    body = `<div class="flex items-center gap-3">${icon('branch', 'w-12 h-12')}<div><p class="font-bold text-[#3a2018]">${esc(branchName(sim.branch))} → ${esc(branchName(sim.branch + 1))}</p><p class="text-sm text-[#7a5f4c]">Chơi lại từ đầu, giá ×${(sim.mult + 0.6).toFixed(1)}</p></div></div>
+      <div class="mt-3 grid grid-cols-3 gap-2">
+        ${card('bg-[#e3f1df]', 'text-[#24572f]', 'Được', `Cảnh mới<br>Giá ×${(sim.mult + 0.6).toFixed(1)}`)}
+        ${card('bg-[#fbe3dc]', 'text-[#8a2a1a]', 'Mất', 'Tiền, ô, nâng cấp, sao')}
+        ${card('bg-[#f3e2c6]', 'text-[#3a2018]', 'Giữ', 'Tên, mã, thành tích')}
       </div>
-      <p class="mt-3 text-sm font-semibold text-[#3a2018]">Điều kiện: kiếm đủ ${fmt(goal)} xu ở chi nhánh này${ok ? '' : ' (mỗi chi nhánh sau cần gấp đôi)'}</p>
-      <div class="mt-1 h-3 rounded-full bg-[#ecd9bc] overflow-hidden" role="progressbar" aria-label="Tiến độ mở chi nhánh" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(goal, sim.earnedHere)}"><div class="h-full bg-[#2f8a45]" style="width:${Math.min(100, sim.earnedHere / goal * 100)}%"></div></div>
-      <p class="mt-1 text-sm text-[#7a5f4c] tabular-nums">Đã kiếm ở đây ${fmt(sim.earnedHere)} / ${fmt(goal)} xu</p>
-      <button data-act="branch" ${ok ? '' : 'disabled'} class="${BTN} mt-3 bg-brand text-white disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]">${ok ? 'Mở chi nhánh mới' : 'Chưa đủ tiền để mở'}</button>
-      ${ok ? '<p class="mt-1 text-center text-xs text-[#7a5f4c]">Bấm 2 lần để chắc chắn</p>' : ''}`;
+      <div class="mt-3 h-3 rounded-full bg-[#ecd9bc] overflow-hidden" role="progressbar" aria-label="Tiến độ mở chi nhánh" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(goal, sim.earnedHere)}"><div class="h-full bg-[#2f8a45]" style="width:${Math.min(100, sim.earnedHere / goal * 100)}%"></div></div>
+      <p class="mt-1 flex items-center gap-1 text-sm text-[#7a5f4c] tabular-nums">${coin()}${fmt(sim.earnedHere)} / ${fmt(goal)}</p>
+      <button data-act="branch" ${ok ? '' : 'disabled'} class="${BTN} mt-3 bg-brand text-white disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]">${ok ? 'Mở chi nhánh mới' : 'Chưa đủ'}</button>`;
   } else {
     let rows = UPGRADES.filter((u) => u.tab === tab).map((u) => {
       const l = sim.lv(u.id); const c = sim.upCost(u.id); const lock = sim.upLocked(u.id);
-      const right = c == null ? '<span class="w-24 shrink-0 text-center font-semibold text-[#8a6a55]">Tối đa</span>' : lock ? lockNote(lock) : buyBtn(`data-up="${u.id}"`, c, u.name);
-      return row(esc(u.name), `${u.show(l, sim)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${u.show(l + 1, sim)}</b>`}`, right);
+      const right = c == null ? '<span class="w-24 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>' : lock ? lockNote(lock) : buyBtn(`data-up="${u.id}"`, c, u.name);
+      return row(u.id, esc(u.name), `${u.show(l, sim)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${u.show(l + 1, sim)}</b>`}`, right, pips(l, u.max));
     });
     if (tab === 'menu') rows = rows.concat(DISHES.map((d) => sim.has(d.id)
-      ? row(esc(d.name), `Đang bán, ${sim.sidePrice(d.id)} xu/phần`, '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>')
-      : row('Món mới: ' + esc(d.name), `Thêm máy ${esc(d.name.toLowerCase())}, khách ngồi ăn sẽ gọi thêm, mang tới bàn để bán`, sim.dishLocked(d.id) ? lockNote(sim.dishLocked(d.id)) : buyBtn(`data-dish="${d.id}"`, d.cost, d.name))));
+      ? row(d.id, esc(d.name), `${sim.sidePrice(d.id)} xu/phần`, '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>')
+      : row(d.id, esc(d.name) + ' <span class="ml-1 rounded-full bg-brand px-2 py-0.5 text-[10px] text-white align-middle">MỚI</span>', `${Math.round(d.price * sim.mult)} xu/phần`, sim.dishLocked(d.id) ? lockNote(sim.dishLocked(d.id)) : buyBtn(`data-dish="${d.id}"`, d.cost, d.name))));
     body = `<ul>${rows.join('')}</ul>`;
   }
-  const stars = sim.stars.toFixed(1);
-  openSheet('up', 'Nâng cấp', `
-    <div class="rounded-2xl bg-[#3a2018] px-3 py-2 text-sm text-white"><b>Tiệm cấp ${sim.shopLv}</b>${sim.shopNext ? ` · mở thêm ${sim.shopNext} ô nữa (bàn, máy, nhân viên, món mới…) để lên cấp ${sim.shopLv + 1}.<br><span class="text-[#ffd98a]">Cấp ${sim.shopLv + 1} mở khoá: ${esc([...new Set(sim.nextUnlocks().map((q) => q.name))].join(', '))} và nâng cấp cao hơn</span>` : ' · cấp cao nhất'}</div>
-    <div class="mt-2 rounded-2xl bg-[#f3e2c6] px-3 py-2 text-sm text-[#3a2018]"><b>${stars} sao</b> · ${advice()}</div>
+  const adv = advice(); const n = sim.shopNext; const goalN = n ? SHOP_LV[sim.shopLv] - SHOP_LV[sim.shopLv - 1] : 1; const done = n ? goalN - n : 1;
+  openSheet('up', `Cấp ${sim.shopLv}`, `
+    ${n ? `<div class="flex items-center gap-2 text-sm font-semibold text-[#3a2018]"><div class="flex-1 h-2.5 rounded-full bg-[#ecd9bc] overflow-hidden" role="progressbar" aria-label="Lên cấp tiệm" aria-valuemin="0" aria-valuemax="${goalN}" aria-valuenow="${done}"><div class="h-full bg-brand" style="width:${done / goalN * 100}%"></div></div>còn ${n} ô</div>` : ''}
+    ${adv ? `<button data-tab="${adv[0]}" class="mt-2 w-full flex items-center gap-2 rounded-xl bg-[#f3e2c6] px-3 py-1.5 text-sm font-semibold text-[#3a2018]">${icon(adv[0], 'w-6 h-6')}${adv[1]}</button>` : ''}
     <div role="tablist" class="mt-3 -mx-5 px-5 flex gap-2 overflow-x-auto pb-1">${tabs}</div>
     <div class="mt-1">${body}</div>`);
 }
@@ -173,7 +161,7 @@ $('sheetBody').addEventListener('click', async (e) => {
   const act = b.dataset.act;
   if (act === 'close') closeSheet();
   if (act === 'branch') {
-    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Bấm lần nữa: bỏ tiệm này, mở chi nhánh mới'; return; }
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Bấm lần nữa để chắc chắn'; return; }
     load(sim.branchSave()); closeSheet(); sync();
   }
   if (act === 'sound') { setSound(!soundOn()); b.textContent = soundOn() ? 'Tắt âm thanh' : 'Bật âm thanh'; }

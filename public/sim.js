@@ -84,31 +84,31 @@ export const INSIDE = { paint: 5, lamp: 5, plants: 4, music: 6 };
 export const OUTSIDE = { sign: 0.15, flowers: 0.1, lights: 0.1, flyer: 0.15, lot: 0.12 };
 const LOT_BASE = 0.25; // có bãi giữ xe: thêm 25% khách
 
-export const TABS = [['kitchen', 'Bếp'], ['menu', 'Thực đơn'], ['staff', 'Nhân viên'], ['inside', 'Nội thất'], ['outside', 'Ngoại thất'], ['branch', 'Chi nhánh']];
-const vui = (id) => (l) => (l ? `khách vui hơn +${l * INSIDE[id]}` : 'chưa có');
-const dong = (id) => (l) => (l ? `thêm ${Math.round(l * OUTSIDE[id] * 100)}% khách` : 'chưa có');
+export const TABS = [['kitchen', 'Bếp'], ['menu', 'Món'], ['staff', 'Người'], ['inside', 'Trong'], ['outside', 'Ngoài'], ['branch', 'Chi nhánh']];
+const vui = (id) => (l) => (l ? `vui +${l * INSIDE[id]}` : '—');
+const dong = (id) => (l) => (l ? `khách +${Math.round(l * OUTSIDE[id] * 100)}%` : '—');
 export const UPGRADES = [
-  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào khoẻ hơn', max: 6, base: 80, k: 1.85, show: (l, s) => `${(MIX_T * (s && s.mill ? 0.8 : 1) * 0.85 ** l).toFixed(2)} giây/bột${l >= MIX_CAP && !(s && s.mill) ? ' (bột mua sẵn chỉ tới đây)' : ''}` },
-  { id: 'prepSpd', tab: 'kitchen', name: 'Bàn topping rộng hơn', max: 6, base: 100, k: 1.85, show: (l) => `phủ nhanh hơn ${l * 18}%` },
-  { id: 'oven', tab: 'kitchen', name: 'Lò nóng hơn', max: 8, base: 120, k: 1.8, show: (l) => `${ovenT(l).toFixed(1)} giây/bánh` },
-  { id: 'farmSpd', tab: 'kitchen', name: 'Phân bón cho ruộng', need: 'farm', max: 5, base: 300, k: 1.9, show: (l) => `lúa lớn nhanh hơn ${l * 25}%` },
-  { id: 'sideAuto', tab: 'kitchen', name: 'Máy món phụ tự động', need: 'drink', max: 1, base: 1200, k: 1, show: (l) => (l ? 'tự làm, không cần người đứng' : 'phải có người đứng ở máy') },
-  { id: 'machine', tab: 'kitchen', name: 'Máy món phụ nhanh hơn', need: 'drink', max: 5, base: 250, k: 1.9, show: (l) => `nhanh hơn ${l * 25}%` },
-  { id: 'price', tab: 'menu', name: 'Công thức pizza', max: 15, base: 90, k: 1.6, show: (l, s) => `${RECIPES[tierOf(l)]}, ${s.priceAt(l)} xu` },
-  { id: 'side', tab: 'menu', name: 'Món phụ ngon hơn', need: 'drink', max: 6, base: 300, k: 1.9, show: (l) => `giá món phụ +${l * 25}%` },
-  { id: 'cap', tab: 'staff', name: 'Bưng nhiều hơn', max: 8, base: 60, k: 1.8, show: (l) => `bạn bưng ${4 + 2 * l} món` },
-  { id: 'speed', tab: 'staff', name: 'Đi nhanh hơn', max: 6, base: 80, k: 1.9, show: (l) => `bạn đi nhanh +${l * 8}%` },
-  { id: 'staff', tab: 'staff', name: 'Đào tạo nhân viên', max: 8, base: 160, k: 1.8, show: (l) => `bưng ${3 + l}, nhanh +${l * 8}%` },
-  { id: 'scooter', tab: 'staff', name: 'Xe giao nhanh hơn', need: 'delivery', max: 6, base: 400, k: 1.8, show: (l) => `${Math.round(tripT(l))} giây/chuyến` },
-  { id: 'paint', tab: 'inside', name: 'Sơn lại tường', max: 3, base: 150, k: 3, show: vui('paint') },
+  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào', max: 6, base: 80, k: 1.85, show: (l, s) => `${(MIX_T * (s && s.mill ? 0.8 : 1) * 0.85 ** l).toFixed(2)}s/bột` },
+  { id: 'prepSpd', tab: 'kitchen', name: 'Bàn topping', max: 6, base: 100, k: 1.85, show: (l) => `+${l * 18}%` },
+  { id: 'oven', tab: 'kitchen', name: 'Lò nướng', max: 8, base: 120, k: 1.8, show: (l) => `${ovenT(l).toFixed(1)}s/bánh` },
+  { id: 'farmSpd', tab: 'kitchen', name: 'Phân bón', need: 'farm', max: 5, base: 300, k: 1.9, show: (l) => `+${l * 25}%` },
+  { id: 'sideAuto', tab: 'kitchen', name: 'Máy tự động', need: 'drink', max: 1, base: 1200, k: 1, show: (l) => (l ? 'tự làm' : 'cần người đứng') },
+  { id: 'machine', tab: 'kitchen', name: 'Máy món phụ', need: 'drink', max: 5, base: 250, k: 1.9, show: (l) => `+${l * 25}%` },
+  { id: 'price', tab: 'menu', name: 'Công thức pizza', max: 15, base: 90, k: 1.6, show: (l, s) => `${RECIPES[tierOf(l)].replace('Pizza c', 'C').replace('Pizza p', 'P').replace('Pizza x', 'X').replace('Pizza h', 'H').replace('Pizza t', 'T')} ${s.priceAt(l)}` },
+  { id: 'side', tab: 'menu', name: 'Món phụ ngon', need: 'drink', max: 6, base: 300, k: 1.9, show: (l) => `giá +${l * 25}%` },
+  { id: 'cap', tab: 'staff', name: 'Bưng nhiều', max: 8, base: 60, k: 1.8, show: (l) => `${4 + 2 * l} món` },
+  { id: 'speed', tab: 'staff', name: 'Chạy nhanh', max: 6, base: 80, k: 1.9, show: (l) => `+${l * 8}%` },
+  { id: 'staff', tab: 'staff', name: 'Đào tạo', max: 8, base: 160, k: 1.8, show: (l) => `${3 + l} món, +${l * 8}%` },
+  { id: 'scooter', tab: 'staff', name: 'Xe giao', need: 'delivery', max: 6, base: 400, k: 1.8, show: (l) => `${Math.round(tripT(l))}s/chuyến` },
+  { id: 'paint', tab: 'inside', name: 'Sơn tường', max: 3, base: 150, k: 3, show: vui('paint') },
   { id: 'lamp', tab: 'inside', name: 'Đèn treo', max: 3, base: 250, k: 3, show: vui('lamp') },
   { id: 'plants', tab: 'inside', name: 'Cây cảnh', max: 3, base: 120, k: 3, show: vui('plants') },
   { id: 'music', tab: 'inside', name: 'Loa nhạc', max: 3, base: 400, k: 3, show: vui('music') },
   { id: 'sign', tab: 'outside', name: 'Biển hiệu', max: 3, base: 200, k: 3, show: dong('sign') },
   { id: 'flowers', tab: 'outside', name: 'Bồn hoa', max: 3, base: 150, k: 3, show: dong('flowers') },
   { id: 'lights', tab: 'outside', name: 'Đèn đường', max: 3, base: 350, k: 3, show: dong('lights') },
-  { id: 'flyer', tab: 'outside', name: 'Người phát tờ rơi', max: 4, base: 300, k: 2.6, show: dong('flyer') },
-  { id: 'lot', tab: 'outside', name: 'Mở rộng bãi đỗ', need: 'parking', max: 3, base: 800, k: 2.5, show: (l) => `${6 + 6 * l} chỗ đỗ, thêm ${Math.round((LOT_BASE + l * OUTSIDE.lot) * 100)}% khách` },
+  { id: 'flyer', tab: 'outside', name: 'Tờ rơi', max: 4, base: 300, k: 2.6, show: dong('flyer') },
+  { id: 'lot', tab: 'outside', name: 'Bãi đỗ', need: 'parking', max: 3, base: 800, k: 2.5, show: (l) => `${6 + 6 * l} chỗ` },
 ];
 const UP = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 
@@ -848,16 +848,16 @@ export class Sim {
   }
   // Mục tiêu kế tiếp sau phần hướng dẫn: luôn nói rõ cần làm gì để tiệm lên cấp
   goal() {
-    const lvl = this.shopNext ? `Tiệm cấp ${this.shopLv} · mở thêm ${this.shopNext} ô nữa để lên cấp ${this.shopLv + 1}\n` : `Tiệm cấp ${this.shopLv} (cao nhất)\n`;
+    const lvl = this.shopNext ? `Cấp ${this.shopLv} · còn ${this.shopNext} ô lên cấp ${this.shopLv + 1}\n` : `Cấp ${this.shopLv} (tối đa)\n`;
     const pad = this.openPads().map((q) => ({ q, left: q.cost - (this.paid[q.id] || 0) })).sort((a, b) => a.left - b.left)[0];
     const dish = DISHES.filter((d) => !this.has(d.id) && !this.dishLocked(d.id)).sort((a, b) => a.cost - b.cost)[0];
     if (pad && (!dish || pad.left <= dish.cost)) {
-      return this.money >= pad.left ? { text: lvl + `Đứng lên ô ${pad.q.name} để mở`, x: pad.q.at[0], z: pad.q.at[1] }
-        : { text: lvl + `Kiếm thêm ${pad.left - this.money} xu để mở ${pad.q.name}` };
+      return this.money >= pad.left ? { text: lvl + `Mở ${pad.q.name}`, x: pad.q.at[0], z: pad.q.at[1] }
+        : { text: lvl + `Cần ${pad.left - this.money} xu → ${pad.q.name}` };
     }
-    if (dish) return { text: lvl + (this.money >= dish.cost ? `Mua món ${dish.name} trong Nâng cấp → Thực đơn` : `Kiếm thêm ${dish.cost - this.money} xu để mua món ${dish.name}`) };
+    if (dish) return { text: lvl + (this.money >= dish.cost ? `Mua ${dish.name} (mục Món)` : `Cần ${dish.cost - this.money} xu → ${dish.name}`) };
     const up = UPGRADES.filter((u) => !this.upLocked(u.id) && this.upCost(u.id) != null).sort((a, b) => this.upCost(a.id) - this.upCost(b.id))[0];
-    return { text: lvl + (up ? `Đã mở hết ô, nâng cấp tiếp: ${up.name} (${this.upCost(up.id)} xu)` : 'Đã nâng hết! Mở chi nhánh mới trong Nâng cấp → Chi nhánh') };
+    return { text: lvl + (up ? `Nâng ${up.name}` : 'Mở chi nhánh mới') };
   }
 
   hint() {
