@@ -227,14 +227,23 @@ export const FORKS = {
   4: { name: 'Nhân sự', A: ['Chuyên môn sâu', 'Nhân viên làm đúng việc của mình nhanh hơn 50%'], B: ['Nhân viên đa năng', 'Thu ngân rảnh thì ra dọn bàn, nông dân rảnh thì phụ bưng bánh'] },
 };
 export const forkCost = (lv) => 800 * lv;
-// Cây kỹ năng chuỗi: mua bằng Điểm Thương Hiệu, giữ mãi
+// Cây kỹ năng chuỗi: mua bằng Điểm Thương Hiệu, giữ mãi. grp = nhánh nhỏ trên giao diện (META_GROUPS),
+// branch = cần mở bao nhiêu chi nhánh, req = cần có kỹ năng khác trước. Chỉ thêm id mới, không đổi id cũ (bản lưu).
+export const META_GROUPS = [['open', 'Mở đầu'], ['ops', 'Vận hành'], ['brand', 'Thương hiệu'], ['chain', 'Chuỗi']];
 export const META = [
-  { id: 'start', name: 'Khởi nghiệp thuận lợi', max: 3, cost: [3, 5, 8], show: (l) => (l ? `chi nhánh mới có sẵn ${[100, 600, 1500, 3000][l]} xu${l >= 3 ? ' và 1 Thu ngân' : ''}` : 'bắt đầu với 100 xu') },
-  { id: 'arm', name: 'Tay khoẻ bẩm sinh', max: 5, cost: [2, 4, 6, 9, 12], show: (l) => `bạn bưng sẵn ${4 + 2 * l} món` },
-  { id: 'recipe', name: 'Giữ công thức tủ', max: 1, cost: [6], show: (l) => (l ? 'chi nhánh mới giữ 1 cấp Công thức' : 'Công thức về cấp 0') },
-  { id: 'elite', name: 'Nhân sự tinh nhuệ', max: 1, cost: [8], show: (l) => (l ? 'chi nhánh mới có sẵn Đào tạo nhân viên cấp 2' : 'nhân viên mới chưa đào tạo') },
-  { id: 'chain', name: 'Quản lý chuỗi', max: 1, cost: [10], branch: 2, show: (l) => (l ? 'mỗi chi nhánh cũ gửi về 10% thu nhập' : 'chi nhánh cũ không gửi tiền về') },
+  { id: 'start', grp: 'open', name: 'Khởi nghiệp thuận lợi', max: 3, cost: [3, 5, 8], show: (l) => (l ? `chi nhánh mới có sẵn ${[100, 600, 1500, 3000][l]} xu${l >= 3 ? ' và 1 Thu ngân' : ''}` : 'bắt đầu với 100 xu') },
+  { id: 'arm', grp: 'ops', name: 'Tay khoẻ bẩm sinh', max: 5, cost: [2, 4, 6, 9, 12], show: (l) => `bạn bưng sẵn ${4 + 2 * l} món` },
+  { id: 'recipe', grp: 'open', name: 'Giữ công thức tủ', max: 1, cost: [6], show: (l) => (l ? 'chi nhánh mới giữ 1 cấp Công thức' : 'Công thức về cấp 0') },
+  { id: 'elite', grp: 'ops', name: 'Nhân sự tinh nhuệ', max: 1, cost: [8], show: (l) => (l ? 'chi nhánh mới có sẵn Đào tạo nhân viên cấp 2' : 'nhân viên mới chưa đào tạo') },
+  { id: 'chain', grp: 'chain', name: 'Quản lý chuỗi', max: 1, cost: [10], branch: 2, show: (l) => (l ? 'mỗi chi nhánh cũ gửi về 10% thu nhập' : 'chi nhánh cũ không gửi tiền về') },
+  { id: 'book', grp: 'open', name: 'Sổ tay chi nhánh', max: 1, cost: [6], show: (l) => (l ? 'chi nhánh mới có sẵn Máy nhào (Đồi thông: Lò sưởi)' : 'chi nhánh mới chưa có ô nào') },
+  { id: 'steady', grp: 'ops', name: 'Bếp ổn định', max: 2, cost: [4, 7], show: (l) => (l ? `sự cố thưa hơn ${30 * l}%` : 'sự cố như thường') },
+  { id: 'fixer', grp: 'ops', name: 'Thợ sửa lành nghề', max: 1, cost: [4], show: (l) => (l ? 'sửa sự cố trong 1 giây, thưởng sửa +50%' : 'đứng 2 giây để sửa') },
+  { id: 'regular', grp: 'brand', name: 'Khách quen', max: 3, cost: [3, 5, 8], show: (l) => (l ? `khách vào vui sẵn +${3 * l}` : 'khách vào vui như thường') },
+  { id: 'patient', grp: 'brand', name: 'Tiếng lành đồn xa', max: 2, cost: [4, 7], show: (l) => (l ? `khách chờ bớt bực ${15 * l}%` : 'khách chờ lâu thì bực') },
+  { id: 'logist', grp: 'chain', name: 'Hậu cần tốt', max: 2, cost: [8, 12], req: 'chain', show: (l) => `chi nhánh cũ gửi về ${10 + 5 * l}% thu nhập` },
 ];
+export const BOOK_PAD = (map) => (map === 4 ? 'heater' : 'mixerAuto'); // ô Sổ tay chi nhánh mở sẵn
 export const WEATHER = { normal: 'Trời đẹp', sun: 'Nắng đẹp: khách đông hơn 25%', rain: 'Trời mưa: ít khách ngồi ăn, đơn giao gấp đôi, phí ship +30%' };
 const FAULTS = {
   pipe: { name: 'Ống bột bị nghẹt', at: [-8.3, -3.5], need: 'mixerAuto' },
@@ -324,7 +333,7 @@ export class Sim {
     this.crops = {}; for (const [k, v] of Object.entries(s.farmPlotTypes || {})) if (CROPS[v] && FIELD_Z[k] != null) this.crops[k] = v;
     this.time = 0; this.events = []; this.nextId = 1; this.rateAcc = 0; this.rateT = 0; this.chainAcc = 0; this.star5T = 0; this.checkT = 0;
     // Sự kiện trên bản đồ (không lưu): đoàn khách/đơn tiệc, nhà phê bình, sự cố, thời tiết, buff "lên báo"
-    this.party = null; this.partyT = 200; this.criticT = 140; this.critic = false; this.fault = null; this.faultT = 250;
+    this.party = null; this.partyT = 200; this.criticT = 140; this.critic = false; this.fault = null; this.faultT = 250 * (1 + 0.3 * this.metaLv('steady'));
     this.weather = 'normal'; this.weatherT = 110; this.press = 0;
     this.stat = { made: 0, sold: 0, makeRate: 0, sellRate: 0, lost: 0 };
     this.rush = 0; this.rushT = 150;
@@ -373,13 +382,13 @@ export class Sim {
   fork(l) { return this.forks[l] || null; }
   metaLv(id) { return this.meta[id] || 0; }
   hasAch(id) { return this.ach.has(id); }
-  get chainRate() { return this.metaLv('chain') ? 0.1 * this.chain.reduce((a, b) => a + b, 0) : 0; } // xu/giây từ chi nhánh cũ
+  get chainRate() { return this.metaLv('chain') ? (0.1 + 0.05 * this.metaLv('logist')) * this.chain.reduce((a, b) => a + b, 0) : 0; } // xu/giây từ chi nhánh cũ
   priceAt(l) { return Math.round((BASE_PRICE + 2 * l) * this.mult * (this.fork(2) === 'A' ? 1.25 : 1)); }
   get price() { return this.priceAt(this.lv('price')); }
   get tier() { return tierOf(this.lv('price')); }
   sidePrice(id) { return Math.round(DISH[id].price * (1 + 0.25 * this.lv('side')) * this.mult * (this.hasAch('side') ? 1.05 : 1)); }
   get stars() { return 1 + this.rating * 0.04; }
-  get moodBase() { return MOOD0 + Object.entries(INSIDE).reduce((s, [id, v]) => s + this.lv(id) * v, 0) + (this.fork(2) === 'A' ? 10 : 0) - (this.chilly ? 15 : 0) + (this.map === 4 && this.fork(2) === 'A' ? 5 : 0); }
+  get moodBase() { return MOOD0 + Object.entries(INSIDE).reduce((s, [id, v]) => s + this.lv(id) * v, 0) + (this.fork(2) === 'A' ? 10 : 0) - (this.chilly ? 15 : 0) + (this.map === 4 && this.fork(2) === 'A' ? 5 : 0) + 3 * this.metaLv('regular'); }
   get tipMult() { return (this.fork(3) === 'A' ? 1.35 : 1) * (this.hasAch('star5') ? 1.05 : 1) * (this.press > 0 ? 1.3 : 1) * (this.night ? 1.5 + 0.1 * this.lv('neon') : 1); }
   ovenAt(l) { const f = this.fork(2); return ovenT(l) * (f === 'A' ? 1.25 : f === 'B' ? 1 / 1.8 : 1); }
   get ovenTime() { return this.ovenAt(this.lv('oven')); }
@@ -522,7 +531,8 @@ export class Sim {
   get brandCap() { return Math.floor(Math.sqrt(2 * this.branchGoal / 1500)) + 4; }
   get brandGain() { return Math.min(this.brandRaw, this.brandCap); }
   metaCost(id) { const m = META.find((q) => q.id === id); const l = this.metaLv(id); return m && l < m.max ? m.cost[l] : null; }
-  metaLocked(id) { const m = META.find((q) => q.id === id); return m && m.branch && this.branch < m.branch ? m.branch : null; }
+  // Còn khoá: số chi nhánh cần mở (number) hoặc id kỹ năng cần có trước (string); null = mua được
+  metaLocked(id) { const m = META.find((q) => q.id === id); return !m ? null : m.branch && this.branch < m.branch ? m.branch : m.req && !this.metaLv(m.req) ? m.req : null; }
   buyMeta(id) {
     const c = this.metaCost(id); if (c == null || this.points < c || this.metaLocked(id)) return false;
     this.points -= c; this.meta[id] = this.metaLv(id) + 1; this.emit('upgrade', { id: 'meta' });
@@ -552,7 +562,7 @@ export class Sim {
     const up = {}; if (this.metaLv('recipe')) up.price = 1; if (this.metaLv('elite')) up.staff = 2;
     return {
       ...newSave(), name: this.name, money: [100, 600, 1500, 3000][st], earned: this.earned, served: this.served, cleaned: this.cleaned, tut: 7, branch: this.branch + 1, map: (this.map + 1) % MAPS.length,
-      unlocked: st >= 3 ? ['cashier'] : [], up, shopLv: 1, life: { ...this.life }, achievements: [...this.ach], meta: { ...this.meta },
+      unlocked: [...(st >= 3 ? ['cashier'] : []), ...(this.metaLv('book') ? [BOOK_PAD((this.map + 1) % MAPS.length)] : [])], up, shopLv: 1, life: { ...this.life }, achievements: [...this.ach], meta: { ...this.meta },
       branchSkillPoints: this.points + this.brandGain, chain: [...this.chain, Math.round(this.rate * 100) / 100],
     };
   }
@@ -1175,7 +1185,7 @@ export class Sim {
     for (const c of this.queue) {
       c.wait += dt;
       // Đoàn khách du lịch kiên nhẫn hơn; nhà phê bình khắt khe (chờ ít hơn 25%)
-      if (c.wait > (c.critic ? 6 : c.party ? 30 : 8) && !c.got) c.mood -= dt * 1.5 * slow * (c.vip ? 1.8 : c.critic ? 1.33 : c.party ? 0.4 : 1);
+      if (c.wait > (c.critic ? 6 : c.party ? 30 : 8) && !c.got) c.mood -= dt * 1.5 * slow * (c.vip ? 1.8 : c.critic ? 1.33 : c.party ? 0.4 : 1) * (1 - 0.15 * this.metaLv('patient'));
       if (c.noSeat) c.mood -= dt * 3 * slow;
       c.mood = Math.max(0, c.mood);
       if (c.mood <= 0 && !c.got) {
@@ -1305,6 +1315,7 @@ export class Sim {
     return c;
   }
   get maxOrders() { return this.fork(3) === 'B' ? 5 : 3; }
+  get fixTime() { return this.metaLv('fixer') ? 1 : 2; } // giây đứng trong vòng để sửa sự cố
   isFault(k) { return !!this.fault && this.fault.k === k; }
   get faultInfo() { return this.fault ? { ...FAULTS[this.fault.k], ...this.fault } : null; }
 
@@ -1349,7 +1360,7 @@ export class Sim {
     if (this.press > 0 && (this.press -= dt) <= 0) this.emit('pressEnd', {});
     // Sự cố nhẹ: người chơi đứng vào vòng tròn 2 giây để sửa, bỏ mặc 60 giây thì tự hết (không có thưởng)
     if (!this.fault && lvOk && (this.faultT -= dt) <= 0) {
-      this.faultT = 240 + Math.random() * 60;
+      this.faultT = (240 + Math.random() * 60) * (1 + 0.3 * this.metaLv('steady'));
       const ks = Object.keys(FAULTS).filter((k) => !FAULTS[k].need || this.has(FAULTS[k].need));
       const k = ks[Math.floor(Math.random() * ks.length)];
       this.fault = { k, x: FAULTS[k].at[0], z: FAULTS[k].at[1], t: 0, life: 60 };
@@ -1357,8 +1368,8 @@ export class Sim {
     } else if (this.fault) {
       const f = this.fault; const p = this.player;
       if (dist(p.x, p.z, f.x, f.z) < 1.1) f.t += dt; else f.t = Math.max(0, f.t - dt);
-      if (f.t >= 2) {
-        const v = Math.round((15 + 15 * this.shopLv) * this.mult);
+      if (f.t >= this.fixTime) {
+        const v = Math.round((15 + 15 * this.shopLv) * this.mult * (this.metaLv('fixer') ? 1.5 : 1));
         this.fault = null; this.count('fix'); this.reward(v, 'Sửa xong: ' + FAULTS[f.k].name);
         this.emit('fixed', { x: f.x, z: f.z, v });
       } else if ((f.life -= dt) <= 0) { this.fault = null; this.emit('fixAuto', {}); }

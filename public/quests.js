@@ -1,6 +1,6 @@
 // Giao diện phần mở rộng: nhiệm vụ, thành tích, chuyên môn hoá, điều kiện lên cấp, chi nhánh + cây kỹ năng chuỗi.
 // Chỉ dựng HTML từ trạng thái Sim; app.js lo mở bảng và bắt sự kiện bấm.
-import { ACHIEVEMENTS, BADGES, FORKS, META, WEATHER, forkCost, branchName, MAPS, CROPS, INGS, ING_IDS, PORTION, RACK_MAX, SKUS, RECIPES } from './sim.js';
+import { ACHIEVEMENTS, BADGES, FORKS, META, META_GROUPS, WEATHER, forkCost, branchName, MAPS, CROPS, INGS, ING_IDS, PORTION, RACK_MAX, SKUS, RECIPES } from './sim.js';
 import { coin } from './icons.js';
 
 export const fmt = (n) => (n < 10000 ? String(n) : n < 1e6 ? (Math.floor(n / 100) / 10).toLocaleString('vi') + 'K' : (Math.floor(n / 1e4) / 100).toLocaleString('vi') + 'M');
@@ -98,14 +98,16 @@ export function branchBody(sim) {
     { text: `Đạt ${sim.branchStars.toFixed(1)} sao`, cur: st, need: sim.branchStars, ok: st >= sim.branchStars, star: true },
   ];
   const card = (bg, fg, title, items) => `<div class="rounded-xl ${bg} p-3 ${fg}"><p class="font-bold">${title}</p><p class="text-sm">${items}</p></div>`;
-  const meta = META.map((m) => {
+  const metaRow = (m) => {
     const l = sim.metaLv(m.id); const c = sim.metaCost(m.id); const lock = sim.metaLocked(m.id);
     const right = c == null ? '<span class="w-20 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>'
-      : lock ? `<span class="w-20 shrink-0 text-center text-xs font-semibold text-[#8a6a55]">Sau ${lock} chi nhánh</span>`
+      : lock ? `<span class="w-20 shrink-0 text-center text-xs font-semibold text-[#8a6a55]">${typeof lock === 'number' ? `Sau ${lock} chi nhánh` : `Cần ${esc(META.find((q) => q.id === lock).name)}`}</span>`
         : `<button data-meta="${m.id}" ${sim.points < c ? 'disabled' : ''} class="w-20 h-11 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-[#b4527a] text-white font-bold disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(m.name)}, ${c} điểm">${ic('brand', 'w-4 h-4')}${c}</button>`;
     return `<li class="flex items-center gap-3 py-2 border-b border-[#ecd9bc] last:border-0"><div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018] leading-tight">${esc(m.name)} ${m.max > 1 ? `<span class="text-xs text-[#7a5f4c]">${l}/${m.max}</span>` : ''}</p>
       <p class="text-sm text-[#7a5f4c]">${esc(m.show(l))}${c == null ? '' : ` → <b class="text-[#2f7a3f]">${esc(m.show(l + 1))}</b>`}</p></div>${right}</li>`;
-  }).join('');
+  };
+  // Cây kỹ năng chia 4 nhánh nhỏ để đọc nhanh
+  const meta = META_GROUPS.map(([g, name]) => `<li class="pt-3 text-xs font-bold uppercase text-[#8a6a55]">${esc(name)}</li>${META.filter((m) => m.grp === g).map(metaRow).join('')}`).join('');
   const chain = sim.chainRate > 0 ? `<p class="mt-1 text-sm text-[#7a5f4c]">Chi nhánh cũ đang gửi về ~${fmt(Math.round(sim.chainRate * 60))} xu/phút</p>` : '';
   return `<div class="flex items-center gap-3">${ic('brand', 'w-12 h-12')}<div><p class="font-bold text-[#3a2018]">${esc(branchName(sim.branch, sim.map))} → ${esc(branchName(sim.branch + 1, (sim.map + 1) % MAPS.length))}</p><p class="text-sm text-[#7a5f4c]">Chơi lại từ đầu, giá ×${m2}</p></div></div>
     <p class="mt-2 rounded-xl bg-[#e8f3fb] px-3 py-2 text-sm text-[#1f4e75]"><b>Bản đồ kế tiếp – ${esc(MAPS[(sim.map + 1) % MAPS.length].name)}:</b> ${esc(MAPS[(sim.map + 1) % MAPS.length].info)}</p>

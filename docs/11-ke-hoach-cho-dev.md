@@ -113,6 +113,8 @@ Tài liệu này chuyển bộ góp ý gameplay thành việc có thể triển 
 
 ### P1-A. Mở rộng cây kỹ năng chuỗi
 
+> **Đã làm** (xem `docs/07`): thêm 6 kỹ năng (Sổ tay chi nhánh, Bếp ổn định, Thợ sửa lành nghề, Khách quen, Tiếng lành đồn xa, Hậu cần tốt), giao diện chia 4 nhánh. Nhánh Chuỗi chọn hướng tăng tiền gửi về.
+
 **Vấn đề:** Cây kỹ năng mới có 5 kỹ năng, chưa đủ chiều sâu chơi lại.
 
 **Giải pháp:** Thêm 6–8 node, chia 4 nhánh nhỏ, giữ UI đọc nhanh.

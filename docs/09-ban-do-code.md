@@ -31,7 +31,7 @@
 | `CHAPTERS`, `CONTRACTS`, `ACHIEVEMENTS` | Nhiệm vụ chương, hợp đồng ngắn hạn, thành tích |
 | `BIG_CONTRACTS`, `BADGES` | Hợp đồng quản lý ca cuối chi nhánh (có giờ hạn), huy hiệu chi nhánh (lưu ở `badges`, reset khi mở chi nhánh) |
 | `FORKS` | Chuyên môn hoá ở cấp 2, 3, 4 |
-| `META` | Cây kỹ năng chuỗi (Điểm Thương Hiệu) |
+| `META`, `META_GROUPS` | Cây kỹ năng chuỗi (Điểm Thương Hiệu), chia 4 nhánh; `req` = kỹ năng cần có trước, `branch` = số chi nhánh cần mở. `BOOK_PAD` = ô Sổ tay chi nhánh mở sẵn |
 | `MAPS` | 5 bản đồ chi nhánh |
 | `RIDES` | Xe buýt, tàu điện, máy bay (tốc độ, thời gian chờ, số khách, tỉ lệ VIP) |
 | `WALK`, `SIDEWALKS` | Vùng đi được (cột thứ 5 là id ô cần có thì vùng đó mới đi được), vỉa hè |

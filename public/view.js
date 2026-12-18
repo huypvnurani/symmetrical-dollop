@@ -187,7 +187,7 @@ export class View {
       this.scene.add(g);
     }
     const g = this.faultG; g.visible = true; g.position.set(f.x, 0, f.z);
-    g.userData.fill.scale.setScalar(Math.max(0.01, f.t / 2));
+    g.userData.fill.scale.setScalar(Math.max(0.01, Math.min(1, f.t / this.sim.fixTime)));
     g.userData.icon.position.y = 1.7 + Math.abs(Math.sin(t * 4)) * 0.3;
     g.children[0].material.opacity = 0.55 + Math.sin(t * 8) * 0.35;
   }

@@ -14,15 +14,21 @@
 - Màn hình chính hiện "điểm sẽ nhận / trần". Đạt trần thì ô điểm nhấp nháy.
 - Khi tiệm đã nâng hết, nút nâng cấp và tab Chi nhánh có ngôi sao nhấp nháy, nhắc mở chi nhánh mới.
 
-**Cây kỹ năng chuỗi** (mua bằng Điểm Thương Hiệu):
+**Cây kỹ năng chuỗi** (mua bằng Điểm Thương Hiệu), chia 4 nhánh nhỏ (`META_GROUPS`, trường `grp` trong `META`). Chỉ Hậu cần tốt cần mua kỹ năng khác trước (`req`):
 
-| Kỹ năng | Hiệu quả |
-|---|---|
-| Khởi nghiệp thuận lợi (3 cấp) | Chi nhánh mới có sẵn 600 / 1.500 / 3.000 xu, cấp 3 có thêm 1 thu ngân |
-| Tay khoẻ bẩm sinh (5 cấp) | Bưng sẵn 6 / 8 / 10 / 12 / 14 món |
-| Giữ công thức tủ | Chi nhánh mới giữ 1 cấp Công thức |
-| Nhân sự tinh nhuệ | Chi nhánh mới có sẵn Đào tạo nhân viên cấp 2 |
-| Quản lý chuỗi (từ chi nhánh 3) | Mỗi chi nhánh cũ gửi về 10% thu nhập |
+| Nhánh | Kỹ năng | Giá (điểm) | Hiệu quả |
+|---|---|---|---|
+| Mở đầu | Khởi nghiệp thuận lợi (3 cấp) | 3 / 5 / 8 | Chi nhánh mới có sẵn 600 / 1.500 / 3.000 xu, cấp 3 có thêm 1 thu ngân |
+| Mở đầu | Giữ công thức tủ | 6 | Chi nhánh mới giữ 1 cấp Công thức |
+| Mở đầu | Sổ tay chi nhánh | 6 | Chi nhánh mới có sẵn Máy nhào (Đồi thông: Lò sưởi) |
+| Vận hành | Tay khoẻ bẩm sinh (5 cấp) | 2 / 4 / 6 / 9 / 12 | Bưng sẵn 6 / 8 / 10 / 12 / 14 món |
+| Vận hành | Nhân sự tinh nhuệ | 8 | Chi nhánh mới có sẵn Đào tạo nhân viên cấp 2 |
+| Vận hành | Bếp ổn định (2 cấp) | 4 / 7 | Sự cố thưa hơn 30% / 60% |
+| Vận hành | Thợ sửa lành nghề | 4 | Sửa sự cố trong 1 giây thay vì 2, thưởng sửa +50% |
+| Thương hiệu | Khách quen (3 cấp) | 3 / 5 / 8 | Khách vào vui sẵn +3 / +6 / +9 |
+| Thương hiệu | Tiếng lành đồn xa (2 cấp) | 4 / 7 | Khách chờ lâu bớt bực 15% / 30% |
+| Chuỗi | Quản lý chuỗi (từ chi nhánh 3) | 10 | Mỗi chi nhánh cũ gửi về 10% thu nhập |
+| Chuỗi | Hậu cần tốt (2 cấp, cần Quản lý chuỗi) | 8 / 12 | Chi nhánh cũ gửi về 15% / 20% thu nhập |
 
 **5 bản đồ chi nhánh**, đi hết thì lặp lại:
 
