@@ -14,6 +14,7 @@ const MAP = +(process.argv[4] || 0); // bản đồ chi nhánh 0–4
 const sim = new Sim({ ...newSave(), map: MAP });
 const p = sim.player;
 let path = null; let goal = null; let dwell = 0; let soldOut = 0;
+const big = { start: 0, ok: 0, fail: 0 }; let lateAt = null; let lastMood = -1; const moods = [0, 0, 0];
 
 // Bot ra quyết định như người chơi bình thường
 function decide() {
@@ -79,6 +80,10 @@ for (let t = 0; t < MIN * 60; t += DT) {
   for (const u of UPGRADES) { const c = sim.upCost(u.id); const pads = sim.openPads(); if (c && sim.money > c && (!pads.length || c < Math.min(...pads.map((q) => q.cost)) * 0.6)) sim.buyUpgrade(u.id); }
   for (const e of sim.events) if (e.type === 'soldOut') soldOut++;
   for (const e of sim.events) if (e.type === 'shopUp' || e.type === 'partyWin' || e.type === 'partyFail' || e.type === 'press' || e.type === 'achievement') log.push(`${(t / 60).toFixed(1).padStart(5)}' ** ${e.type} ${e.lv || e.name || ''} ★${sim.stars.toFixed(2)}`);
+  for (const e of sim.events) if (e.type === 'bigStart') big.start++; else if (e.type === 'bigFail') big.fail++; else if (e.type === 'reward' && e.what.startsWith('Xong hợp đồng ca')) big.ok++;
+  for (const e of sim.events) if (e.type === 'reward' && e.what.startsWith('Huy hiệu')) log.push(`${(t / 60).toFixed(1).padStart(5)}' ** ${e.what} +${e.v}`);
+  if (sim.lateGame && lateAt == null) { lateAt = t; log.push(`${(t / 60).toFixed(1).padStart(5)}' ** cuối chi nhánh`); }
+  if (sim.rideMood && sim.rideMood.at > lastMood) { lastMood = sim.rideMood.at; moods[sim.rideMood.lv]++; }
   for (const e of sim.events) if (e.type === 'unlock') { log.push(`${(t / 60).toFixed(1).padStart(5)}' ${e.id.padEnd(10)} +${((t - last) / 60).toFixed(1)}'  rate ${sim.rate.toFixed(1)}/s`); last = t; }
   sim.events.length = 0;
   if (sim.served !== lastServed) { lastServed = sim.served; lastServeT = t; }
@@ -90,6 +95,7 @@ for (let t = 0; t < MIN * 60; t += DT) {
 }
 wall = performance.now() - wall;
 console.log(log.join('\n'));
+console.log('hợp đồng ca:', big, 'huy hiệu:', [...sim.badges], 'mức khách ở trạm (vắng/vừa/đông):', moods);
 console.log({ map: sim.map, soldOut, stock: ING_IDS.map((i) => sim.stock(i)), crops: sim.crops, truck: sim.truck && sim.truck.state, shopLv: sim.shopLv, stars: +sim.stars.toFixed(2), chapter: sim.quest.ch, bs: sim.bs, branchReady: sim.branchReady, brandGain: sim.brandGain, served: sim.served, earned: sim.earned, money: sim.money, up: sim.up, rate: sim.rate, maxGapGiay: +maxGap.toFixed(1), msMoiPhutChoi: Math.round(wall / MIN) });
 
 // Bản lưu phải vừa giới hạn 4000 ký tự của Firestore (firestore.rules)

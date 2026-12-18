@@ -194,6 +194,22 @@ const CONTRACTS = [
   { k: 'sold', n: 25 }, { k: 'sold', n: 40 }, { k: 'cleaned', n: 15 }, { k: 'made', n: 40 },
   { k: 'sku', n: 20 }, { k: 'side', n: 8, need: 'drink' }, { k: 'fast', n: 5, need: 'delivery' }, { k: 'deliv', n: 6, need: 'delivery' }, { k: 'vip', n: 3 },
 ];
+// Hợp đồng quản lý ca: chỉ có ở cuối chi nhánh (`lateGame`), thế chỗ 1 hợp đồng thường, có giờ hạn.
+// Loại đếm (n): đạt n lần trong `ttl` giây. Loại giữ (hold): giữ điều kiện liên tục `hold` giây, đứt thì đếm lại.
+export const BIG_CONTRACTS = [
+  { k: 'vip', n: 8, ttl: 240, text: (n) => `Phục vụ ${n} khách VIP` },
+  { k: 'fast', n: 8, ttl: 240, need: 'delivery', text: (n) => `Giao ${n} đơn trong 40 giây đầu` },
+  { k: 'star', hold: 90, ttl: 240, text: () => 'Giữ từ 4,8 sao liên tục 90 giây' },
+  { k: 'stock', hold: 180, ttl: 240, text: () => 'Không để hết hàng loại bánh nào 3 phút' },
+];
+const BIG_COOL = [90, 60]; // nghỉ bao lâu trước hợp đồng ca kế tiếp: [sau khi xong, sau khi trượt]
+// Huy hiệu chi nhánh: tuỳ chọn, mỗi cái thưởng xu 1 lần, làm lại ở chi nhánh mới. Không cộng Điểm Thương Hiệu.
+export const BADGES = [
+  { id: 'stock', name: 'Tủ đệm đầy ắp', desc: 'Không để hết hàng loại bánh nào 3 phút liền', need: 'rack' },
+  { id: 'party', name: 'Đón đoàn trọn vẹn', desc: 'Phục vụ kịp 1 đoàn khách, du thuyền hoặc đơn tiệc' },
+  { id: 'critic', name: 'Được báo khen', desc: 'Làm 1 nhà phê bình hài lòng' },
+];
+const STOCK_HOLD = 180;
 // Thành tích vĩnh viễn: giữ qua mọi chi nhánh, mỗi cái cộng 1 buff nhỏ
 export const ACHIEVEMENTS = [
   { id: 'chef', name: 'Đầu bếp chăm chỉ', k: 'made', n: 500, buff: '+3% tốc độ làm việc của bạn' },
@@ -280,6 +296,7 @@ export const newSave = () => ({
   v: 3, name: '', money: 0, earned: 0, earnedHere: 0, served: 0, cleaned: 0, rate: 0, tut: 0, rating: 60, branch: 0, unlocked: [], paid: {}, up: {}, at: 0,
   // v3: cấp tiệm lưu riêng (null = bản cũ, tính lại theo số ô để không bị hạ cấp), bộ đếm, nhiệm vụ, thành tích, chuyên môn, điểm thương hiệu
   shopLv: null, bs: null, life: null, quest: null, contracts: null, achievements: [], techForkChoices: {}, branchSkillPoints: 0, meta: {}, chain: [],
+  badges: [], // huy hiệu của chi nhánh đang chơi
 });
 
 export class Sim {
@@ -300,6 +317,9 @@ export class Sim {
     this.points = Math.max(0, s.branchSkillPoints | 0); this.meta = { ...(s.meta || {}) }; this.chain = (s.chain || []).filter((v) => v > 0);
     this.quest = s.quest && CHAPTERS[s.quest.ch] !== undefined ? { ch: s.quest.ch, base: { ...s.quest.base } } : s.quest && s.quest.ch >= CHAPTERS.length ? { ch: CHAPTERS.length, base: {} } : { ch: 0, base: this.snap() };
     this.contracts = Array.isArray(s.contracts) ? s.contracts.filter((c) => STAT_NAME[c.k]).slice(0, 2) : [];
+    this.badges = new Set((Array.isArray(s.badges) ? s.badges : []).filter((id) => BADGES.some((b) => b.id === id)));
+    // Hợp đồng ca (không lưu: tải lại thì mất hợp đồng đang chạy), đồng hồ không hết hàng, mức khách ghé trạm
+    this.big = null; this.bigT = 30; this.stockT = 0; this.rideMood = null;
     this.map = s.map != null ? clamp(s.map | 0, 0, MAPS.length - 1) : s.branch ? OLD_MAP[s.branch % 4] : 0;
     this.crops = {}; for (const [k, v] of Object.entries(s.farmPlotTypes || {})) if (CROPS[v] && FIELD_Z[k] != null) this.crops[k] = v;
     this.time = 0; this.events = []; this.nextId = 1; this.rateAcc = 0; this.rateT = 0; this.chainAcc = 0; this.star5T = 0; this.checkT = 0;
@@ -521,7 +541,7 @@ export class Sim {
       unlocked: [...this.unlocked], paid: { ...this.paid }, up: { ...this.up }, at: now,
       shopLv: this.slv, bs: { ...this.bs }, life: { ...this.life }, quest: { ch: this.quest.ch, base: { ...this.quest.base } }, contracts: this.contracts.map((c) => ({ ...c })),
       freeUp: this.freeUp || undefined, achievements: [...this.ach], techForkChoices: { ...this.forks }, branchSkillPoints: this.points, meta: { ...this.meta }, chain: [...this.chain],
-      map: this.map, farmPlotTypes: { ...this.crops },
+      badges: [...this.badges], map: this.map, farmPlotTypes: { ...this.crops },
       storageBuffers: this.rack ? { n: this.bufferPiles().map((q) => (q ? q.n : null)), u: ING_IDS.map((k) => this.rack.used[k]) } : null,
     };
   }
@@ -558,6 +578,48 @@ export class Sim {
     const n = Math.round(t.n * (1 + 0.25 * (this.shopLv - 1)));
     this.contracts.push({ k: t.k, n, base: this.statOf(t.k), r: Math.round(n * this.price * (t.k === 'sold' || t.k === 'made' ? 0.6 : t.k.startsWith('sku') ? 0.9 : 2.5) * (this.hasAch('deal') ? 1.1 : 1) / 5) * 5 + 20 });
   }
+  // Cuối chi nhánh: tiệm từ cấp 5, hoặc đã mở từ 80% số ô của bản đồ này
+  get lateGame() {
+    if (this.tut < 7) return false;
+    if (this.shopLv >= 5) return true;
+    const pads = PADS.filter((p) => inMap(p, this.map));
+    return pads.filter((p) => this.has(p.id)).length >= 0.8 * pads.length;
+  }
+  // Có nguồn nguyên liệu riêng (tủ đệm có giới hạn) thì mới có chuyện hết hàng
+  get stockable() { return !!this.rack && ING_IDS.some((k) => this.has(INGS[k].src)); }
+  bigText(b) { return BIG_CONTRACTS.find((t) => t.k === b.k).text(b.n); }
+  newBig() {
+    const pool = BIG_CONTRACTS.filter((t) => t.k !== this.lastBig && (!t.need || this.has(t.need))
+      && (t.k !== 'stock' || this.stockable) && (t.k !== 'star' || this.stars >= 4.3));
+    const t = pool[Math.floor(Math.random() * pool.length)];
+    if (!t) { this.bigT = 30; return; }
+    // Thưởng ≈ 75 giây thu nhập (ít nhất 60 bánh), không tính vào tiền của chi nhánh nên không đổi Điểm Thương Hiệu
+    const r = Math.round(Math.max(60 * this.price, 75 * this.rate) / 5) * 5;
+    this.big = { k: t.k, n: t.n || 0, hold: t.hold || 0, ttl: t.ttl, t: t.ttl, base: t.n ? this.statOf(t.k) : 0, cur: 0, r };
+    this.lastBig = t.k;
+    this.emit('bigStart', { text: this.bigText(this.big), r });
+  }
+  updateBig(dt) {
+    if (!this.big) { if (this.lateGame && (this.bigT -= dt) <= 0) this.newBig(); return; }
+    const b = this.big; b.t -= dt;
+    if (b.hold) { const ok = b.k === 'star' ? this.stars >= 4.8 : !this.soldOut.length; b.cur = ok ? b.cur + dt : 0; }
+    else b.cur = this.statOf(b.k) - b.base;
+    if (b.cur >= (b.hold || b.n)) { this.big = null; this.bigT = BIG_COOL[0]; this.reward(b.r, 'Xong hợp đồng ca: ' + this.bigText(b)); }
+    else if (b.t <= 0) { this.big = null; this.bigT = BIG_COOL[1]; this.emit('bigFail', { text: this.bigText(b) }); }
+  }
+  // Hợp đồng ca đang chạy cho giao diện: {text, cur, need, left, r, hold}
+  get bigInfo() {
+    const b = this.big; if (!b) return null;
+    const need = b.hold || b.n;
+    return { text: this.bigText(b), cur: Math.min(need, Math.floor(b.cur)), need, left: Math.max(0, Math.ceil(b.t)), r: b.r, hold: !!b.hold };
+  }
+  // ---------- huy hiệu chi nhánh ----------
+  get badgeReward() { return Math.round(0.04 * this.branchGoal / 5) * 5; }
+  badgeProg(id) {
+    if (id === 'stock') return { cur: Math.min(STOCK_HOLD, Math.floor(this.stockT)), need: STOCK_HOLD };
+    return { cur: Math.min(1, this.bs[id] || 0), need: 1 };
+  }
+  badgeLocked(b) { return b.need === 'rack' && !this.stockable; }
   // Mục tiêu chính hiện trên HUD: việc chưa xong đầu tiên của chương
   get questFocus() {
     const c = this.chapter; if (!c) return null;
@@ -577,10 +639,17 @@ export class Sim {
     }
     // Hợp đồng
     if (this.tut >= 7) {
-      while (this.contracts.length < 2) { const n = this.contracts.length; this.newContract(); if (this.contracts.length === n) break; }
+      // Cuối chi nhánh: 1 chỗ nhường cho hợp đồng ca
+      while (this.contracts.length < (this.lateGame ? 1 : 2)) { const n = this.contracts.length; this.newContract(); if (this.contracts.length === n) break; }
       for (const k of this.contractList().map((q, i) => (q.ok ? i : -1)).filter((i) => i >= 0).reverse()) {
         const ct = this.contracts.splice(k, 1)[0]; this.reward(ct.r, 'Xong hợp đồng: ' + STAT_NAME[ct.k](ct.n)); this.count('contract');
       }
+    }
+    // Huy hiệu chi nhánh
+    if (this.tut >= 7) for (const b of BADGES) {
+      if (this.badges.has(b.id) || this.badgeLocked(b)) continue;
+      const q = this.badgeProg(b.id);
+      if (q.cur >= q.need) { this.badges.add(b.id); this.reward(this.badgeReward, 'Huy hiệu ' + b.name); }
     }
     // Thành tích
     for (const a of ACHIEVEMENTS) {
@@ -902,6 +971,8 @@ export class Sim {
       if (this.rush > 0) { this.rush -= dt; if (this.rush <= 0) this.emit('rushEnd', {}); }
       else if ((this.rushT -= dt) <= 0) { this.rush = this.map === 1 ? 50 : 35; this.rushT = 140 + Math.random() * 80; this.emit('rush', {}); }
       this.updateEvents(dt);
+      this.updateBig(dt);
+      if (this.stockable) this.stockT = this.soldOut.length ? 0 : this.stockT + dt;
     }
     // Chi nhánh cũ gửi tiền về (Quản lý chuỗi)
     if (this.chainRate > 0) {
@@ -1171,10 +1242,22 @@ export class Sim {
   // Thời gian còn lại tới khi xe tới trạm (để hiện đồng hồ đếm ngược)
   rideEta(b) { if (!b) return null; const r = RIDES[b.kind]; return b.state === 'away' ? b.t + (r.stop.z + 45) / r.speed : b.state === 'come' ? (r.stop.z - b.z) / r.speed : 0; }
   // Tỷ lệ một hành khách ghé tiệm: không cho người chơi thấy, mỗi chuyến dao động ngẫu nhiên
-  rideChance(b) {
-    const base = 0.22 + 0.06 * this.stars + 0.07 * this.lv('stopAd') + Math.min(0.15, Object.entries(OUTSIDE).reduce((n, [id, v]) => n + this.lv(id) * v, 0) * 0.3);
+  rideBase() {
+    const ad = this.lv('stopAd'); const out = Math.min(0.15, Object.entries(OUTSIDE).reduce((n, [id, v]) => n + this.lv(id) * v, 0) * 0.3);
     const crowd = Math.max(0.3, 1 - this.queue.length / (QUEUE_MAX + 8)); // hàng dài quá thì ngại vào
-    return clamp(base * b.luck * crowd, 0.05, 0.92);
+    return { base: 0.22 + 0.06 * this.stars + 0.07 * ad + out, crowd, ad, out };
+  }
+  rideChance(b) { const r = this.rideBase(); return clamp(r.base * b.luck * r.crowd, 0.05, 0.92); }
+  // Mức khách ghé cho người chơi xem (không lộ %): lv 0 Vắng, 1 Vừa, 2 Đông + tối đa 2 lý do. Tính lại mỗi khi xe tới trạm.
+  rideMoodNow() {
+    const { base, crowd, ad, out } = this.rideBase(); const p = base * crowd;
+    const lv = p < 0.4 ? 0 : p < 0.6 ? 1 : 2;
+    const bad = []; const good = [];
+    if (crowd < 0.7) bad.push('Hàng đang dài');
+    if (this.stars < 3) bad.push('Sao thấp'); else if (this.stars >= 4.2) good.push('Sao cao');
+    if (ad >= 2) good.push('Quảng cáo ở trạm tốt'); else if (!ad && this.has('busstop')) bad.push('Chưa quảng cáo ở trạm');
+    if (out >= 0.12) good.push('Mặt tiền đẹp'); else if (out < 0.05) bad.push('Mặt tiền còn đơn sơ');
+    return { lv, why: (lv === 2 ? [...good, ...bad] : [...bad, ...good]).slice(0, 2) };
   }
   // Xe buýt / tàu điện: chạy dọc trục z, dừng ở trạm thả khách rồi đi tiếp
   updateRide(b, dt) {
@@ -1190,6 +1273,7 @@ export class Sim {
         b.state = 'stop'; b.t = 2.5; b.dropT = 0.4;
         b.drop = r.drop[0] + Math.floor(Math.random() * (r.drop[1] - r.drop[0] + 1));
         b.luck = 0.6 + Math.random() * 0.8; // chuyến này đông khách ghé hay vắng: dao động, không cố định
+        this.rideMood = { ...this.rideMoodNow(), at: this.time };
         this.emit(b.kind, {});
       }
     } else if (b.state === 'stop') {
