@@ -1158,7 +1158,7 @@ export class Sim {
     // Phải dừng lại trong vòng tròn mới làm việc, đi ngang qua thì thôi
     this.here.clear();
     for (const st of [...this.stations, ...this.tables, this.bin]) {
-      if (!this.inZone(p, st)) { this.dwell.delete(st); continue; }
+      if (!this.inZone(p, st)) { this.dwell.delete(st); if (p.noTake === st) p.noTake = null; if (p.act && p.act.st === st) p.act = null; continue; }
       const d = (this.dwell.get(st) || 0) + dt; this.dwell.set(st, d);
       if (p.still >= STOP_T || d >= DWELL_T) this.here.add(st);
     }
@@ -1171,7 +1171,12 @@ export class Sim {
       const last = p.act && p.act.st === st ? p.act : null;
       const wait = (k) => last && last.k !== k && this.time - last.t < SWITCH_T;
       if (!wait('give') && ins.some((q) => this.give(p, q))) p.act = { st, k: 'give', t: this.time };
-      else if (!wait('take') && st.out && this.take(p, st.out)) {
+      // Trả lại: cầm đồ đúng loại trạm này làm ra mà không bỏ đi đâu được (vd tay đầy bột, bàn topping đầy) → đứng yên thì trả về khay.
+      // Không áp dụng khi vừa lấy ở đây; đã trả thì không tự lấy lên lại cho tới khi bước ra khỏi vòng
+      else if (st.out && p.n && p.item === st.out.item && p.still > 0.6 && !(last && last.k === 'take') && st.out.n < st.out.max && this.give(p, st.out)) {
+        p.act = { st, k: 'back', t: this.time }; p.noTake = st;
+      }
+      else if (!wait('take') && p.noTake !== st && st.out && this.take(p, st.out)) {
         p.act = { st, k: 'take', t: this.time };
         p.fromStore = st === this.store || (st !== this.pallet && p.fromStore);
       }
@@ -1181,8 +1186,12 @@ export class Sim {
     if (!sign) this.signAt = null;
     else if (p.still > 0.5 && this.signAt !== sign.id) { this.signAt = sign.id; this.emit('cropPick', { id: sign.id }); }
     for (const t of this.tables) if (this.here.has(t)) { if (!this.serveSide(p, t)) this.cleanSeat(p, t); }
-    // Thùng rác nhận mọi thứ, nhưng đồ còn dùng được thì phải đứng yên một lúc mới bỏ
-    if (this.here.has(this.bin) && (p.item === 'trash' || p.still > 1)) this.dump(p);
+    // Thùng rác: rác bỏ ngay; đồ còn dùng được (bột, bánh…) thì đứng ở thùng thêm 1 giây là bỏ hết đồ đang cầm
+    if (!this.here.has(this.bin) || !p.n) p.binT = 0;
+    else if (p.item === 'trash') this.dump(p);
+    else if ((p.binT = (p.binT || 0) + dt) >= 1) { const n = p.n; for (let i = 0; i < n; i++) { p.cd = 0; this.dump(p); } p.binT = 0; this.emit('dumpAll', { n }); }
+    // Cầm đồ mãi không bỏ xuống được đâu (để gợi ý thùng rác)
+    p.holdT = p.n && p.n === p.lastN ? (p.holdT || 0) + dt : 0; p.lastN = p.n;
 
     // Nhặt tiền
     for (const c of this.cashPiles) {
@@ -2037,6 +2046,7 @@ export class Sim {
     const p = this.player; const at = (text, x, z) => ({ text, x, z });
     const { mixer, prep, ovens: [oven], counter, mill } = this;
     const mix = () => at('Đứng cạnh máy nhào để làm bột', mixer.zone.x, mixer.zone.z);
+    if (p.n && p.item !== 'trash' && p.holdT > 12) return at('Không bỏ đồ xuống được? Đứng ở thùng rác 1 giây để bỏ hết, hoặc đứng yên ở chỗ đã lấy để trả lại', this.bin.zone.x, this.bin.zone.z);
     switch (this.tut) {
       case 0: return mix();
       case 1: return p.item === 'dough' || prep.in.n || prep.out.n ? at('Mang bột qua bàn và phủ topping', prep.zone.x, prep.zone.z) : mix();
