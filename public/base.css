@@ -24,3 +24,8 @@ input, textarea, select { font-size: 16px !important; }
 .touch-none-all { touch-action: none; }
 
 [x-cloak] { display: none !important; }
+
+/* Sao nhấp nháy khuyên mở chi nhánh mới */
+@keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
+.blink { animation: blink 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .blink { animation: none; } }

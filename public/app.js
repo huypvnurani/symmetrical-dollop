@@ -95,6 +95,8 @@ function closeSheet() { if (!sheetKind) return; if (sheetKind === 'fork') forkSn
 $('btnClose').onclick = closeSheet;
 $('shade').onclick = (e) => { if (e.target === $('shade')) closeSheet(); };
 
+// Sao nhấp nháy: khuyên mở chi nhánh mới khi tiệm đã nâng hết
+const STAR = '<svg viewBox="0 0 24 24" class="blink absolute -top-2 -right-2 w-6 h-6 drop-shadow" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="#ffc22e" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const BTN = 'w-full rounded-xl py-3 font-semibold active:opacity-80';
 const NEED = { ...Object.fromEntries(PADS.map((p) => [p.id, p.name])), ...Object.fromEntries(DISHES.map((d) => [d.id, d.name])), mill: 'Cối xay bột', farm2: 'Ruộng lúa mì thứ 2' };
 let tab = 'kitchen';
@@ -112,10 +114,11 @@ function advice() {
   return null;
 }
 function showUpgrades() {
-  const tabs = TABS.map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-2xl text-xs font-bold ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}"><span class="rounded-xl ${tab === id ? 'bg-white' : ''}">${icon(id, 'w-8 h-8')}</span>${name}</button>`).join('');
+  const star = (id) => (id === 'branch' && sim.maxedOut ? STAR : '');
+  const tabs = TABS.map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="relative shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-2xl text-xs font-bold ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}">${star(id)}<span class="rounded-xl ${tab === id ? 'bg-white' : ''}">${icon(id, 'w-8 h-8')}</span>${name}</button>`).join('');
   let body = '';
   if (tab === 'branch') {
-    body = branchBody(sim);
+    body = (sim.maxedOut ? `<p class="mb-3 flex items-center gap-2 rounded-xl bg-[#fff3c4] px-3 py-2 text-sm font-semibold text-[#3a2018]">${STAR.replace('absolute -top-2 -right-2 ', 'shrink-0 ')}${sim.branchReady ? 'Tiệm này đã nâng hết. Mở chi nhánh mới để chơi tiếp!' : 'Tiệm này đã nâng hết. Đạt đủ điều kiện bên dưới để mở chi nhánh mới.'}</p>` : '') + branchBody(sim);
   } else {
     let rows = UPGRADES.filter((u) => u.tab === tab).map((u) => {
       const l = sim.lv(u.id); const c = sim.upCost(u.id); const lock = sim.upLocked(u.id);
@@ -225,7 +228,8 @@ function hud() {
   if (sheetKind === 'up') set('upMoney', sim.money, (m) => { for (const b of $('sheetBody').querySelectorAll('[data-cost]')) b.disabled = m < +b.dataset.cost; });
   set('money', fmt(sim.money), (v) => { $('money').textContent = v; });
   set('hint', sim.hint()?.text || '', (v) => { $('hint').textContent = v; $('hint').classList.toggle('hidden', !v); });
-  set('dot', UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }), (v) => $('upDot').classList.toggle('hidden', !v));
+  set('star', sim.maxedOut, (v) => { $('upStar').classList.toggle('hidden', !v); $('btnUp').setAttribute('aria-label', v ? 'Nâng cấp, nên mở chi nhánh mới' : 'Nâng cấp'); });
+  set('dot', !sim.maxedOut && UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }), (v) => $('upDot').classList.toggle('hidden', !v));
   set('stars', sim.stars.toFixed(1), (v) => { $('stars').textContent = v; });
   set('rush', sim.rush > 0, (v) => $('rush').classList.toggle('hidden', !v));
   set('quest', questChip(sim), (v) => { $('questText').textContent = v; $('btnQuest').classList.toggle('hidden', !v); });

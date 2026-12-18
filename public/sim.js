@@ -945,6 +945,11 @@ export class Sim {
     if (c.vip) this.emit('vip', { who: c });
     return c;
   }
+  // Tiệm này đã mở hết ô/món và nâng hết (hoặc đủ tiền mở chi nhánh) → khuyên mở chi nhánh mới
+  get maxedOut() {
+    if (!PADS.every((p) => this.has(p.id)) || !DISHES.every((d) => this.has(d.id))) return false;
+    return this.branchReady || UPGRADES.every((u) => this.upCost(u.id) == null || this.upLocked(u.id));
+  }
   get lanes() { return 1 + (this.has('cashier2') ? 1 : 0) + (this.has('cashier3') ? 1 : 0); }
   newRide(kind) { const r = RIDES[kind]; return { kind, state: 'away', t: r.first, z: -45, drop: 0 }; }
   // Thời gian còn lại tới khi xe tới trạm (để hiện đồng hồ đếm ngược)
