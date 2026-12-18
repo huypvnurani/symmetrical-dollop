@@ -1,6 +1,7 @@
 # YuhPizza – Tiệm pizza của tôi
 
 PWA tĩnh theo chuẩn Yuh App — đọc `STANDARD.md` trước khi sửa.
+Tài liệu game ở `docs/` (bắt đầu từ `docs/README.md`; bản đồ code ở `docs/09-ban-do-code.md`). Thêm tính năng thì cập nhật file chủ đề tương ứng trong `docs/`.
 
 - Sửa code trong `public/`; `dist/` do `deploy.sh` sinh ra.
 - Tailwind Play CDN + JS module thuần; không thêm bước build.

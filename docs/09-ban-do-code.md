@@ -1,0 +1,71 @@
+# Bản đồ code (dành cho agent / lập trình viên)
+
+Đọc file này trước khi sửa code. Luật của dự án ở `../CLAUDE.md` và chuẩn chung ở `../STANDARD.md`.
+
+## Các file trong `public/`
+
+| File | Vai trò |
+|---|---|
+| `sim.js` | **Toàn bộ luật chơi**, không đụng DOM hay Three.js, chạy được trong Node. Chứa mọi bảng dữ liệu (xem bên dưới) và class `Sim` |
+| `view.js` | Vẽ 3D bằng Three.js: dựng cảnh, thêm mô hình khi mở ô (`addUnlocked`), vòng vẽ mỗi khung hình (`render`), trang trí (`buildDecor`), zoom |
+| `models.js` | Mô hình 3D dựng bằng code (class `Build` ghép khối): máy móc, nhân vật, xe, đồ vật (`itemGeos`, `ITEM_H`) |
+| `app.js` | Điều khiển và giao diện: cần gạt, bảng nâng cấp, thanh trên cùng, lưu trên máy, vòng game |
+| `quests.js` | Giao diện phần mở rộng: nhiệm vụ, thành tích, chuyên môn hoá, điều kiện lên cấp, tab Chi nhánh và cây kỹ năng chuỗi, câu thông báo sự kiện |
+| `icons.js` | Icon SVG cho nâng cấp và tab (`icon(id)`, `coin()`). Không dùng emoji |
+| `cloud.js` | Lưu lên Firestore `saves/{mã tiệm}`. Tab thử ở `localhost` không đẩy lên mây |
+| `sound.js` | Âm thanh |
+| `sw.js` | Service worker. **Thêm file mới phải thêm vào `SHELL`** |
+| `base.css`, `nozoom.js` | Chặn zoom trình duyệt (không được bỏ), hiệu ứng nhấp nháy `.blink` |
+| `firebase-config.js` | Do `deploy.sh` sinh ra, **không commit** |
+
+## Bảng dữ liệu trong `sim.js`
+
+| Hằng | Nội dung |
+|---|---|
+| `PADS` | Ô mở khoá trên sàn: `id`, `lv` (cấp tiệm cần), `cost`, `at` (toạ độ ô), `need` / `needAny`, `maps` / `noMaps` |
+| `UPGRADES`, `TABS` | Nâng cấp theo cấp, chia tab |
+| `DISHES` | Máy món phụ (kể cả món riêng của từng bản đồ) |
+| `RECIPES`, `SKUS`, `INGS` | Loại bánh, nguyên liệu mỗi loại cần, nguồn nguyên liệu |
+| `CROPS` | Cây trồng ở ruộng (lúa mì, cà chua, cỏ) |
+| `SHOP_LV`, `SHOP_REQ` | Điều kiện lên cấp tiệm |
+| `CHAPTERS`, `CONTRACTS`, `ACHIEVEMENTS` | Nhiệm vụ chương, hợp đồng ngắn hạn, thành tích |
+| `FORKS` | Chuyên môn hoá ở cấp 2, 3, 4 |
+| `META` | Cây kỹ năng chuỗi (Điểm Thương Hiệu) |
+| `MAPS` | 5 bản đồ chi nhánh |
+| `RIDES` | Xe buýt, tàu điện, máy bay (tốc độ, thời gian chờ, số khách, tỉ lệ VIP) |
+| `WALK`, `SIDEWALKS` | Vùng đi được (cột thứ 5 là id ô cần có thì vùng đó mới đi được), vỉa hè |
+| `BUS_STOP`, `BUS_LANE`, `TRAM_STOP`, `RAIL_CROSS`, `AIRPORT`, `TRUCK` | Toạ độ trạm, làn xe |
+
+## Các hàm chính của `Sim`
+
+| Nhóm | Hàm |
+|---|---|
+| Khởi tạo, mở ô | `constructor`, `build(id)` (tạo trạm khi mở ô), `unlock`, `boxes` (vật cản), `rebuildGrid` |
+| Mỗi khung hình | `update` → `updatePlayer`, `updateStations`, `updateCounter`, `updateCustomer`, `updateStaff`, `updateDelivery`, `updateRide`, `updateTruck`, `updateEvents` |
+| Nhân viên | `runnerStep` (bưng bánh), `waiterStep`, `cleanerStep`, `farmerStep` (nông dân, dùng `feedOf`), `stockerStep` (nhân viên kho, dùng `stockDst`) |
+| Tìm đường | `walkable`, `findPath` (A* trên lưới 0,5 m: x −26…42, z −13…14), `walk` |
+| Chuyền đồ | `give` (người → chồng), `take` (chồng → người), `dump` (thùng rác) |
+| Tiền, tiến trình | `buyUpgrade`, `buyDish`, `shopReq`, `checkProgress`, `brandGain` / `brandCap`, `branchReady`, `maxedOut` |
+| Gợi ý | `goal` (mục tiêu kế tiếp), `hint` (việc nên làm ngay) |
+| Lưu | `toSave`, `branchSave` |
+
+Trạm có các chồng đồ dạng `pile(item, max, x, y, z)`: `in` / `ins` là khay vào, `out` là khay ra. Người chơi dừng trong `zone` của trạm thì tự chuyền đồ.
+
+## Toạ độ bản đồ (đơn vị mét, trục z dương là phía dưới màn hình)
+
+- Tiệm: x −10…12, z −9…8,4. Sân mở rộng tới z 14. Tường sau bếp ở z −9.
+- Bếp (hàng trên cùng, z ≈ −6): máy nhào x −6,4 · bàn topping x −1,5 · tủ đệm x 1,05 · lò x 4 và 8.
+- **Trái tiệm (x < −10,4)**: nông trại (4 ruộng, cối xay, máy ép, chuồng bò, kho lạnh). Xe tải đi đường đất x −11,8 từ phía dưới.
+- **Sau bếp (z −12,6…−9,4)**: lối đi và máy làm phô mai (1, −11,6), có ống qua tường vào tủ đệm.
+- **Phải tiệm**: đường + bãi giữ xe (x 13…25,6), làn xe buýt 2 làn (x 15,1…19,3), ga tàu (x ≈ 28,6), đường ray (x 31), sân bay (nhà ga x ≈ 43, đường băng x 52).
+
+## Quy tắc khi sửa
+
+- **Bản lưu cũ phải nạp được**: chỉ thêm trường, ô hoặc nâng cấp mới. Không đổi hay xoá `id` đã có trong `PADS`, `UPGRADES`, `DISHES`.
+- Bản lưu trên mây giới hạn 4.000 ký tự; simtest kiểm tra dưới 3.500.
+- Đổi giá hoặc tốc độ xong chạy `node tools/simtest.mjs 45` để bot chơi thử 45 phút.
+- Thử trên trình duyệt: phục vụ thư mục `public/` ở `localhost` (có biến `window.__game` để nạp bản lưu thử).
+- Đưa lên web: `./deploy.sh hosting` (Firebase project `yuhpizza`).
+- **Nhiều phiên cùng sửa một thư mục**: làm trong git worktree riêng, rebase lên `origin/main` rồi mới push, để không gom nhầm phần đang sửa dở của phiên khác.
+
+← [Mục lục](README.md)

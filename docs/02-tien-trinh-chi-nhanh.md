@@ -1,0 +1,56 @@
+# Tiến trình trong một chi nhánh
+
+## 2.1 Ô mở khoá trên sàn (PADS)
+
+Người chơi đứng lên ô để trả tiền dần, đủ tiền thì mở. **Mỗi lúc chỉ hiện tối đa 3 ô** để chọn. Ô lớn phải chờ tiệm đủ cấp. Hiện có 42 ô:
+
+| Nhóm | Các ô (cấp tiệm cần · giá xu) |
+|---|---|
+| Bếp | Máy nhào (1 · 60), Đầu bếp (1 · 90), Băng chuyền 1 (2 · 220), Băng chuyền 2 (3 · 480), Lò nướng 2 (3 · 700), Máy nhào 2 (3 · 650), Bàn topping 2 (4 · 1.400), Băng chuyền 3 (4 · 900) |
+| Bán & phục vụ | Thu ngân (1 · 45), Quầy bán 2 (3 · 600), Quầy bán 3 (5 · 2.000), Bưng bánh (2 · 320), Bưng bánh 2 (5 · 7.500), Dọn bàn (1 · 150), Dọn bàn 2 (4 · 2.800), Phục vụ bàn (2 · 400, cần có máy món phụ), Quản lý (6 · 18.000) |
+| Chỗ ngồi | Bàn 2–3 (1 · 30–110), Mở sân (4 · 2.000), Bàn 4–6 trên sân (4–6 · 1.500–10.000) |
+| Giao hàng & xe | Giao hàng (4 · 1.200), Xe giao 2 (5 · 5.500), Bãi giữ xe (3 · 500), Người giữ xe (3 · 350) |
+| Nông trại & nguyên liệu | Ruộng 1–4 (3–6 · 400–8.000), Cối xay bột (4 · 600), Nông dân (4 · 500), Máy ép sốt (2 · 800), Chuồng bò sữa (3 · 2.600), Máy làm phô mai (4 · 3.200), Kho lạnh + xe tải (4 · 4.200), Nhân viên kho (4 · 3.500) |
+| Phương tiện chở khách | Trạm xe buýt (4 · 1.800), Ga tàu điện (5 · 4.500), Sân bay (6 · 12.000) |
+| Riêng bản đồ Đồi thông | Lò sưởi (1 · 150) |
+
+## 2.2 Cấp tiệm (1 → 6)
+
+Muốn lên cấp phải đủ **cùng lúc** 3 điều kiện: số ô/món đã mở, số sao, và một mục tiêu phụ.
+
+| Lên cấp | Sao | Mục tiêu phụ |
+|---|---|---|
+| 1 → 2 | 2,5 | Bán 25 bánh |
+| 2 → 3 | 3,0 | Thu 1.500 xu |
+| 3 → 4 | 3,5 | Bán 12 món phụ |
+| 4 → 5 | 4,0 | Giao 8 đơn |
+| 5 → 6 | 4,5 | Phục vụ 15 khách VIP |
+
+Màn hình luôn hiện một dòng **mục tiêu kế tiếp** (còn thiếu gì, cần bao nhiêu xu để mở gì).
+
+## 2.3 Nâng cấp theo cấp độ (6 tab)
+
+| Tab | Nâng cấp |
+|---|---|
+| Bếp | Máy nhào (6 cấp), Bàn topping (6), Lò nướng (8), Phân bón (5), Máy món phụ tự động (1), Tốc độ máy món phụ (5) |
+| Món | Công thức pizza (15 cấp, cứ 3 cấp mở loại bánh mới), Món phụ ngon (6) |
+| Người | Bưng nhiều (8), Chạy nhanh (6), Đào tạo nhân viên (8), Xe giao (6) |
+| Trong | Sơn tường, Đèn treo, Cây cảnh, Loa nhạc: mỗi món 3 cấp, tăng độ vui |
+| Ngoài | Biển hiệu, Bồn hoa, Đèn đường, Tờ rơi, Bãi đỗ, Quảng cáo ở trạm: tăng lượng khách |
+| Chi nhánh | Mở chi nhánh mới và cây kỹ năng chuỗi |
+
+Giá mỗi cấp tăng theo cấp số nhân, hệ số 1,6–3 tuỳ món.
+
+Có **khoá theo dây chuyền**:
+- Máy nhào chỉ nâng được tới cấp 2 nếu dùng bột mua sẵn. Muốn nhanh hơn phải có cối xay bột tự làm.
+- Từ loại bánh Xúc xích trở lên phải có cối xay; từ loại Hải sản trở lên phải có ruộng thứ 2.
+
+## 2.4 Chuyên môn hoá (chọn 1 trong 2, đổi lại thì tốn xu)
+
+| Khi tiệm lên cấp | Hướng A | Hướng B |
+|---|---|---|
+| 2 – Lò nướng | Lò củi: nướng chậm hơn 20%, giá bánh +25%, khách vui +10 | Lò băng chuyền: nướng nhanh +80%, khay chứa thêm 8 |
+| 3 – Mô hình tiệm | Ăn tại chỗ: tiền boa +35%, món phụ ×1,5 | Giao hàng: tối đa 5 đơn, xe nhanh +40%, ít khách ngồi ăn hơn |
+| 4 – Nhân sự | Chuyên môn sâu: làm đúng việc của mình nhanh hơn 50% | Đa năng: thu ngân rảnh thì dọn bàn, nông dân rảnh thì bưng bánh |
+
+← [Mục lục](README.md)
