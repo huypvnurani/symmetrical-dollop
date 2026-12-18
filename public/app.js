@@ -113,6 +113,12 @@ function advice() {
   if (sim.rating < 55) return ['inside', 'Khách chưa vui → Trong'];
   return null;
 }
+// Tiền kiếm được trung bình (sim.rate = xu/giây, cập nhật mỗi 10 giây); chưa đo được thì ẩn
+function rateText() {
+  const m = (sim.rate || 0) * 60;
+  if (!(m >= 1)) return '';
+  return m >= 120 ? `~${fmt(Math.round(m))} xu/phút` : `~${Math.round(m)} xu/phút (~${(m / 60).toFixed(1)} xu/giây)`;
+}
 function showUpgrades() {
   const star = (id) => (id === 'branch' && sim.maxedOut ? STAR : '');
   const tabs = TABS.map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="relative shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-2xl text-xs font-bold ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}">${star(id)}<span class="rounded-xl ${tab === id ? 'bg-white' : ''}">${icon(id, 'w-8 h-8')}</span>${name}</button>`).join('');
@@ -133,6 +139,7 @@ function showUpgrades() {
   }
   const adv = advice();
   openSheet('up', `Cấp ${sim.shopLv}`, `
+    <p id="upRate" class="${rateText() ? '' : 'hidden '}mb-2 flex items-center gap-1.5 text-sm font-bold text-[#2f7a3f] tabular-nums">${coin('w-5 h-5')}<span>${rateText()}</span></p>
     ${levelBox(sim)}
     ${adv ? `<button data-tab="${adv[0]}" class="mt-2 w-full flex items-center gap-2 rounded-xl bg-[#f3e2c6] px-3 py-1.5 text-sm font-semibold text-[#3a2018]">${icon(adv[0], 'w-6 h-6')}${adv[1]}</button>` : ''}
     <div role="tablist" class="mt-3 -mx-5 px-5 flex gap-2 overflow-x-auto pb-1">${tabs}</div>
@@ -225,6 +232,7 @@ let shown = {};
 function set(k, v, fn) { if (shown[k] !== v) { shown[k] = v; fn(v); } }
 function hud() {
   // Bảng nâng cấp đang mở: tiền thay đổi thì bật/tắt nút mua cho đúng
+  if (sheetKind === 'up') set('upRate', rateText(), (v) => { const el = $('upRate'); if (!el) return; el.classList.toggle('hidden', !v); el.lastElementChild.textContent = v; });
   if (sheetKind === 'up') set('upMoney', sim.money, (m) => { for (const b of $('sheetBody').querySelectorAll('[data-cost]')) b.disabled = m < +b.dataset.cost; });
   set('money', fmt(sim.money), (v) => { $('money').textContent = v; });
   set('hint', sim.hint()?.text || '', (v) => { $('hint').textContent = v; $('hint').classList.toggle('hidden', !v); });
