@@ -464,6 +464,7 @@ export class View {
     } else if (e.type === 'coin' || e.type === 'pay') {
       if (this.fly.length < 140) this.fly.push({ item: 'coin', a: this.spot(e.from, 'coin', 0), to: e.to, t: 0, coin: true });
     } else if (e.type === 'unlock') { this.addUnlocked(e.id); this.syncPads(); }
+    else if (e.type === 'shopUp') this.syncPads(); // lên cấp: ô cấp mới hết khoá ngay
     else if (e.type === 'upgrade') {
       if (e.id === 'paint') this.paintWalls();
       else if (e.id === 'lot') this.buildLot();
@@ -521,6 +522,8 @@ export class View {
 
   // ---------- khung hình ----------
   render(dt) {
+    // Ô trên nền đổi trạng thái (lên cấp, ô cần ô khác vừa đủ điều kiện…): kiểm tra lại mỗi nửa giây, chỉ vẽ lại ô thay đổi
+    if ((this.padT = (this.padT || 0) - dt) <= 0) { this.padT = 0.5; this.syncPads(); }
     const sim = this.sim; this.time += dt; const t = this.time;
     // Nhân vật ra sau tường bếp thì tường + bảng tên mờ đi để còn thấy người
     if (this.wallMesh) {
