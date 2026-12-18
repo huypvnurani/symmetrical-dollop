@@ -429,6 +429,12 @@ export function dock(len) { // cầu tàu gỗ chạy ra biển (về phía -z)
   for (let z = 0; z < len; z += 2.5) b.cyl(0.1, 0.1, 0.9, C.woodD, -1.05, -0.6, -z, 6).cyl(0.1, 0.1, 0.9, C.woodD, 1.05, -0.6, -z, 6);
   return b.mesh();
 }
+export function cargoBoat() { // tàu hàng chở thùng đồ lạnh, mũi hướng -x
+  const b = new Build();
+  b.box(5, 0.8, 2, 0x2f6f9a, 0, 0, 0, 0, 0.3).box(5.05, 0.12, 2.05, C.white, 0, 0.7, 0, 0, 0.04).box(1.3, 1, 1.5, C.white, 1.6, 0.8, 0, 0, 0.12).box(1.2, 0.25, 1.52, 0x2a3a4a, 1.6, 1.45, 0, 0, 0.04);
+  for (let i = 0; i < 4; i++) b.box(0.6, 0.5, 0.6, i % 2 ? 0x9fd0ef : C.white, -1.5 + (i % 2) * 0.7, 0.8 + Math.floor(i / 2) * 0.5, 0, 0, 0.05);
+  return b.mesh();
+}
 export function yacht() { // du thuyền trắng, mũi hướng +x
   const b = new Build();
   b.box(7, 0.9, 2.4, C.white, 0, 0, 0, 0, 0.4).box(7.05, 0.15, 2.45, 0x2f8fc4, 0, 0.3, 0, 0, 0.05).box(3.2, 0.8, 1.8, C.white, -0.6, 0.9, 0, 0, 0.2).box(3.0, 0.3, 1.82, 0x2a3a4a, -0.6, 1.25, 0, 0, 0.05).box(1.6, 0.6, 1.4, C.white, -0.8, 1.7, 0, 0, 0.15);

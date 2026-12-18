@@ -425,7 +425,8 @@ export class Sim {
   }
   pickSkus(n) {
     const ok = this.menu.filter((i) => this.skuOk(i)); const out = [];
-    const w = (i) => (i === 5 ? 3 : i + 1) * (this.map === 2 && i === 3 ? 2.5 : 1); const sum = ok.reduce((s, i) => s + w(i), 0);
+    // Tỉ lệ gọi theo spec khi đủ món: 15% cà chua, 20% phô mai, 25% xúc xích, 20% hải sản, 20% thập cẩm (nấm rừng 20)
+    const w = (i) => [15, 20, 25, 20, 20, 20][i] * (this.map === 2 && i === 3 ? 2.5 : 1); const sum = ok.reduce((s, i) => s + w(i), 0);
     for (let k = 0; k < n; k++) {
       let r = Math.random() * sum; let pick = ok[0] ?? 0;
       for (const i of ok) { if ((r -= w(i)) < 0) { pick = i; break; } }
@@ -935,7 +936,10 @@ export class Sim {
     this.emit('move', { item: a.item, from: a, to: { x: t.x + s.dx * 0.55, y: 0.88, z: t.z + s.dz * 0.55 }, who: a });
     if (!a.n) a.item = null;
     c.sideOk = true; c.mood = clamp(c.mood + 12, 0, 100); c.t += 2;
-    const v = this.sidePrice(c.side);
+    // Phố đêm: ban đêm gà rán / đồ uống đi kèm pizza thành combo, giá ×1,4
+    const combo = this.night && (c.side === 'drink' || c.side === 'chicken');
+    const v = Math.round(this.sidePrice(c.side) * (combo ? 1.4 : 1));
+    if (combo) this.emit('combo', { x: t.x, z: t.z });
     t.cash.n += v; this.income(v); this.count('side');
     this.emit('sale', { at: t.cash, v, mood: c.mood });
     return true;
@@ -1629,7 +1633,7 @@ export class Sim {
     // Thùng đã bưng vào kho lạnh: chuyển vào chồng hàng trong kho
     const S = this.store; while (S.in.n > 0 && S.out.n < S.out.max) { S.in.n--; S.out.n++; }
     if (T.state === 'away') {
-      if ((T.t -= dt) <= 0) { if (q.n <= q.max - 2 && S.out.n < S.out.max) { T.state = 'come'; T.k = TRUCK.crates; } else T.t = 8; }
+      if ((T.t -= dt) <= 0) { if (q.n <= q.max - 2 && S.out.n < S.out.max) { T.state = 'come'; T.k = TRUCK.crates + (this.map === 2 ? 2 : 0); } else T.t = 8; }
     } else if (T.state === 'come') {
       T.z = Math.min(TRUCK.stopZ, T.z + TRUCK.speed * dt);
       if (T.z >= TRUCK.stopZ) { T.state = 'unload'; T.t = 0.6; }
@@ -1638,11 +1642,11 @@ export class Sim {
         T.t = 0.5; const c = this.crateCost;
         if (T.k > 0 && q.n < q.max && this.money >= c) {
           T.k--; q.n++; this.money -= c;
-          this.emit('move', { item: 'cold', from: { x: TRUCK.x, y: 1.3, z: TRUCK.stopZ + 1.5 }, to: q });
+          this.emit('move', { item: 'cold', from: this.map === 2 ? { x: 4, y: 1, z: -17.5 } : { x: TRUCK.x, y: 1.3, z: TRUCK.stopZ + 1.5 }, to: q }); // Bãi biển: tàu hàng cập cầu cảng
           this.emit('crate', { v: c });
         } else { if (T.k > 0 && this.money < c) this.emit('truckBroke', {}); T.state = 'go'; }
       }
-    } else if ((T.z -= TRUCK.speed * dt) <= TRUCK.fromZ) { T.state = 'away'; T.t = TRUCK.every; }
+    } else if ((T.z -= TRUCK.speed * dt) <= TRUCK.fromZ) { T.state = 'away'; T.t = TRUCK.every * (this.map === 2 ? 0.65 : 1); }
   }
   cleanerStep(a, dt) {
     if (a.state !== 'dump') {
@@ -1736,7 +1740,7 @@ export class Sim {
         // Xe tải đã dỡ thùng mà chưa có nhân viên kho: bưng vào kho lạnh
         if (this.pallet && !this.has('stocker')) {
           if (p.item === 'cold' && this.store.out.n < 4) return at('Bưng thùng đồ lạnh vào kho lạnh', this.store.zone.x, this.store.zone.z);
-          if (!p.n && this.pallet.out.n >= 2 && this.store.out.n < 3) return at('Xe tải đã dỡ hàng → bưng thùng vào kho lạnh', this.pallet.zone.x, this.pallet.zone.z);
+          if (!p.n && this.pallet.out.n >= 2 && this.store.out.n < 3) return at(`${this.map === 2 ? 'Tàu hàng' : 'Xe tải'} đã dỡ hàng → bưng thùng vào kho lạnh`, this.pallet.zone.x, this.pallet.zone.z);
         }
         // Tủ đệm sắp hết nguyên liệu
         const k = this.shortIng;
@@ -1748,7 +1752,7 @@ export class Sim {
             const f = this.fields.find((q) => q.crop === 'w' && q.id !== 'farm') || this.fields[this.fields.length - 1];
             return at(`Sắp hết ${nm}! Đứng ở biển báo đầu ruộng để trồng ${crop === 't' ? 'cà chua' : 'cỏ cho bò'}`, f.sign.x, f.sign.z);
           }
-          if (this.stock(k) <= 0) return { text: `Hết ${nm}: vài loại bánh tạm ngưng. Bấm "Nhập gấp" hoặc chờ ${k === 'cold' ? 'xe tải' : 'máy làm'}` };
+          if (this.stock(k) <= 0) return { text: `Hết ${nm}: vài loại bánh tạm ngưng. Bấm "Nhập gấp" hoặc chờ ${k === 'cold' ? (this.map === 2 ? 'tàu hàng' : 'xe tải') : 'máy làm'}` };
         }
         const m2 = this.mixer2;
         if (m2 && !this.has('belt3') && m2.out.n >= m2.out.max && !p.n) return at('Khay máy nhào 2 đầy bột, bưng qua bàn topping', m2.zone.x, m2.zone.z);

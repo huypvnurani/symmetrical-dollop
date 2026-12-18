@@ -204,11 +204,11 @@ export function toastText(e) {
     case 'criticBad': return 'Nhà phê bình không hài lòng lắm';
     case 'fault': return `${e.name}! Chạy tới vòng tròn để sửa`;
     case 'weather': return e.w === 'normal' ? 'Trời đẹp trở lại' : WEATHER[e.w];
-    case 'truckBroke': return 'Không đủ tiền trả thùng đồ lạnh, xe tải quay về';
+    case 'truckBroke': return 'Không đủ tiền trả thùng đồ lạnh, chuyến hàng quay về';
     case 'crop': return `Ruộng đổi sang ${CROPS[e.c].name.toLowerCase()}`;
     case 'unlock': return e.id === 'press' ? 'Đứng ở biển báo đầu ruộng để trồng cà chua cho máy ép sốt' : e.id === 'barn' ? 'Bò ăn cỏ hoặc lúa mì, làm ra phô mai. Trồng cỏ ở biển báo đầu ruộng'
       : e.id === 'dairy' ? 'Bò giờ cho sữa nhanh hơn. Mang sữa ra sau bếp, máy làm phô mai đưa thẳng vào tủ đệm'
-      : e.id === 'cold' ? 'Xe tải đỗ sau tiệm, dỡ thùng ra pallet (trả tiền theo thùng). Bưng thùng vào kho lạnh' : null;
+      : e.id === 'cold' ? 'Chuyến hàng lạnh dỡ thùng ra pallet sau tiệm (trả tiền theo thùng). Bưng thùng vào kho lạnh' : null;
     default: return null;
   }
 }

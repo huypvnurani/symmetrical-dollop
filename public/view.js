@@ -233,7 +233,7 @@ export class View {
       this.addRack(); o = this.put(M.coldStore(), sim.store.box[0], sim.store.box[1]); this.zone(sim.store);
       this.world.add(new M.Build().box(9.9, 0.08, 3.2, this.theme.path, 7.95, -0.12, -11, 0, 0.01).box(1.2, 0.08, 1.2, this.theme.path, 12.8, -0.12, -9, 0, 0.01).mesh(false));
       this.put(M.pallet(), PALLET.x, PALLET.z); this.zone(sim.pallet);
-      this.truckMesh = this.put(M.truck(), TRUCK.x, TRUCK.fromZ);
+      this.truckMesh = this.put(sim.map === 2 ? M.cargoBoat() : M.truck(), TRUCK.x, TRUCK.fromZ); // Bãi biển: tàu hàng cập cầu cảng thay xe tải
     } else if (id === 'heater') { o = this.put(M.heater(), -7.6, -0.5, Math.PI / 2); this.fires.push(o.userData.fire); }
     else if (id === 'mill') { o = this.put(M.mill(), sim.mill.box[0], sim.mill.box[1]); this.blades = o.userData.blades; this.zone(sim.mill); }
     else if (id === 'delivery') {
@@ -438,6 +438,7 @@ export class View {
     else if (e.type === 'vip') this.floatText('VIP', 100, e.who.x, 2.4, e.who.z);
     else if (e.type === 'critic') this.floatText('Phê bình', 70, e.who.x, 2.4, e.who.z);
     else if (e.type === 'press') this.floatText('Lên báo!', 100, e.who.x, 2.4, e.who.z);
+    else if (e.type === 'combo') this.floatText('Combo đêm!', 100, e.x, 2.3, e.z);
     else if (e.type === 'criticBad') this.floatText('Chê', 0, e.who.x, 2.4, e.who.z);
     else if (e.type === 'fixed') this.floatText('+' + e.v, 100, e.x, 1.6, e.z);
     else if (e.type === 'weather') this.setWeather();
@@ -621,7 +622,11 @@ export class View {
   // Nông trại, xe tải, tủ đệm, ngày/đêm, du thuyền
   renderFarm(dt, t) {
     const sim = this.sim;
-    if (this.truckMesh && sim.truck) { this.truckMesh.position.z = sim.truck.z; this.truckMesh.visible = sim.truck.state !== 'away'; this.truckMesh.rotation.y = sim.truck.state === 'go' ? 0 : Math.PI; }
+    if (this.truckMesh && sim.truck) {
+      const T = sim.truck; this.truckMesh.visible = T.state !== 'away';
+      if (sim.map === 2) { const k = (T.z - TRUCK.fromZ) / (TRUCK.stopZ - TRUCK.fromZ); this.truckMesh.position.set(6.6 + (1 - k) * 50, 0.05, -26); this.truckMesh.rotation.y = T.state === 'go' ? Math.PI : 0; }
+      else { this.truckMesh.position.z = T.z; this.truckMesh.rotation.y = T.state === 'go' ? 0 : Math.PI; }
+    }
     for (const c of this.cows) { const u = c.userData; const k = t * 0.25 + u.ph; c.position.x = u.x + Math.sin(k) * 0.8; c.position.z = u.z + Math.sin(k * 0.7) * 0.6; c.rotation.y = Math.atan2(-Math.cos(k * 0.7) * 0.42, Math.cos(k) * 0.8); }
     for (const f of this.fires) f.scale.setScalar(0.85 + Math.sin(t * 13 + f.id) * 0.15);
     if (this.rackBoard) {

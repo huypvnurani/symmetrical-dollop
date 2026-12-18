@@ -23,4 +23,8 @@ Xe tải (đỗ sau tiệm, trả tiền theo thùng) ──► Pallet ──(b�
 | Xúc xích / Hải sản / Thập cẩm | Sốt, phô mai, đồ lạnh |
 | Nấm rừng (chỉ ở Đồi thông) | Sốt, phô mai |
 
+Khi đã mở đủ 5 loại, khách gọi theo tỉ lệ 15% cà chua, 20% phô mai, 25% xúc xích, 20% hải sản, 20% thập cẩm (Bãi biển: hải sản ×2,5). Chưa mở đủ thì chia lại theo cùng trọng số.
+
+Ở Bãi biển, hàng lạnh do **tàu hàng** cập cầu cảng chở tới thay xe tải: mỗi chuyến 6 thùng, tới dày hơn và giá thùng rẻ một nửa.
+
 ← [Mục lục](README.md)
