@@ -101,7 +101,7 @@ export function branchBody(sim) {
   const metaRow = (m) => {
     const l = sim.metaLv(m.id); const c = sim.metaCost(m.id); const lock = sim.metaLocked(m.id);
     const right = c == null ? '<span class="w-20 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>'
-      : lock ? `<span class="w-20 shrink-0 text-center text-xs font-semibold text-[#8a6a55]">${typeof lock === 'number' ? `Sau ${lock} chi nhánh` : `Cần ${esc(META.find((q) => q.id === lock).name)}`}</span>`
+      : lock ? `<span class="w-20 shrink-0 text-center text-xs font-semibold text-[#8a6a55]">${typeof lock === 'number' ? `Sau ${lock} chi nhánh` : typeof lock === 'object' ? `Xong 1 chi nhánh ${esc(MAPS[lock.map].name)}` : `Cần ${esc(META.find((q) => q.id === lock).name)}`}</span>`
         : `<button data-meta="${m.id}" ${sim.points < c ? 'disabled' : ''} class="w-20 h-11 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-[#b4527a] text-white font-bold disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(m.name)}, ${c} điểm">${ic('brand', 'w-4 h-4')}${c}</button>`;
     return `<li class="flex items-center gap-3 py-2 border-b border-[#ecd9bc] last:border-0"><div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018] leading-tight">${esc(m.name)} ${m.max > 1 ? `<span class="text-xs text-[#7a5f4c]">${l}/${m.max}</span>` : ''}</p>
       <p class="text-sm text-[#7a5f4c]">${esc(m.show(l))}${c == null ? '' : ` → <b class="text-[#2f7a3f]">${esc(m.show(l + 1))}</b>`}</p></div>${right}</li>`;

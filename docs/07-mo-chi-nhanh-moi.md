@@ -29,6 +29,13 @@
 | Thương hiệu | Tiếng lành đồn xa (2 cấp) | 4 / 7 | Khách chờ lâu bớt bực 15% / 30% |
 | Chuỗi | Quản lý chuỗi (từ chi nhánh 3) | 10 | Mỗi chi nhánh cũ gửi về 10% thu nhập |
 | Chuỗi | Hậu cần tốt (2 cấp, cần Quản lý chuỗi) | 8 / 12 | Chi nhánh cũ gửi về 15% / 20% thu nhập |
+| Tinh thông | Quen phố | 5 | Phố thường: khách xuống xe dễ ghé hơn |
+| Tinh thông | Hàng quen phố cổ | 5 | Phố cổ: khách mang đi chờ bớt bực 30% |
+| Tinh thông | Bạn của du thuyền | 5 | Bãi biển: khách VIP boa +10% |
+| Tinh thông | Cú đêm | 5 | Phố đêm: boa ban đêm +10% |
+| Tinh thông | Lò sưởi ấm cúng | 5 | Đồi thông: có lò sưởi thì khách vui thêm +5 |
+
+**Tinh thông bản đồ**: mỗi kỹ năng chỉ mua được sau khi đã hoàn thành (mở chi nhánh mới từ) 1 chi nhánh ở bản đồ đó, và chỉ có tác dụng khi chơi lại bản đồ đó. Bản đồ đã hoàn thành lưu ở `mapsDone`; bản lưu cũ chưa có thì suy ra từ số chi nhánh (mỗi chi nhánh sang bản đồ kế).
 
 **5 bản đồ chi nhánh**, đi hết thì lặp lại:
 

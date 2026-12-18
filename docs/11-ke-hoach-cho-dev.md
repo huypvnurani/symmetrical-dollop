@@ -137,6 +137,8 @@ Tài liệu này chuyển bộ góp ý gameplay thành việc có thể triển 
 
 ### P1-B. Tinh thông bản đồ
 
+> **Đã làm** (xem `docs/07`): 5 kỹ năng tinh thông (1 cho mỗi bản đồ, 5 điểm), mở sau khi hoàn thành chi nhánh ở bản đồ đó; lưu `mapsDone`.
+
 **Vấn đề:** 5 bản đồ có luật riêng nhưng chưa tạo lý do “mastery”.
 
 **Giải pháp:** 1 node/kỹ năng nhỏ cho từng bản đồ, mở khi đã hoàn thành chi nhánh ở bản đồ đó (hoặc mua sau khi hoàn thành).
