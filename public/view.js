@@ -471,15 +471,15 @@ export class View {
     for (const { m, st } of this.zones) { const on = sim.here.has(st); const near = !on && sim.inZone(sim.player, st); m.material.color.setHex(on ? 0xffc22e : near ? 0xfff0b8 : 0xffffff); if (on) m.rotation.y += dt; }
     this.mascots.forEach((g, i) => { const u = g.userData; u.arms[1].rotation.x = -2.4 + Math.sin(t * 6 + i) * 0.5; u.arms[0].rotation.x = Math.sin(t * 3 + i) * 0.3; g.position.y = Math.abs(Math.sin(t * 3 + i)) * 0.08; });
 
-    // Xe giao hàng: chạy ra đường rồi quay về
+    // Xe giao hàng: chạy ra đường rồi quay về. Đi (−z) làn ngoài, về (+z) làn sát tiệm – cùng chiều xe buýt
     for (const { g, b } of this.bikes) {
       const px = 13.6; const pz = -6.3 + b.i * 1.7;
       if (b.state !== 'out') { g.position.set(px, 0, pz); g.rotation.y = 0; continue; }
       const k = b.t / b.T; let x; let z; let ry;
-      if (k < 0.1) { const q = k / 0.1; x = px + (16.6 - px) * q; z = pz; ry = Math.PI / 2; }
-      else if (k < 0.5) { const q = (k - 0.1) / 0.4; x = 16.6; z = pz - q * 45; ry = Math.PI; }
-      else if (k < 0.9) { const q = (k - 0.5) / 0.4; x = 15.4; z = pz - 45 + q * 45; ry = 0; }
-      else { const q = (k - 0.9) / 0.1; x = 15.4 + (px - 15.4) * q; z = pz; ry = -Math.PI / 2; }
+      if (k < 0.1) { const q = k / 0.1; x = px + (18.2 - px) * q; z = pz; ry = Math.PI / 2; }
+      else if (k < 0.5) { const q = (k - 0.1) / 0.4; x = 18.2; z = pz - q * 45; ry = Math.PI; }
+      else if (k < 0.9) { const q = (k - 0.5) / 0.4; x = 16.2; z = pz - 45 + q * 45; ry = 0; }
+      else { const q = (k - 0.9) / 0.1; x = 16.2 + (px - 16.2) * q; z = pz; ry = -Math.PI / 2; }
       g.position.set(x, Math.abs(Math.sin(t * 20)) * 0.02, z); g.rotation.y = ry;
     }
     if (this.board) {
