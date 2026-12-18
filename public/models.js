@@ -387,6 +387,15 @@ export function dairy() { // máy làm phô mai: bồn sữa inox + khuôn ép, 
   b.cyl(0.09, 0.09, 1.1, 0xe0a92f, 0.05, 1.6, 5.35, 8);
   return b.mesh();
 }
+export function tomatoBed() { // luống cà chua nhỏ cạnh máy ép
+  const b = new Build();
+  b.box(0.8, 0.14, 1.5, 0x7a4a2a, 0, 0, 0, 0, 0.04);
+  for (let i = 0; i < 3; i++) {
+    const z = -0.48 + i * 0.48; b.add(new THREE.SphereGeometry(0.22, 8, 6), 0x3f8f3a, 0, 0.32, z);
+    b.add(new THREE.SphereGeometry(0.07, 6, 5), 0xe23b2a, 0.15, 0.36, z + 0.08).add(new THREE.SphereGeometry(0.06, 6, 5), 0xe23b2a, -0.12, 0.42, z - 0.1);
+  }
+  return b.mesh();
+}
 export function saucePress() { // máy ép sốt: phễu cà chua + nồi nấu + hũ sốt
   const b = new Build();
   b.box(1.5, 0.95, 1.3, 0xb8c4cc, 0, 0, 0, 0, 0.08).box(1.52, 0.08, 1.32, 0xcf3a24, 0, 0.9, 0, 0, 0.03);

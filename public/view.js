@@ -220,7 +220,7 @@ export class View {
       const f = sim.fields.find((q) => q.id === id);
       o = this.drawField(f); this.put(M.cart(), f.box[0], f.box[1]); this.zone(f);
       if (id === 'farm') { this.put(M.fence(15.4), -18.1, -8.9); this.put(M.fence(16.6), -25.8, -0.5, Math.PI / 2); this.put(M.fence(15.4), -18.1, 8.2); }
-    } else if (id === 'press') { this.addRack(); o = this.put(M.saucePress(), sim.sauceM.box[0], sim.sauceM.box[1]); this.zone(sim.sauceM); }
+    } else if (id === 'press') { this.addRack(); o = this.put(M.saucePress(), sim.sauceM.box[0], sim.sauceM.box[1]); this.zone(sim.sauceM); this.put(M.tomatoBed(), -13, 1.9); }
     else if (id === 'dairy') {
       o = this.put(M.dairy(), sim.dairy.box[0], sim.dairy.box[1]); this.zone(sim.dairy);
     }

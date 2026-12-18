@@ -1135,6 +1135,9 @@ export class Sim {
     }
     // Máy ép: cà chua → sốt; bò sữa: cỏ hoặc lúa → phô mai
     const P = this.sauceM;
+    // Vườn cà chua nhỏ cạnh máy ép và bãi cỏ cạnh chuồng bò: tự ra chậm, đủ để không kẹt khi mới có 1 ruộng; muốn nhiều hơn thì trồng ở ruộng
+    if (P && P.in.n < 2 && (P.grow = (P.grow || 0) + dt) >= 10) { P.grow = 0; P.in.n++; }
+    if (this.barn && this.barn.ins[0].n < 2 && (this.barn.grow = (this.barn.grow || 0) + dt) >= 12) { this.barn.grow = 0; this.barn.ins[0].n++; }
     if (P) { P.on = P.in.n > 0 && P.out.n < P.out.max; if (P.on && (P.t += dt) >= 1.6) { P.t = 0; P.in.n--; P.out.n++; this.emit('made', { item: 'sauce', at: P.out }); } }
     const B = this.barn;
     if (B) {

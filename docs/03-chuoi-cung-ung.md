@@ -10,6 +10,7 @@ Xe tải (đỗ sau tiệm, trả tiền theo thùng) ──► Pallet ──(b�
 ```
 
 - Có 4 ô ruộng dùng chung. Đứng ở biển báo đầu ruộng để đổi cây trồng: lúa mì, cà chua hoặc cỏ cho bò.
+- Máy ép có sẵn **luống cà chua nhỏ** (1 quả / 10 giây), chuồng bò có **bãi cỏ** (1 bó / 12 giây), nên lúc mới có 1 ruộng vẫn không bị hết sạch sốt / phô mai. Muốn đủ cho tiệm đông thì phải trồng thêm ở ruộng.
 - **Tủ đệm** cạnh bàn topping chứa 3 loại nguyên liệu. Mỗi hũ, khối hoặc thùng đủ cho 10 bánh.
   - Loại bánh nào cần nguyên liệu đã hết thì **tạm hết hàng** (khay của loại đó trên bàn topping trống). Khách gọi trúng món hết hàng bị trừ 10 độ vui và được đổi sang loại khác; không còn loại nào thì khách đứng chờ có hàng, chờ lâu quá thì bỏ đi.
   - Có nút **Nhập gấp**: trả xu để lấy ngay 4 phần.
