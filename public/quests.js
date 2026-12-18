@@ -109,7 +109,9 @@ export function branchBody(sim) {
     <ul class="mt-2">${req.map(taskRow).join('')}</ul>
     <div class="mt-2 rounded-xl bg-[#fff1f6] p-3 text-sm text-[#3a2018]"><p class="font-bold">Tổng kết chi nhánh này</p>
       <p>Thu ${fmt(sim.earnedHere)} xu · ${sim.stars.toFixed(1)} sao · bán ${fmt(sim.bs.sold)} bánh · giao ${fmt(sim.bs.deliv)} đơn</p>
-      <p class="mt-1 flex items-center gap-1 font-bold text-[#7a2f52]">${ic('brand', 'w-5 h-5')}Sẽ nhận ${sim.brandGain} Điểm Thương Hiệu</p></div>
+      <p class="mt-1 flex items-center gap-1 font-bold text-[#7a2f52]">${ic('brand', 'w-5 h-5')}<span class="flex-1">Sẽ nhận ${sim.brandGain} Điểm Thương Hiệu</span><span class="tabular-nums">${sim.brandGain}/${sim.brandCap}</span></p>
+      <div class="mt-1 h-2 rounded-full bg-[#f3d4e2]"><div class="h-2 rounded-full bg-[#b5487a]" style="width:${Math.round(100 * sim.brandGain / sim.brandCap)}%"></div></div>
+      <p class="mt-1 text-xs ${sim.brandGain >= sim.brandCap ? 'font-bold text-brand' : 'text-[#7a5f4c]'}">${sim.brandGain >= sim.brandCap ? 'Đã đạt tối đa của chi nhánh này. Mở chi nhánh mới để nhận thêm!' : `Chơi tiếp để tăng điểm, chi nhánh này tối đa ${sim.brandCap} điểm`}</p></div>
     <button data-act="branch" ${ok ? '' : 'disabled'} class="${BTN} mt-3 bg-brand text-white disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]">${ok ? 'Mở chi nhánh mới' : 'Chưa đủ điều kiện'}</button>
     <div class="mt-5 flex items-center gap-2">${ic('brand', 'w-7 h-7')}<p class="flex-1 font-bold text-[#3a2018]">Cây kỹ năng chuỗi</p><span class="font-bold text-[#7a2f52] tabular-nums">${sim.points} điểm</span></div>
     <p class="text-xs text-[#7a5f4c]">Mua bằng Điểm Thương Hiệu, giữ mãi qua mọi chi nhánh</p>${chain}

@@ -370,7 +370,10 @@ export class Sim {
   get branchStars() { return 4.5; }
   get branchReady() { return this.earnedHere >= this.branchGoal && this.stars >= this.branchStars; }
   // Điểm Thương Hiệu nhận được khi mở chi nhánh mới: theo tiền kiếm được + số sao ở chi nhánh này
-  get brandGain() { return Math.floor(Math.sqrt(this.earnedHere / 1500)) + Math.max(0, Math.round((this.stars - 3) * 2)); }
+  get brandRaw() { return Math.floor(Math.sqrt(this.earnedHere / 1500)) + Math.max(0, Math.round((this.stars - 3) * 2)); }
+  // Mỗi chi nhánh chỉ cho tối đa ngần này điểm (đủ thu gấp đôi mục tiêu + 5 sao); đạt trần thì nên mở chi nhánh mới
+  get brandCap() { return Math.floor(Math.sqrt(2 * this.branchGoal / 1500)) + 4; }
+  get brandGain() { return Math.min(this.brandRaw, this.brandCap); }
   metaCost(id) { const m = META.find((q) => q.id === id); const l = this.metaLv(id); return m && l < m.max ? m.cost[l] : null; }
   metaLocked(id) { const m = META.find((q) => q.id === id); return m && m.branch && this.branch < m.branch ? m.branch : null; }
   buyMeta(id) {
@@ -948,6 +951,7 @@ export class Sim {
   // Tiệm này đã mở hết ô/món và nâng hết (hoặc đủ tiền mở chi nhánh) → khuyên mở chi nhánh mới
   get maxedOut() {
     if (!PADS.every((p) => this.has(p.id)) || !DISHES.every((d) => this.has(d.id))) return false;
+    if (this.branchReady && this.brandGain >= this.brandCap) return true;
     return this.branchReady || UPGRADES.every((u) => this.upCost(u.id) == null || this.upLocked(u.id));
   }
   get lanes() { return 1 + (this.has('cashier2') ? 1 : 0) + (this.has('cashier3') ? 1 : 0); }
