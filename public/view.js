@@ -1,7 +1,7 @@
 // Vẽ tiệm bằng Three.js: đọc trạng thái từ Sim mỗi khung hình, không tự quyết định luật chơi.
 import * as THREE from 'three';
 import * as M from './models.js';
-import { FLOOR, PADS, DISHES, branchName } from './sim.js';
+import { FLOOR, PADS, DISHES, BUS_STOP, branchName } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 const FLY = 0.24; // giây bay của món đồ
@@ -91,7 +91,7 @@ export class View {
     this.ring.rotation.x = -Math.PI / 2; s.add(this.ring);
 
     this.tex = {}; // texture dùng chung (mặt khách, món phụ, bong bóng)
-    this.bubble = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true })); this.bubble.renderOrder = 10; this.bubble.center.set(0.5, 0); s.add(this.bubble);
+    this.bubbles = []; // bong bóng số bánh của khách đầu mỗi quầy
     this.floatTex = new Map();
     this.setSim(sim);
     this.resize();
@@ -134,6 +134,7 @@ export class View {
     for (const st of [sim.mixer, sim.prep, sim.counter]) this.zone(st);
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(), sim.tables[0].x, sim.tables[0].z);
+    this.hook2 = null; this.busMesh = null;
     this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.blades = null; this.board = null; this.lotMesh = null;
     this.decor = new THREE.Group(); w.add(this.decor);
     for (const id of sim.unlocked) this.addUnlocked(id, false);
@@ -183,6 +184,10 @@ export class View {
       for (const b of sim.deliv.bikes) this.addBike(b);
     } else if (id === 'bike2' && sim.deliv && sim.deliv.bikes[1] && this.bikes.length < 2) this.addBike(sim.deliv.bikes[1]);
     else if (id === 'parking') { o = this.put(M.booth(), 20.4, -3.9); this.buildLot(); }
+    else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -2.6, Math.PI); this.hook2 = o.userData.hook; }
+    else if (id === 'prep2') o = this.put(M.prep(), -1.5, -2.6, Math.PI);
+    else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
+    else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); }
     else if (id === 'yard') {
       o = this.put(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z1, FLOOR.yardZ1, 'yard', this.theme), 0, 0);
       if (this.edge) { this.world.remove(this.edge); this.edge = null; }
@@ -378,7 +383,8 @@ export class View {
     for (const m of Object.values(this.inst)) m.instanceMatrix.needsUpdate = true;
 
     // Máy móc
-    if (sim.mixer.on) this.hook.rotation.y += dt * 9;
+    if (sim.mixer.on) { this.hook.rotation.y += dt * 9; if (this.hook2) this.hook2.rotation.y += dt * 9; }
+    if (this.busMesh && sim.bus) { this.busMesh.position.z = sim.bus.z; this.busMesh.visible = sim.bus.state !== 'away'; }
     if (this.blades && sim.mill.on) this.blades.rotation.z += dt * 2.5;
     for (const { g, o } of this.ovens) g.userData.mouth.material.color.setHex(o.on ? 0xff7a1f : 0x3a1a12).multiplyScalar(o.on ? 0.85 + Math.sin(t * 11) * 0.15 : 1);
     for (const b of Object.values(this.belts)) b.userData.tick(t);
@@ -418,13 +424,16 @@ export class View {
     }
 
     // Bong bóng gọi món của khách đứng đầu
-    const head = sim.queue[0]; const show = head && head.ready;
-    this.bubble.visible = !!show;
-    if (show) {
-      const key = head.noSeat ? 'full' : String(head.want - head.got);
-      this.bubble.material.map = this.tex['b' + key] ||= this.makeBubble(key); this.bubble.material.needsUpdate = this.bubbleKey !== key; this.bubbleKey = key;
-      this.bubble.position.set(head.x, 2.05, head.z); this.bubble.scale.set(key === 'full' ? 2.3 : 1.7, 1.06, 1);
+    while (this.bubbles.length < sim.lanes) {
+      const b = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true })); b.renderOrder = 10; b.center.set(0.5, 0); this.scene.add(b); this.bubbles.push(b);
     }
+    this.bubbles.forEach((bub, k) => {
+      const head = sim.queue[k]; const show = head && head.ready && k < sim.lanes;
+      bub.visible = !!show; if (!show) return;
+      const key = head.noSeat ? 'full' : String(head.want - head.got);
+      if (bub.userData.key !== key) { bub.material.map = this.tex['b' + key] ||= this.makeBubble(key); bub.material.needsUpdate = true; bub.userData.key = key; }
+      bub.position.set(head.x, 2.05, head.z); bub.scale.set(key === 'full' ? 2.3 : 1.7, 1.06, 1);
+    });
 
     // Chữ bay lên (tiền, bỏ về, VIP)
     for (const f of this.floats) { f.t += dt / 1.3; f.s.position.y += dt * 0.9; f.s.material.opacity = Math.min(1, (1 - f.t) * 3); }
@@ -493,7 +502,7 @@ export class View {
       if (u.icon) {
         // Đang ngồi chờ món phụ → hiện món; xếp hàng hoặc đứng dậy ra về → hiện mặt theo độ vui
         const want = a.state === 'eat' && a.side && !a.sideOk;
-        const head = sim.queue[0] === a && a.ready; // người đầu hàng đã có bong bóng số bánh
+        const head = sim.queue.indexOf(a) < sim.lanes && sim.queue.includes(a) && a.ready; // người đầu mỗi quầy đã có bong bóng số bánh
         u.icon.visible = want || (a.state === 'queue' && !head) || a.state === 'leave' || a.angry;
         if (u.icon.visible) {
           const key = want ? 'd:' + a.side : moodKey(a.mood);

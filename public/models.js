@@ -331,3 +331,25 @@ export function building(w, h, d, col) {
   for (let y = 1; y < h - 0.6; y += 1.4) for (let x = -w / 2 + 0.7; x < w / 2 - 0.4; x += 1.2) b.box(0.6, 0.7, 0.05, 0xffe9a0, x, y, d / 2, 0, 0.02);
   return b.mesh();
 }
+export function register() { // máy tính tiền rời đặt trên quầy nối dài
+  const b = new Build();
+  b.box(0.55, 0.3, 0.45, C.dark, 0, 0, 0, 0, 0.06).box(0.46, 0.32, 0.07, 0x9fe0d8, 0, 0.27, 0.15, 0, 0.03);
+  return b.mesh();
+}
+export function busStop() { // mái chờ + biển xe buýt
+  const b = new Build();
+  b.box(0.9, 0.08, 2.6, 0xd8d8d8, 0, 0, 0, 0, 0.02);
+  for (const z of [-1.1, 1.1]) b.box(0.1, 2.1, 0.1, C.steelD, -0.3, 0, z);
+  b.box(0.06, 1.6, 2.2, 0x9fd8ea, -0.35, 0.3, 0, 0, 0.01).box(1.1, 0.1, 2.8, 0x2f5d9c, 0, 2.1, 0, 0, 0.03);
+  b.box(0.9, 0.12, 2, C.woodL, -0.05, 0.45, 0, 0, 0.03);
+  b.cyl(0.05, 0.05, 2.4, C.steelD, 0.5, 0, -1.5, 8).box(0.08, 0.5, 0.5, 0x2f5d9c, 0.5, 2.1, -1.5, 0, 0.04).box(0.09, 0.3, 0.3, C.white, 0.5, 2.2, -1.5, 0, 0.02);
+  return b.mesh();
+}
+export function bus() { // xe buýt chạy dọc trục z
+  const b = new Build();
+  b.box(2, 2, 6.4, C.gold, 0, 0.45, 0, 0, 0.18).box(2.04, 0.3, 6.44, C.red, 0, 0.75, 0, 0, 0.05);
+  for (let i = 0; i < 4; i++) for (const x of [-1.02, 1.02]) b.box(0.04, 0.6, 1.1, 0x7fc4e6, x, 1.45, -2.2 + i * 1.35, 0, 0.02);
+  b.box(1.7, 0.7, 0.04, 0x7fc4e6, 0, 1.4, 3.2, 0, 0.02).box(0.5, 1.4, 0.04, 0x55606b, -1.02, 0.55, 1.6, 0, 0.01);
+  for (const z of [-2.1, 2.1]) for (const x of [-0.95, 0.95]) b.add(new THREE.CylinderGeometry(0.45, 0.45, 0.35, 14).rotateZ(Math.PI / 2), C.dark, x, 0.45, z);
+  return b.mesh();
+}
