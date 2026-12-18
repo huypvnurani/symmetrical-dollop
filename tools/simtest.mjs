@@ -109,4 +109,13 @@ if (sim.automated) assert(back.offline > 0, 'không có tiền offline');
 // Tiệm tự chạy khi người chơi đứng yên
 if (sim.automated) { const s0 = back.served; for (let i = 0; i < 30 * 180; i++) { back.update(DT); back.events.length = 0; } assert(back.served > s0 + 20, 'tiệm tự động bị kẹt: ' + (back.served - s0)); console.log('tự chạy 3 phút:', back.served - s0, 'khách'); }
 assert(maxGap < 120, 'có lúc bị kẹt quá lâu');
+// Hết nguyên liệu khi khách đang được bán dở: khách phải được bán nốt, quầy không bị chặn
+{
+  const t = new Sim({ ...newSave(), tut: 9, unlocked: ['table2', 'farm', 'press', 'cashier', 'cashier2'], shopLv: 3 });
+  t.rackPile('sauce').n = 1; t.rack.used.sauce = 9; t.counter.in.n = 20; t.spawnT = 1e9;
+  const a = t.addCustomer(1, -0.5); a.want = 8; a.skus = Array(8).fill(0);
+  const b = t.addCustomer(2.3, -0.5); b.want = 1; b.skus = [0];
+  for (let i = 0; i < 30 * 30; i++) { t.update(DT); t.events.length = 0; }
+  assert(t.stock('sauce') <= 0 && a.got === a.want && !t.queue.includes(a), `khách đang mua dở bị kẹt khi hết sốt: ${a.got}/${a.want}`);
+}
 console.log(`OK — mở ${sim.unlocked.size}/${PADS.length}`);

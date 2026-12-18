@@ -1197,8 +1197,9 @@ export class Sim {
       ct.serveT[k] -= dt;
       if (!head || !head.ready) continue;
       if (head.got < head.want) {
-        // Món khách gọi đã hết mà không còn loại nào khác: khách đứng chờ có hàng, chờ lâu quá thì bỏ đi
-        head.oos = !!head.skus && head.skus.some((i) => !this.skuOk(i)) && !this.menu.some((i) => this.skuOk(i));
+        // Món khách gọi đã hết mà không còn loại nào khác: khách đứng chờ có hàng, chờ lâu quá thì bỏ đi.
+        // Khách đã nhận dở vài bánh thì bán nốt (bánh thiếu nguyên liệu tính rẻ trong sellSkus), không để đứng chặn quầy
+        head.oos = !head.got && !!head.skus && head.skus.some((i) => !this.skuOk(i)) && !this.menu.some((i) => this.skuOk(i));
         if (manned && ct.in.n > 0 && ct.serveT[k] <= 0 && !head.oos) {
           ct.in.n--; head.got++; head.n++; head.item = 'pizza'; ct.serveT[k] = 0.28 * 0.93 ** this.lv('staff') / (this.fork(4) === 'A' && !(k === 0 && this.here.has(ct)) ? 1.5 : 1);
           this.emit('move', { item: 'pizza', from: ct.in, to: head, who: head });
