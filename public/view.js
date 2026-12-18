@@ -303,6 +303,7 @@ export class View {
   // Ruộng + biển báo theo cây đang trồng (vẽ lại khi đổi cây)
   drawField(f) {
     const old = this.fieldMeshes[f.id]; if (old) { this.world.remove(old.m); this.world.remove(old.s); }
+    this.addRack(); // ruộng nấm chở thẳng vào tủ đệm
     const m = this.put(M.field(f.crop), f.x, f.z); const s = this.put(M.cropSign(f.crop), f.sign.x, f.sign.z, Math.PI / 2);
     this.fieldMeshes[f.id] = { m, s };
     return m;
@@ -312,18 +313,19 @@ export class View {
     if (this.rackMesh || !this.sim.rack) return;
     const r = this.sim.rack; this.rackMesh = this.put(M.rack(), r.box[0], r.box[1]); this.zone(r);
     this.rackBoard = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); this.rackBoard.renderOrder = 9; this.rackBoard.center.set(0.5, 0);
-    this.rackTex = canvasTex(256, 168, (ctx, rows) => {
-      ctx.fillStyle = 'rgba(58,32,24,.85)'; ctx.beginPath(); ctx.roundRect(4, 4, 248, 160, 24); ctx.fill();
-      ctx.fillStyle = '#fff'; font(ctx, 24); ctx.fillText('Tủ đệm', 128, 26);
+    this.rackTex = canvasTex(256, 206, (ctx, rows) => { // tối đa 4 dòng nguyên liệu
+      const h = 52 + (rows || []).length * 38 + 4;
+      ctx.fillStyle = 'rgba(58,32,24,.85)'; ctx.beginPath(); ctx.roundRect(4, 206 - h, 248, h - 4, 24); ctx.fill();
+      const top = 206 - h; ctx.fillStyle = '#fff'; font(ctx, 24); ctx.fillText('Tủ đệm', 128, top + 22);
       (rows || []).forEach(([k, v], i) => {
-        const y = 52 + i * 38; const col = { sauce: '#e8453a', cheese: '#ffcf4d', cold: '#5aa0e0' }[k];
+        const y = top + 48 + i * 38; const col = { sauce: '#e8453a', cheese: '#ffcf4d', cold: '#5aa0e0', mush: '#c9a27a' }[k];
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(30, y + 12, 12, 0, 7); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.roundRect(52, y, 184, 24, 12); ctx.fill();
         ctx.fillStyle = v <= 0 ? '#ff6b5a' : col; ctx.beginPath(); ctx.roundRect(52, y, Math.max(24, 184 * v), 24, 12); ctx.fill();
         if (v <= 0) { ctx.fillStyle = '#fff'; font(ctx, 20); ctx.fillText('Hết', 144, y + 13); }
       });
     });
-    this.rackBoard.material.map = this.rackTex; this.rackBoard.position.set(r.box[0], 1.9, r.box[1]); this.rackBoard.scale.set(1.5, 0.98, 1); this.world.add(this.rackBoard);
+    this.rackBoard.material.map = this.rackTex; this.rackBoard.position.set(r.box[0], 1.9, r.box[1]); this.rackBoard.scale.set(1.5, 1.2, 1); this.world.add(this.rackBoard);
   }
   // Trang trí riêng từng bản đồ
   mapDecor() {
@@ -709,7 +711,7 @@ export class View {
     for (const c of this.cows) { const u = c.userData; const k = t * 0.25 + u.ph; c.position.x = u.x + Math.sin(k) * 0.8; c.position.z = u.z + Math.sin(k * 0.7) * 0.6; c.rotation.y = Math.atan2(-Math.cos(k * 0.7) * 0.42, Math.cos(k) * 0.8); }
     for (const f of this.fires) f.scale.setScalar(0.85 + Math.sin(t * 13 + f.id) * 0.15);
     if (this.rackBoard) {
-      const rows = ING_IDS.filter((k) => sim.has(INGS[k].src)).map((k) => [k, Math.round(Math.min(1, sim.stock(k) / (RACK_MAX * PORTION)) * 20) / 20]);
+      const rows = ING_IDS.filter((k) => sim.ingOwn(k)).map((k) => [k, Math.round(Math.min(1, sim.stock(k) / (RACK_MAX * PORTION)) * 20) / 20]);
       this.rackBoard.visible = rows.length > 0;
       const key = JSON.stringify(rows); if (key !== this.rackKey) { this.rackKey = key; this.rackTex.userData.redraw(rows); }
     }

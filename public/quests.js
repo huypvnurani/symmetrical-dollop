@@ -166,14 +166,14 @@ export function eventChip(sim) {
 // Bảng chọn cây trồng khi đứng ở biển báo đầu ruộng
 export function cropSheet(sim, id) {
   const f = sim.fields.find((q) => q.id === id); if (!f) return '';
-  const use = { w: sim.mill || sim.barn ? `Cho ${[sim.mill && 'cối xay', sim.barn && 'bò sữa'].filter(Boolean).join(' và ')}` : 'Cần cối xay hoặc chuồng bò', t: sim.sauceM ? 'Cho máy ép sốt' : 'Cần máy ép sốt', g: sim.barn ? 'Cho bò sữa làm phô mai' : 'Cần chuồng bò' };
+  const use = { w: sim.mill || sim.barn ? `Cho ${[sim.mill && 'cối xay', sim.barn && 'bò sữa'].filter(Boolean).join(' và ')}` : 'Cần cối xay hoặc chuồng bò', t: sim.sauceM ? 'Cho máy ép sốt' : 'Cần máy ép sốt', g: sim.barn ? 'Cho bò sữa làm phô mai' : 'Cần chuồng bò', m: 'Đặc sản Đồi thông: chở vào tủ đệm, làm pizza nấm rừng' };
   return `<p class="text-[#3a2018]">Ruộng này đang trồng <b>${esc(CROPS[f.crop].name)}</b>. Đổi cây thì nông sản trên xe bị bỏ.</p>
-    <div class="mt-3 grid gap-2">${Object.entries(CROPS).map(([c, v]) => `<button data-crop="${id}:${c}" ${f.crop === c ? 'aria-pressed="true"' : ''} class="${BTN} text-left px-4 ${f.crop === c ? 'bg-[#2f8a45] text-white' : 'bg-white border border-[#e6d5bd] text-[#3a2018]'}"><span class="block font-bold">${esc(v.name)}${f.crop === c ? ' (đang trồng)' : ''}</span><span class="block text-sm font-normal opacity-80">${esc(use[c])}</span></button>`).join('')}</div>`;
+    <div class="mt-3 grid gap-2">${Object.entries(CROPS).filter(([c]) => sim.cropOk(c)).map(([c, v]) => `<button data-crop="${id}:${c}" ${f.crop === c ? 'aria-pressed="true"' : ''} class="${BTN} text-left px-4 ${f.crop === c ? 'bg-[#2f8a45] text-white' : 'bg-white border border-[#e6d5bd] text-[#3a2018]'}"><span class="block font-bold">${esc(v.name)}${f.crop === c ? ' (đang trồng)' : ''}</span><span class="block text-sm font-normal opacity-80">${esc(use[c])}</span></button>`).join('')}</div>`;
 }
 // Mục nguyên liệu trong tab Bếp: mức tủ đệm, nút nhập gấp, loại bánh đang hết hàng
 export function stockBox(sim) {
   if (!sim.rack) return '';
-  const rows = ING_IDS.filter((k) => sim.has(INGS[k].src)).map((k) => {
+  const rows = ING_IDS.filter((k) => sim.ingOwn(k)).map((k) => {
     const s = sim.stock(k); const pct = Math.round(Math.min(1, s / (RACK_MAX * PORTION)) * 100); const c = sim.importCost(k);
     return `<li class="flex items-center gap-3 py-2"><div class="flex-1"><p class="font-semibold text-[#3a2018]">${esc(INGS[k].name)} <span class="text-sm font-normal text-[#7a5f4c]">còn ${s} bánh</span></p>
       <div class="mt-1 h-2 rounded-full bg-[#f3e2c6]"><div class="h-2 rounded-full ${s <= 0 ? 'bg-[#d9432f]' : 'bg-[#2f8a45]'}" style="width:${pct}%"></div></div></div>

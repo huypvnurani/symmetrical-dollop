@@ -74,6 +74,8 @@ for (let t = 0; t < MIN * 60; t += DT) {
   // Đổi cây: ruộng 2 trồng cà chua khi có máy ép, ruộng 3 trồng cỏ khi có chuồng bò; tủ đệm hết sạch thì nhập gấp
   if (sim.sauceM && sim.fields[1] && sim.fields[1].crop === 'w') sim.setCrop(sim.fields[1].id, 't');
   if (sim.barn && sim.fields[2] && sim.fields[2].crop === 'w') sim.setCrop(sim.fields[2].id, 'g');
+  // Đồi thông: menu có pizza nấm rừng thì ruộng 4 trồng nấm
+  if (sim.map === 4 && sim.menu.includes(5) && sim.fields[3] && sim.fields[3].crop === 'w') sim.setCrop(sim.fields[3].id, 'm');
   for (const i of ING_IDS) if (sim.stock(i) <= 0 && sim.money > sim.importCost(i) * 2) sim.importIng(i);
   if (sim.forkPending) sim.chooseFork(sim.forkPending, FORK_PICK || (Math.random() < 0.5 ? 'A' : 'B'));
   // Mua nâng cấp khi dư tiền
@@ -95,6 +97,7 @@ for (let t = 0; t < MIN * 60; t += DT) {
 }
 wall = performance.now() - wall;
 console.log(log.join('\n'));
+if (sim.map === 4) console.log('nấm:', { soRuong: sim.fields.map((f) => f.crop).join(''), ruộng: sim.fields.filter((f) => f.crop === 'm').length, kho: sim.stock('mush'), menu: sim.menu });
 console.log('hợp đồng ca:', big, 'huy hiệu:', [...sim.badges], 'mức khách ở trạm (vắng/vừa/đông):', moods);
 console.log({ map: sim.map, soldOut, stock: ING_IDS.map((i) => sim.stock(i)), crops: sim.crops, truck: sim.truck && sim.truck.state, shopLv: sim.shopLv, stars: +sim.stars.toFixed(2), chapter: sim.quest.ch, bs: sim.bs, branchReady: sim.branchReady, brandGain: sim.brandGain, served: sim.served, earned: sim.earned, money: sim.money, up: sim.up, rate: sim.rate, maxGapGiay: +maxGap.toFixed(1), msMoiPhutChoi: Math.round(wall / MIN) });
 

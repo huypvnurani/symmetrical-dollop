@@ -157,6 +157,8 @@ Tài liệu này chuyển bộ góp ý gameplay thành việc có thể triển 
 
 ### P1-C. Chuỗi cung ứng đặc sản (không thêm rối)
 
+> **Đã làm** (xem `docs/03`): chế độ ruộng Nấm chỉ ở Đồi thông, nguyên liệu `mush` vào Tủ đệm (thêm ở cuối `ING_IDS`), chỉ pizza nấm rừng cần, có Nhập gấp; nguồn = có ruộng đang trồng nấm (`ingOwn`). Không thêm ô/máy mới.
+
 **Vấn đề:** Muốn thêm chiều sâu chuỗi cung ứng nhưng màn hình mobile đã chật.
 
 **Quyết định thiết kế:**

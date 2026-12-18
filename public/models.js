@@ -66,7 +66,7 @@ export function pizzaGeo(baked, tier = 2) {
   return b.geo();
 }
 export const ITEM_H = { dough: 0.23, raw: 0.115, pizza: 0.115, trash: 0.16, coin: 0.075, drink: 0.36, icecream: 0.36, chicken: 0.24, wheat: 0.2, flour: 0.28,
-  tomato: 0.2, grass: 0.2, milk: 0.34, sauce: 0.3, cheese: 0.2, cold: 0.32, garlic: 0.16, coconut: 0.38, fruitice: 0.36, cocoa: 0.3 };
+  tomato: 0.2, grass: 0.2, milk: 0.34, sauce: 0.3, cheese: 0.2, cold: 0.32, mush: 0.24, garlic: 0.16, coconut: 0.38, fruitice: 0.36, cocoa: 0.3 };
 export function itemGeos() {
   const dough = new THREE.SphereGeometry(0.27, 12, 8); dough.scale(1, 0.5, 1);
   return {
@@ -86,6 +86,10 @@ export function itemGeos() {
     sauce: new Build().cyl(0.13, 0.13, 0.26, 0xcf3a24, 0, 0, 0, 12).cyl(0.14, 0.14, 0.05, C.white, 0, 0.25, 0, 12).box(0.2, 0.1, 0.02, 0xfff1d6, 0, 0.09, 0.13, 0, 0.01).geo(),
     cheese: new Build().add(new THREE.CylinderGeometry(0.26, 0.26, 0.18, 3), 0xffcf4d, 0, 0.09, 0, 0, 0.5, 0).ball(0.04, 0xe6a92f, 0.05, 0.18, 0.02, 6).ball(0.03, 0xe6a92f, -0.08, 0.18, -0.04, 6).geo(),
     cold: new Build().box(0.5, 0.28, 0.38, 0x4d8fd0, 0, 0, 0, 0, 0.04).box(0.52, 0.05, 0.4, C.white, 0, 0.26, 0, 0, 0.02).box(0.22, 0.08, 0.02, C.white, 0, 0.12, 0.19, 0, 0.01).geo(),
+    // Rổ nấm: rổ mây + 3 cây nấm mũ nâu
+    mush: new Build().cyl(0.24, 0.18, 0.12, C.woodL, 0, 0, 0, 10).cyl(0.035, 0.04, 0.1, 0xf3ead8, -0.09, 0.1, 0, 6).add(new THREE.SphereGeometry(0.09, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0x9a5a34, -0.09, 0.19, 0)
+      .cyl(0.035, 0.04, 0.12, 0xf3ead8, 0.08, 0.1, 0.04, 6).add(new THREE.SphereGeometry(0.1, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0xb36b3c, 0.08, 0.21, 0.04)
+      .cyl(0.03, 0.035, 0.08, 0xf3ead8, 0.01, 0.1, -0.1, 6).add(new THREE.SphereGeometry(0.075, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0x8a4a2a, 0.01, 0.17, -0.1).geo(),
     garlic: new Build().box(0.44, 0.12, 0.18, 0xe0a050, 0, 0, 0, 0, 0.06).box(0.38, 0.03, 0.16, 0x8fb84a, 0, 0.11, 0, 0, 0.01).geo(),
     coconut: new Build().ball(0.17, 0x8a5a2e, 0, 0.16, 0, 10).cyl(0.13, 0.13, 0.04, 0xfff8ea, 0, 0.28, 0, 10).box(0.025, 0.3, 0.025, 0xff6b8a, 0.05, 0.28, 0, 0, 0.01).geo(),
     fruitice: new Build().cyl(0.15, 0.08, 0.2, C.white, 0, 0, 0, 10).ball(0.13, 0xff8a3d, -0.05, 0.25, 0, 8).ball(0.12, 0x7cc94a, 0.07, 0.26, 0.03, 8).ball(0.04, C.red, 0, 0.36, 0, 6).geo(),
@@ -357,13 +361,17 @@ export function mill() {
   const bm = blades.mesh(); bm.position.set(0, 2.6, 1.05); g.add(bm); g.userData.blades = bm;
   return g;
 }
-export function field(crop = 'w') { // ruộng 5 × 3.2: lúa mì, cà chua hoặc cỏ cho bò
+export function field(crop = 'w') { // ruộng 5 × 3.2: lúa mì, cà chua, cỏ cho bò hoặc nấm (khúc gỗ mọc nấm)
   const b = new Build();
   b.box(5, 0.12, 3.2, 0x8a5a33, 0, -0.06, 0, 0, 0.04);
   for (let x = -2.2; x <= 2.21; x += 0.55) for (let z = -1.3; z <= 1.31; z += 0.52) {
     const h = 0.55 + ((x * 7 + z * 13) % 0.2);
     if (crop === 't') { b.ball(0.22, 0x4f9a3a, x, 0.3, z, 7); b.ball(0.07, 0xe8453a, x + 0.12, 0.38, z + 0.1, 6).ball(0.07, 0xe8453a, x - 0.1, 0.26, z + 0.13, 6); }
     else if (crop === 'g') b.add(new THREE.ConeGeometry(0.16, h * 0.7, 5), (x + z) % 1 > 0.5 ? 0x7cbf4a : 0x6aad3d, x, h * 0.35, z);
+    else if (crop === 'm') { // khúc gỗ nằm, mọc 2 cây nấm mũ nâu to
+      const cap = (dx, dz, r, col) => b.cyl(0.04, 0.05, 0.12, 0xf3ead8, x + dx, 0.12, z + dz, 5).add(new THREE.SphereGeometry(r, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), col, x + dx, 0.23, z + dz);
+      b.box(0.42, 0.13, 0.24, 0x6b4a2e, x, 0, z, 0, 0.05); cap(-0.1, 0.02, 0.13, 0xb36b3c); cap(0.11, -0.03, 0.1, (x + z) % 1 > 0.5 ? 0x8a4a2a : 0xd08a50);
+    }
     else b.cyl(0.04, 0.05, h, 0x8fae3e, x, 0.05, z, 5).add(new THREE.ConeGeometry(0.1, 0.3, 6), 0xe3b94f, x, h + 0.18, z);
   }
   return b.mesh();
@@ -372,6 +380,7 @@ export function cropSign(crop) { // biển báo đầu ruộng: cọc gỗ + b�
   const b = new Build();
   b.cyl(0.06, 0.07, 1.2, C.woodD, 0, 0, 0, 6).box(0.9, 0.62, 0.08, C.woodL, 0, 1.0, 0, 0, 0.04).box(0.78, 0.5, 0.02, 0xfff1d6, 0, 1.06, 0.045, 0, 0.02);
   if (crop === 't') b.ball(0.15, 0xe8453a, 0, 1.31, 0.08, 10).ball(0.05, 0x3f8a3a, 0, 1.46, 0.08, 6);
+  else if (crop === 'm') b.cyl(0.04, 0.05, 0.14, 0xf3ead8, 0, 1.12, 0.08, 6).add(new THREE.SphereGeometry(0.16, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0x9a5a34, 0, 1.24, 0.08);
   else if (crop === 'g') b.add(new THREE.ConeGeometry(0.1, 0.32, 5), 0x6aad3d, -0.12, 1.32, 0.08).add(new THREE.ConeGeometry(0.1, 0.38, 5), 0x7cbf4a, 0.06, 1.35, 0.08).add(new THREE.ConeGeometry(0.08, 0.28, 5), 0x6aad3d, 0.2, 1.3, 0.08);
   else b.cyl(0.03, 0.03, 0.3, 0x8fae3e, 0, 1.12, 0.08, 5).add(new THREE.ConeGeometry(0.09, 0.26, 6), 0xe3b94f, 0, 1.38, 0.08);
   return b.mesh();

@@ -26,7 +26,7 @@
 | `UPGRADES`, `TABS` | Nâng cấp theo cấp, chia tab |
 | `DISHES` | Máy món phụ (kể cả món riêng của từng bản đồ) |
 | `RECIPES`, `SKUS`, `INGS` | Loại bánh, nguyên liệu mỗi loại cần, nguồn nguyên liệu |
-| `CROPS` | Cây trồng ở ruộng (lúa mì, cà chua, cỏ) |
+| `CROPS` | Cây trồng ở ruộng (lúa mì, cà chua, cỏ, nấm); `maps` = chỉ trồng ở các bản đồ này (`cropOk`) |
 | `SHOP_LV`, `SHOP_REQ` | Điều kiện lên cấp tiệm |
 | `CHAPTERS`, `CONTRACTS`, `ACHIEVEMENTS` | Nhiệm vụ chương, hợp đồng ngắn hạn, thành tích |
 | `BIG_CONTRACTS`, `BADGES` | Hợp đồng quản lý ca cuối chi nhánh (có giờ hạn), huy hiệu chi nhánh (lưu ở `badges`, reset khi mở chi nhánh) |
