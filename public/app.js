@@ -107,8 +107,8 @@ const row = (ic, title, sub, right, extra = '') => `<li class="flex items-center
 const lockNote = (n) => `<span class="w-24 shrink-0 flex items-center justify-center gap-1 text-sm font-semibold text-[#8a6a55]">${icon('lock', 'w-5 h-5')}${n.startsWith('shop:') ? `Cấp ${n.slice(5)}` : esc(NEED[n] || n)}</span>`;
 // Nhận xét nhanh, ngắn gọn: đang thiếu gì
 function advice() {
-  const pile = sim.counter.in.n + sim.ovens.reduce((a, o) => a + o.out.n, 0);
-  if (sim.queue.length >= 5 && sim.counter.in.n < 2) return ['kitchen', 'Thiếu bánh → Bếp'];
+  const pile = sim.counterN + sim.ovens.reduce((a, o) => a + o.out.n, 0);
+  if (sim.queue.length >= 5 && sim.counterN < 2) return ['kitchen', 'Thiếu bánh → Bếp'];
   if (pile > 25 && sim.queue.length <= 2) return ['outside', 'Dư bánh → Ngoài'];
   if (sim.rating < 55) return ['inside', 'Khách chưa vui → Trong'];
   return null;

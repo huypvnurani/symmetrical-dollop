@@ -102,7 +102,7 @@ export const PADS = [
   { id: 'farm', lv: 3, name: 'Ruộng lúa mì', cost: 400, at: [-18, -5.6] },
   { id: 'waiter', lv: 2, name: 'Phục vụ bàn', cost: 400, at: [-6.6, 3], needAny: ['drink', 'coconut', 'cocoa'] },
   { id: 'belt2', lv: 3, name: 'Băng chuyền', cost: 480, at: [1.2, -5.9] },
-  { id: 'parking', lv: 3, name: 'Bãi giữ xe', cost: 500, at: [22.8, 2.6], noMaps: [1] },
+  { id: 'parking', lv: 4, name: 'Bãi giữ xe', cost: 500, at: [22.8, 2.6], need: ['yard'], noMaps: [1] },
   { id: 'farmer', lv: 4, name: 'Nông dân', cost: 500, at: [-14.4, -1.4], need: ['mill'] },
   { id: 'mill', lv: 4, name: 'Cối xay bột', cost: 600, at: [-12.2, -6.6], need: ['farm'] },
   { id: 'oven2', lv: 3, name: 'Lò nướng', cost: 700, at: [8, -5.4] },
@@ -119,7 +119,7 @@ export const PADS = [
   { id: 'mixer2', lv: 3, name: 'Máy nhào 2', cost: 650, at: [-6.4, -2.6], need: ['mixerAuto'] },
   { id: 'cashier2', lv: 3, name: 'Quầy bán 2', cost: 600, at: [3.4, -2.4], need: ['cashier'] },
   { id: 'prep2', lv: 4, name: 'Bàn topping 2', cost: 1400, at: [-1.5, -2.6], need: ['chef'] },
-  { id: 'busstop', lv: 4, name: 'Trạm xe buýt', cost: 1800, at: [14.2, 7] },
+  { id: 'busstop', lv: 4, name: 'Trạm xe buýt', cost: 1800, at: [14.2, 7], need: ['yard'] },
   { id: 'tram', lv: 5, name: 'Ga tàu điện', cost: 4500, at: [27.4, -3], need: ['busstop'] },
   { id: 'airport', lv: 6, name: 'Sân bay', cost: 12000, at: [27.4, 5], need: ['tram'] },
   { id: 'belt3', lv: 4, name: 'Băng chuyền', cost: 900, at: [-3.9, -1.2], need: ['mixer2', 'prep2'] }, // máy nhào 2 → bàn topping 2
@@ -142,6 +142,7 @@ export const PADS = [
 const PAD = Object.fromEntries(PADS.map((p) => [p.id, p]));
 const PAD_CHOICES = 3; // số ô được chọn cùng lúc
 export const LANE_X = [1, 3.4, 5]; // chỗ khách đứng mua ở từng quầy bán
+const LANE_PILE_X = [null, 3.9, 4.7]; // chồng bánh riêng của quầy bán 2, 3
 export const BUS_STOP = { x: 14.2, z: 7, road: 16.15 }; // trạm xe buýt bên đường
 // Làn riêng cho xe buýt; người đi bộ chỉ băng qua ở vạch qua đường trước cửa tiệm
 export const BUS_LANE = { x0: 15.1, x1: 19.3, mid: 17.2, cross0: -1.6, cross1: 4.4 }; // 2 làn, xe buýt chạy làn sát trạm
@@ -362,7 +363,10 @@ export class Sim {
     this.mixer = { id: 'mixer', zone: { x: -6.4, z: -4.2, r: 1.35 }, box: [-6.4, -6, 3, 1.9], out: pile('dough', 12, -5.5, 0.75, -6, 2), in: pile('flour', 6, -7.45, 0.95, -6.55), t: 0, use: 0 };
     this.prep = { id: 'prep', zone: { x: -1.5, z: -4.2, r: 1.35 }, box: [-1.5, -6, 2.9, 1.7], in: pile('dough', 10, -2.4, 0.95, -6), out: pile('raw', 10, -0.6, 0.95, -6), t: 0 };
     this.ovens = [];
-    this.counter = { id: 'counter', zone: { x: 1, z: -1, r: 1.25 }, box: [1, 0.3, 3.2, 1], in: pile('pizza', 20, 0.2, 1.05, 0.3, 2), serveT: 0 };
+    this.counter = { id: 'counter', zone: { x: 1, z: -1, r: 1.25 }, box: [1, 0.3, 3.2, 1], in: pile('pizza', 20, 0.2, 1.05, 0.3, 2), serveT: 0, lanes: [] };
+    this.counter.lanes[0] = this.counter.in;
+    // Người chơi đặt bánh ở quầy: vào chồng của quầy đang ít bánh nhất
+    Object.defineProperty(this.counter, 'ins', { get: () => this.counterPiles.sort((a, b) => a.n / a.max - b.n / b.max) });
     this.bin = { id: 'bin', zone: { x: -8.4, z: 1.2, r: 1.7 }, box: [-8.6, 1.2, 1, 1] };
     this.tables = []; this.sides = []; this.fields = [];
     this.sauceM = null; this.barn = null; this.dairy = null; this.store = null; this.pallet = null; this.rack = null; this.truck = null; this.signAt = null;
@@ -776,7 +780,7 @@ export class Sim {
     else if (id === 'mill') this.mill = { id: 'mill', zone: { x: -12.2, z: -4.4, r: 1.2 }, box: [-12.2, -6.6, 2, 2], in: pile('wheat', 10, -12.2, 0.25, -5.25), t: 0 };
     else if (id === 'parking' && this.map !== 1) { this.lot = { slots: [], cash: { id: 'cashP', x: 19.2, z: -1.2, n: 0 } }; this.fitLot(); }
     else if (id === 'cashier') this.staff.push(Object.assign(this.agent('cashier', 3.8, -1.3), { home: [1, -0.9], lane: 0 }));
-    else if (id === 'cashier2' || id === 'cashier3') { const k = id === 'cashier2' ? 1 : 2; this.staff.push(Object.assign(this.agent('cashier', PAD[id].at[0], PAD[id].at[1]), { home: [LANE_X[k], -0.9], lane: k })); }
+    else if (id === 'cashier2' || id === 'cashier3') { const k = id === 'cashier2' ? 1 : 2; this.counter.lanes[k] = pile('pizza', 12, LANE_PILE_X[k], 1.05, 0.3); this.staff.push(Object.assign(this.agent('cashier', PAD[id].at[0], PAD[id].at[1]), { home: [LANE_X[k], -0.9], lane: k })); }
     else if (id === 'mixer2') this.mixer2 = { id: 'mixer2', zone: { x: -6.4, z: -0.9, r: 1.2 }, box: [-6.4, -2.6, 2.9, 1.8], out: pile('dough', 12, -5.5, 0.75, -2.6, 2), t: 0, use: 0 };
     else if (id === 'prep2') this.staff.push(Object.assign(this.agent('chef', PAD[id].at[0], PAD[id].at[1] + 1.4), { home: [-1.5, -1.2], second: true }));
     else if (id === 'busstop') this.bus = this.newRide('bus');
@@ -1249,9 +1253,10 @@ export class Sim {
         // Món khách gọi đã hết mà không còn loại nào khác: khách đứng chờ có hàng, chờ lâu quá thì bỏ đi.
         // Khách đã nhận dở vài bánh thì bán nốt (bánh thiếu nguyên liệu tính rẻ trong sellSkus), không để đứng chặn quầy
         head.oos = !head.got && !!head.skus && head.skus.some((i) => !this.skuOk(i)) && !this.menu.some((i) => this.skuOk(i));
-        if (manned && ct.in.n > 0 && ct.serveT[k] <= 0 && !head.oos) {
-          ct.in.n--; head.got++; head.n++; head.item = 'pizza'; ct.serveT[k] = 0.28 * 0.93 ** this.lv('staff') / (this.fork(4) === 'A' && !(k === 0 && this.here.has(ct)) ? 1.5 : 1);
-          this.emit('move', { item: 'pizza', from: ct.in, to: head, who: head });
+        const lp = this.lanePile(k);
+        if (manned && lp.n > 0 && ct.serveT[k] <= 0 && !head.oos) {
+          lp.n--; head.got++; head.n++; head.item = 'pizza'; ct.serveT[k] = 0.28 * 0.93 ** this.lv('staff') / (this.fork(4) === 'A' && !(k === 0 && this.here.has(ct)) ? 1.5 : 1);
+          this.emit('move', { item: 'pizza', from: lp, to: head, who: head });
           if (head.got === head.want) {
             if (head.wait < 10) head.mood = clamp(head.mood + 8, 0, 100); // được bán nhanh → vui
             const v = this.sellSkus(head.skus || this.pickSkus(head.want), head);
@@ -1540,7 +1545,7 @@ export class Sim {
     if (a.kind === 'cashier' || a.kind === 'chef' || a.kind === 'guard') {
       a.ready = this.walk(a, a.home[0], a.home[1], dt);
       if (a.ready) a.dir = a.kind === 'chef' ? Math.PI : 0;
-      a.busy = a.ready && (a.kind === 'chef' ? this.prep.on : a.kind === 'cashier' && this.counter.in.n > 0);
+      a.busy = a.ready && (a.kind === 'chef' ? this.prep.on : a.kind === 'cashier' && this.lanePile(a.lane || 0).n > 0);
       return;
     }
     if (a.kind === 'runner') { this.runnerStep(a, dt); return; }
@@ -1549,6 +1554,10 @@ export class Sim {
     else if (a.kind === 'farmer') this.farmerStep(a, dt);
     else this.cleanerStep(a, dt);
   }
+  // Chồng bánh của từng quầy bán đang mở; tổng số bánh trên các quầy
+  get counterPiles() { return this.counter.lanes.filter(Boolean); }
+  get counterN() { return this.counterPiles.reduce((s, q) => s + q.n, 0); }
+  lanePile(k) { return this.counter.lanes[k] || this.counter.in; }
   // Số bánh quầy giao hàng còn thiếu cho các đơn đang chờ
   delivNeed() { const d = this.deliv; return d ? d.orders.reduce((s, o) => s + o.n, 0) - d.in.n : 0; }
   runnerStep(a, dt) {
@@ -1567,7 +1576,7 @@ export class Sim {
             const need = this.delivNeed();
             const busy = this.staff.some((b) => b !== a && b.dest === 'deliv');
             const o0 = need > 0 && this.deliv.orders[0]; const late = o0 && o0.age > 30 && this.deliv.in.n < o0.n;
-            a.dest = need > 0 && !busy && (this.counter.in.n >= 6 || this.queue.length < 2 || late) ? 'deliv' : 'counter';
+            a.dest = need > 0 && !busy && (this.counterN >= 6 || this.queue.length < 2 || late) ? 'deliv' : 'counter';
           }
         }
       } else if (a.dest === 'deliv' && this.deliv) {
@@ -1576,9 +1585,14 @@ export class Sim {
           if (a.n && (this.deliv.in.n >= this.deliv.in.max || this.delivNeed() <= 0)) a.dest = 'counter'; // đủ đơn → phần dư mang về quầy bán
           if (!a.n) { a.state = 'fetch'; a.dest = null; }
         }
-      } else if (this.walk(a, a.id % 2 ? -0.1 : 2.1, -1, dt)) {
-        a.dir = 0; this.give(a, this.counter.in);
-        if (!a.n) { a.state = 'fetch'; a.dest = null; }
+      } else {
+        // Mang tới quầy bán đang ít bánh nhất (mỗi quầy có chồng riêng)
+        if (!a.drop || !this.counterPiles.includes(a.drop) || a.drop.n >= a.drop.max) a.drop = this.counter.ins[0];
+        const x = a.drop === this.counter.in ? (a.id % 2 ? -0.1 : 2.1) : a.drop.x;
+        if (this.walk(a, x, -1, dt)) {
+          a.dir = 0; this.give(a, a.drop);
+          if (!a.n) { a.state = 'fetch'; a.dest = null; a.drop = null; }
+        }
       }
     }
   }
@@ -1734,7 +1748,7 @@ export class Sim {
     const done = [
       () => (p.item === 'dough' && p.n >= 3) || this.tut > 0,
       () => p.item === 'raw' || this.ovens.some((o) => o.in.n + o.out.n > 0),
-      () => p.item === 'pizza' || this.counter.in.n > 0,
+      () => p.item === 'pizza' || this.counterN > 0,
       () => this.served > 0,
       () => this.money > 0,
       () => this.cleaned > 0,
@@ -1766,7 +1780,7 @@ export class Sim {
       case 1: return p.item === 'dough' || prep.in.n || prep.out.n ? at('Mang bột qua bàn và phủ topping', prep.zone.x, prep.zone.z) : mix();
       case 2: return at(p.item === 'raw' ? 'Cho bánh vào lò' : 'Chờ bánh chín rồi bưng ra', oven.zone.x, oven.zone.z);
       case 3:
-        if (p.item === 'pizza' || counter.in.n) return at('Ra quầy bán bánh cho khách', counter.zone.x, counter.zone.z);
+        if (p.item === 'pizza' || this.counterN) return at('Ra quầy bán bánh cho khách', counter.zone.x, counter.zone.z);
         if (p.item === 'raw' || oven.in.n || oven.out.n) return at('Nướng thêm bánh cho đủ khách', oven.zone.x, oven.zone.z);
         if (p.item === 'dough' || prep.in.n || prep.out.n) return at('Phủ topping thêm bánh', prep.zone.x, prep.zone.z);
         return mix();

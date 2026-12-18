@@ -526,7 +526,7 @@ export class View {
 
     // Chồng đồ trên kệ
     const v = new THREE.Vector3();
-    const piles = [sim.mixer.out, sim.prep.in, sim.prep.out, sim.counter.in, ...sim.ovens.flatMap((o) => [o.in, o.out]), ...sim.sides.map((s) => s.out), ...sim.fields.map((f) => f.out)];
+    const piles = [sim.mixer.out, sim.prep.in, sim.prep.out, ...sim.counterPiles, ...sim.ovens.flatMap((o) => [o.in, o.out]), ...sim.sides.map((s) => s.out), ...sim.fields.map((f) => f.out)];
     if (sim.mill) piles.push(sim.mill.in, sim.mixer.in);
     if (sim.mixer2) piles.push(sim.mixer2.out);
     if (sim.prepIn2) piles.push(sim.prepIn2);
