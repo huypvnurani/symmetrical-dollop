@@ -82,7 +82,12 @@ export function questSheet(sim) {
       <div class="mt-1 flex justify-between gap-2 text-sm font-semibold text-[#3a2018]"><span>${esc(b.text)}</span><span class="tabular-nums shrink-0">${b.hold ? clock(b.cur) : b.cur}/${b.hold ? clock(b.need) : b.need}</span></div>${bar(b.cur, b.need, '#e0a43a', b.text)}
       <p class="mt-1 flex items-center gap-1 text-sm text-[#7a5f4c]">${b.hold ? 'Đứt giữa chừng thì đếm lại. ' : ''}Thưởng ${coin()}<b class="text-[#3a2018]">${fmt(b.r)}</b></p></div>`
     : sim.lateGame ? '<p class="mt-4 rounded-xl bg-[#fff1d6] px-3 py-2 text-sm text-[#7a5f4c]">Hợp đồng quản lý ca kế tiếp sắp tới</p>' : '';
-  return `${chap}${big}
+  const w = sim.weekInfo;
+  const week = `<div class="mb-3 rounded-xl bg-[#e8f3fb] p-3 text-[#1f4e75]"><div class="flex items-center gap-2"><p class="flex-1 font-bold">${esc(w.name)}</p><span class="text-xs font-semibold">còn ${w.days} ngày</span></div>
+      <p class="text-sm">Cả tuần: ${esc(w.info)}</p>
+      ${w.done ? '<p class="mt-1 text-sm font-bold text-[#2f7a3f]">Đã xong mục tiêu tuần này</p>' : `<div class="mt-1 flex justify-between gap-2 text-sm font-semibold"><span>${esc(w.text)}</span><span class="tabular-nums shrink-0">${fmt(w.cur)}/${fmt(w.need)}</span></div>${bar(w.cur, w.need, '#3b82c4', w.text)}
+      <p class="mt-1 flex items-center gap-1 text-sm">Thưởng ${coin()}<b>${fmt(w.r)}</b></p>`}</div>`;
+  return `${week}${chap}${big}
     <p class="mt-4 font-bold text-[#3a2018]">Hợp đồng ngắn hạn</p><p class="text-xs text-[#7a5f4c]">Xong là tự nhận xu và đổi hợp đồng mới</p><ul>${contracts}</ul>
     <p class="mt-4 font-bold text-[#3a2018]">Thành tích <span class="text-sm font-semibold text-[#7a5f4c]">${sim.ach.size}/${ACHIEVEMENTS.length} · giữ qua mọi chi nhánh</span></p><ul>${ach}</ul>`;
 }
@@ -142,6 +147,14 @@ function badgeBox(sim) {
   return `<div class="mt-3 rounded-xl bg-[#fff8ec] p-3"><div class="flex items-center gap-2"><p class="flex-1 font-bold text-[#3a2018]">Huy hiệu chi nhánh <span class="text-sm font-semibold text-[#7a5f4c]">${sim.badges.size}/${BADGES.length}</span></p><span class="flex items-center gap-1 text-sm font-bold text-[#3a2018]">${coin()}${fmt(sim.badgeReward)}/cái</span></div>
     <p class="text-xs text-[#7a5f4c]">Không bắt buộc. Thưởng xu 1 lần, làm lại ở chi nhánh mới</p><ul>${rows}</ul></div>`;
 }
+// Hồ sơ tiệm (của mình hoặc của bạn, chỉ xem)
+export function profileBody(p) {
+  const row = (k, v) => `<div class="rounded-xl bg-[#f3e2c6] px-3 py-2"><p class="text-xs text-[#7a5f4c]">${k}</p><p class="font-bold text-[#3a2018]">${v}</p></div>`;
+  return `<p class="text-lg font-extrabold text-[#3a2018]">${esc(p.name)}</p>
+    <div class="mt-2 grid grid-cols-2 gap-2">${row('Khách đã phục vụ', fmt(p.served))}${row('Tổng doanh thu', fmt(p.earned) + ' xu')}${row('Bánh đã bán', fmt(p.sold))}${row('Chi nhánh đang chơi', 'Thứ ' + p.branch)}
+    ${row('Thành tích', `${p.ach}/${p.achMax}`)}${row('Sự kiện tuần đã xong', p.week)}</div>
+    <p class="mt-2 text-sm text-[#3a2018]"><b>Bản đồ đã tới:</b> ${p.maps.map(esc).join(', ')}</p>`;
+}
 // Chip mục tiêu chính trên HUD
 export function questChip(sim) {
   if (sim.tut < 7) return '';
@@ -199,6 +212,7 @@ export function toastText(e) {
     case 'homeMad': return 'Giao trễ, 1 nhà giận, tạm không đặt bánh';
     case 'freeUp': return 'Thưởng thêm 1 lượt nâng cấp miễn phí (bấm Nâng cấp để dùng)';
     case 'shopUp': return `Tiệm lên cấp ${e.lv}!`;
+    case 'weekNew': return `Sự kiện tuần mới – ${e.name}: ${e.info}`;
     case 'bigStart': return `Hợp đồng quản lý ca: ${e.text} (thưởng ${fmt(e.r)} xu)`;
     case 'bigFail': return `Hết giờ hợp đồng ca: ${e.text}`;
     case 'partyWarn': if (e.yacht) return 'Du thuyền sắp cập bến với 8–10 khách VIP! Làm sẵn bánh';

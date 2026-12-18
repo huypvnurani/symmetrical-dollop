@@ -1,6 +1,6 @@
 import { registerPWA } from './pwa.js';
-import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_ROLE, STAFF_MAX, staffName } from './sim.js';
-import { levelBox, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, cropSheet, stockBox, importChip } from './quests.js';
+import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_ROLE, STAFF_MAX, staffName, profileOf } from './sim.js';
+import { levelBox, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, profileBody, cropSheet, stockBox, importChip } from './quests.js';
 import { icon, coin } from './icons.js';
 import { View } from './view.js';
 import { play, unlockSound, soundOn, setSound } from './sound.js';
@@ -187,10 +187,20 @@ function showMenu() {
     <form id="codeForm" class="mt-4 flex gap-2"><input id="codeInput" aria-label="Mã tiệm muốn mở" autocomplete="off" autocapitalize="characters" placeholder="Nhập mã tiệm khác" class="flex-1 min-w-0 rounded-xl border border-[#d8c09c] bg-white px-3 h-12" />
       <button class="h-12 px-5 rounded-xl bg-brand text-white font-semibold active:opacity-80">Mở tiệm</button></form>
     <p id="codeMsg" class="mt-1 text-sm text-[#b3271a]" role="alert"></p>
-    <button data-act="sound" class="${BTN} mt-3 bg-[#f3e2c6] text-[#3a2018]">${soundOn() ? 'Tắt âm thanh' : 'Bật âm thanh'}</button>
+    <button data-act="profile" class="${BTN} mt-3 bg-[#3b82c4] text-white">Hồ sơ tiệm</button>
+    <button data-act="sound" class="${BTN} mt-2 bg-[#f3e2c6] text-[#3a2018]">${soundOn() ? 'Tắt âm thanh' : 'Bật âm thanh'}</button>
     <button data-act="reset" class="${BTN} mt-2 text-[#b3271a]">Mở tiệm mới từ đầu</button>`);
 }
 $('btnMenu').onclick = () => { unlockSound(); showMenu(); };
+// Hồ sơ tiệm + xem tiệm bạn theo mã (chỉ đọc bản lưu trên mây, không mở tiệm đó)
+function showProfile() {
+  openSheet('profile', 'Hồ sơ tiệm', `${profileBody(profileOf(sim.toSave()))}
+    <p class="mt-5 font-bold text-[#3a2018]">Xem tiệm bạn</p>
+    <p class="text-sm text-[#7a5f4c]">Nhập mã tiệm của bạn bè để xem hồ sơ. Chỉ xem, không mở hay sửa tiệm đó. Lưu ý: ai có mã của bạn cũng mở được tiệm của bạn, chỉ đưa mã cho người tin cậy.</p>
+    <form id="friendForm" class="mt-2 flex gap-2"><input id="friendInput" aria-label="Mã tiệm bạn bè" autocomplete="off" autocapitalize="characters" placeholder="ABCD-EFGH-2345" class="flex-1 min-w-0 rounded-xl border border-[#d8c09c] bg-white px-3 h-12 text-[#3a2018]">
+      <button class="h-12 px-5 rounded-xl bg-brand text-white font-semibold active:opacity-80">Xem</button></form>
+    <p id="friendMsg" class="mt-1 text-sm text-[#b3271a]" role="alert"></p><div id="friendBox" class="mt-2"></div>`);
+}
 function showAway(v) {
   openSheet('away', 'Mừng bạn quay lại', `<p class="text-[#3a2018]">Nhân viên đã bán được <b>${v.toLocaleString('vi')} xu</b> trong lúc bạn vắng mặt.</p><button data-act="close" class="${BTN} mt-4 bg-brand text-white">Vào tiệm</button>`);
 }
@@ -216,6 +226,7 @@ $('sheetBody').addEventListener('click', async (e) => {
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Bấm lần nữa để chắc chắn'; return; }
     load(sim.branchSave()); closeSheet(); sync();
   }
+  if (act === 'profile') { showProfile(); return; }
   if (act === 'sound') { setSound(!soundOn()); b.textContent = soundOn() ? 'Tắt âm thanh' : 'Bật âm thanh'; }
   if (act === 'copy') { try { await navigator.clipboard.writeText(showCode(code)); b.textContent = 'Đã chép'; } catch { b.textContent = 'Không chép được'; } }
   if (act === 'reset') {
@@ -225,6 +236,14 @@ $('sheetBody').addEventListener('click', async (e) => {
 });
 $('sheetBody').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (e.target.id === 'friendForm') {
+    const c = cleanCode($('friendInput').value); const msg = $('friendMsg'); $('friendBox').innerHTML = '';
+    if (!c) { msg.textContent = 'Mã gồm 12 chữ và số, ví dụ ABCD-EFGH-2345.'; return; }
+    msg.textContent = 'Đang tìm tiệm…';
+    try { const s = await pull(c); msg.textContent = s ? '' : 'Không có tiệm nào dùng mã này.'; if (s) $('friendBox').innerHTML = `<div class="rounded-2xl border-2 border-[#e6d5bd] p-3">${profileBody(profileOf(s))}</div>`; }
+    catch { msg.textContent = 'Không kết nối được. Kiểm tra mạng rồi thử lại.'; }
+    return;
+  }
   if (e.target.id === 'nameForm') {
     sim.name = cleanName($('nameInput').value); $('nameInput').value = sim.name;
     $('sheetTitle').textContent = sim.title; $('nameMsg').textContent = sim.name ? 'Đã đổi tên tiệm' : 'Đã bỏ tên, dùng tên mặc định';
@@ -307,6 +326,8 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', saveLocal);
 if (sim.offline) showAway(sim.offline);
+if (sim.tut >= 7) toast(`${sim.weekEv.name}: ${sim.weekEv.info}`);
+setInterval(() => sim.setNow(Date.now()), 30000); // sang tuần mới thì đổi sự kiện
 sync();
 if (location.hostname === 'localhost') window.__game = { get sim() { return sim; }, view, load, sync }; // để thử nghiệm khi dev
 

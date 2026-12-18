@@ -8,4 +8,18 @@
 | Sự cố | Ống bột nghẹt, cối xay kẹt, bãi xe ùn tắc, lò tắt lửa. Người chơi phải tới sửa |
 | Thời tiết | Nắng: khách +25%. Mưa: ít khách ngồi ăn, đơn giao gấp đôi, phí ship +30%, ruộng mọc nhanh hơn 50% |
 
+## Sự kiện tuần
+
+Xoay vòng theo tuần thật (bắt đầu 0h thứ Hai giờ Việt Nam), tính ngay trong game, không cần máy chủ (`WEEK_EVENTS`, `weekOf` trong `sim.js`). Mỗi tuần có 1 modifier nhỏ và 1 mục tiêu tuần; xong mục tiêu thì thưởng xu 1 lần (8% mục tiêu xu của chi nhánh) và cộng 1 vào "Sự kiện tuần đã xong" trong hồ sơ. Tiến độ tính trên bộ đếm trọn đời nên mở chi nhánh mới giữa tuần không mất.
+
+| Sự kiện | Modifier cả tuần | Mục tiêu tuần |
+|---|---|---|
+| Tuần khách VIP | Khách VIP tới nhiều gấp rưỡi | Phục vụ 40 khách VIP |
+| Tuần hợp đồng | Thưởng hợp đồng (cả hợp đồng ca) +25% | Xong 12 hợp đồng ngắn hạn |
+| Tuần hàng lạnh giá rẻ | Thùng đồ lạnh và Nhập gấp rẻ 30% | Bán 400 bánh |
+| Tuần hào phóng | Tiền boa +15% | Phục vụ kịp 4 đoàn khách / đơn tiệc |
+
+- Mở game có thông báo sự kiện tuần; sang tuần mới khi đang chơi cũng có thông báo. Bảng Nhiệm vụ có ô sự kiện tuần ở đầu (modifier, tiến độ, thưởng, số ngày còn lại).
+- Lưu ở trường `week` {w, base, done}; bản lưu khác tuần thì tự bắt đầu tuần mới.
+
 ← [Mục lục](README.md)

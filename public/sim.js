@@ -278,6 +278,22 @@ const FAULTS = {
   lot: { name: 'Bãi xe ùn tắc', at: [18.4, -0.6], need: 'parking' },
   oven: { name: 'Lò nướng bị tắt lửa', at: [4, -2.5] },
 };
+// Sự kiện tuần: xoay vòng theo tuần thật (bắt đầu 0h thứ Hai giờ Việt Nam), không cần máy chủ.
+// Mỗi sự kiện có 1 modifier nhỏ và 1 mục tiêu đếm trọn đời (life[k]) tính từ đầu tuần; xong thì thưởng xu 1 lần, cộng life.week.
+export const WEEK_EVENTS = [
+  { id: 'vip', name: 'Tuần khách VIP', info: 'khách VIP tới nhiều gấp rưỡi', k: 'vip', n: 40, text: (n) => `Phục vụ ${n} khách VIP` },
+  { id: 'deal', name: 'Tuần hợp đồng', info: 'thưởng hợp đồng +25%', k: 'contract', n: 12, text: (n) => `Xong ${n} hợp đồng ngắn hạn` },
+  { id: 'cold', name: 'Tuần hàng lạnh giá rẻ', info: 'thùng đồ lạnh và nhập gấp rẻ 30%', k: 'sold', n: 400, text: (n) => `Bán ${n} bánh` },
+  { id: 'tip', name: 'Tuần hào phóng', info: 'tiền boa +15%', k: 'party', n: 4, text: (n) => `Phục vụ kịp ${n} đoàn khách / đơn tiệc` },
+];
+const VN = 7 * 3600e3;
+export const weekOf = (now) => Math.floor(((now + VN) / 864e5 + 3) / 7); // 1/1/1970 là thứ Năm → +3 để tuần bắt đầu thứ Hai
+// Hồ sơ tiệm từ 1 bản lưu (dùng cho tiệm mình và tiệm bạn, chỉ đọc)
+export function profileOf(s) {
+  const life = s.life || {}; const maps = new Set([...(s.mapsDone || []), s.map || 0]);
+  return { name: cleanName(s.name) || 'YuhPizza', served: s.served | 0, earned: s.earned | 0, sold: life.sold | 0, branch: (s.branch | 0) + 1,
+    maps: [...maps].filter((m) => MAPS[m]).sort().map((m) => MAPS[m].name), ach: (s.achievements || []).length, achMax: ACHIEVEMENTS.length, week: life.week | 0 };
+}
 const STAT0 = () => ({ contract: 0, sold: 0, side: 0, deliv: 0, fast: 0, vip: 0, made: 0, cleaned: 0, milled: 0, fix: 0, party: 0, critic: 0 });
 
 const FIELD_T = 4.2; // giây ruộng ra 1 bó (1 ruộng chỉ đủ cho tiệm vừa, tiệm lớn cần thêm ruộng hoặc Phân bón)
@@ -362,6 +378,7 @@ export class Sim {
     this.slv = s.shopLv != null ? clamp(s.shopLv | 0, 1, SHOP_LV.length) : this.oldShopLv();
     this.bs = { ...STAT0(), ...(s.bs || {}) };
     this.life = { ...STAT0(), star5: 0, ...(s.life || {}) };
+    this.now = now; this.week = s.week && s.week.w === weekOf(now) ? { ...s.week } : this.newWeek(now);
     this.ach = new Set((s.achievements || []).filter((id) => ACHIEVEMENTS.some((a) => a.id === id)));
     this.freeUp = Math.max(0, Math.min(9, s.freeUp | 0)); // lượt nâng cấp miễn phí (thưởng xong chương)
     // Khách quen ở khu dân cư: mỗi nhà 0…5 tim (lưu thành chuỗi số ngắn); nhà đang giận thì tạm không đặt
@@ -425,6 +442,18 @@ export class Sim {
     return v + c;
   }
 
+  // ---------- sự kiện tuần ----------
+  newWeek(now) { const w = weekOf(now); return { w, base: this.life[WEEK_EVENTS[w % WEEK_EVENTS.length].k] || 0, done: false }; }
+  get weekEv() { return WEEK_EVENTS[this.week.w % WEEK_EVENTS.length]; }
+  weekIs(id) { return this.weekEv.id === id; }
+  // Gọi định kỳ với giờ thật: sang tuần mới thì đổi sự kiện
+  setNow(now) { this.now = now; if (weekOf(now) !== this.week.w) { this.week = this.newWeek(now); this.emit('weekNew', { name: this.weekEv.name, info: this.weekEv.info }); } }
+  get weekReward() { return Math.round(0.08 * this.branchGoal / 5) * 5; }
+  get weekInfo() {
+    const e = this.weekEv; const cur = Math.max(0, (this.life[e.k] || 0) - this.week.base);
+    const left = Math.max(0, (this.week.w + 1) * 7 - 3 - (this.now + VN) / 864e5); // ngày còn lại
+    return { name: e.name, info: e.info, text: e.text(e.n), cur: Math.min(e.n, cur), need: e.n, done: this.week.done, r: this.weekReward, days: Math.ceil(left) };
+  }
   // ---------- chỉ số ----------
   lv(id) { return this.up[id] || 0; }
   has(id) { return this.unlocked.has(id); }
@@ -439,7 +468,7 @@ export class Sim {
   sidePrice(id) { return Math.round(DISH[id].price * (1 + 0.25 * this.lv('side')) * this.mult * (this.hasAch('side') ? 1.05 : 1)); }
   get stars() { return 1 + this.rating * 0.04; }
   get moodBase() { return MOOD0 + Object.entries(INSIDE).reduce((s, [id, v]) => s + this.lv(id) * v, 0) + (this.fork(2) === 'A' ? 10 : 0) - (this.chilly ? 15 : 0) + (this.map === 4 && this.fork(2) === 'A' ? 5 : 0) + 3 * this.metaLv('regular') + (this.mastery(4) && this.has('heater') ? 5 : 0); }
-  get tipMult() { return (this.fork(3) === 'A' ? 1.35 : 1) * (this.hasAch('star5') ? 1.05 : 1) * (this.press > 0 ? 1.3 : 1) * (this.night ? 1.5 + 0.1 * this.lv('neon') + (this.mastery(3) ? 0.15 : 0) : 1); }
+  get tipMult() { return (this.fork(3) === 'A' ? 1.35 : 1) * (this.hasAch('star5') ? 1.05 : 1) * (this.press > 0 ? 1.3 : 1) * (this.night ? 1.5 + 0.1 * this.lv('neon') + (this.mastery(3) ? 0.15 : 0) : 1) * (this.weekIs('tip') ? 1.15 : 1); }
   ovenAt(l) { const f = this.fork(2); return ovenT(l) * (f === 'A' ? 1.25 : f === 'B' ? 1 / 1.8 : 1); }
   get ovenTime() { return this.ovenAt(this.lv('oven')); }
   tripAt(l) { return tripT(l) / ((this.fork(3) === 'B' ? 1.4 : 1) * (this.hasAch('ship') ? 1.05 : 1)); }
@@ -456,8 +485,8 @@ export class Sim {
       && (!this.rack || this.has('stocker'));
   }
   // ---------- nguyên liệu, loại bánh ----------
-  get crateCost() { return Math.max(1, Math.round(6 * this.mult * (this.map === 2 ? 0.5 : 1))); } // Bãi biển: đồ lạnh từ bến cá rẻ một nửa
-  importCost(k) { return Math.round(4 * 9 * this.mult * (k === 'cold' && this.map === 2 ? 0.5 : 1)); } // nhập gấp 4 hũ/khối/thùng
+  get crateCost() { return Math.max(1, Math.round(6 * this.mult * (this.map === 2 ? 0.5 : 1) * (this.weekIs('cold') ? 0.7 : 1))); } // Bãi biển: đồ lạnh từ bến cá rẻ một nửa
+  importCost(k) { return Math.round(4 * 9 * this.mult * (k === 'cold' && this.map === 2 ? 0.5 : 1) * (this.weekIs('cold') ? 0.7 : 1)); } // nhập gấp 4 hũ/khối/thùng
   // Còn bao nhiêu phần (bánh) của 1 nguyên liệu; chưa có nguồn riêng thì mua sẵn, không giới hạn
   // Đã có nguồn tự làm (máy / ruộng) cho nguyên liệu này chưa
   ingOwn(k) { const g = INGS[k]; return g.crop ? this.fields.some((f) => f.crop === g.crop) : this.has(g.src); }
@@ -627,7 +656,7 @@ export class Sim {
       unlocked: [...this.unlocked], paid: { ...this.paid }, up: { ...this.up }, at: now,
       shopLv: this.slv, bs: { ...this.bs }, life: { ...this.life }, quest: { ch: this.quest.ch, base: { ...this.quest.base } }, contracts: this.contracts.map((c) => ({ ...c })),
       freeUp: this.freeUp || undefined, homes: this.love.some(Boolean) ? this.love.join('') : undefined, achievements: [...this.ach], techForkChoices: { ...this.forks }, branchSkillPoints: this.points, meta: { ...this.meta }, chain: [...this.chain],
-      badges: [...this.badges], mapsDone: [...this.mapsDone], map: this.map, farmPlotTypes: { ...this.crops },
+      week: { ...this.week }, badges: [...this.badges], mapsDone: [...this.mapsDone], map: this.map, farmPlotTypes: { ...this.crops },
       storageBuffers: this.rack ? { n: this.bufferPiles().map((q) => (q ? q.n : null)), u: ING_IDS.map((k) => this.rack.used[k]) } : null,
     };
   }
@@ -638,7 +667,7 @@ export class Sim {
     return {
       ...newSave(), name: this.name, money: [100, 600, 1500, 3000][st], earned: this.earned, served: this.served, cleaned: this.cleaned, tut: 7, branch: this.branch + 1, map: (this.map + 1) % MAPS.length,
       unlocked: [...(st >= 3 ? ['cashier'] : []), ...(this.metaLv('book') ? [BOOK_PAD((this.map + 1) % MAPS.length)] : [])], up, shopLv: 1, life: { ...this.life }, achievements: [...this.ach], meta: { ...this.meta },
-      branchSkillPoints: this.points + this.brandGain, mapsDone: [...new Set([...this.mapsDone, this.map])], chain: [...this.chain, Math.round(this.rate * 100) / 100],
+      branchSkillPoints: this.points + this.brandGain, week: { ...this.week }, mapsDone: [...new Set([...this.mapsDone, this.map])], chain: [...this.chain, Math.round(this.rate * 100) / 100],
     };
   }
   // ---------- nhiệm vụ, thành tích ----------
@@ -662,7 +691,7 @@ export class Sim {
     // Hợp đồng bán 1 loại bánh cụ thể (VD Bán 25 pizza xúc xích)
     if (t.k === 'sku') { const m = this.menu.filter((i) => i > 0); t = { k: 'sku' + m[Math.floor(Math.random() * m.length)], n: t.n }; }
     const n = Math.round(t.n * (1 + 0.25 * (this.shopLv - 1)));
-    this.contracts.push({ k: t.k, n, base: this.statOf(t.k), r: Math.round(n * this.price * (t.k === 'sold' || t.k === 'made' ? 0.6 : t.k.startsWith('sku') ? 0.9 : 2.5) * (this.hasAch('deal') ? 1.1 : 1) / 5) * 5 + 20 });
+    this.contracts.push({ k: t.k, n, base: this.statOf(t.k), r: Math.round(n * this.price * (t.k === 'sold' || t.k === 'made' ? 0.6 : t.k.startsWith('sku') ? 0.9 : 2.5) * (this.hasAch('deal') ? 1.1 : 1) * (this.weekIs('deal') ? 1.25 : 1) / 5) * 5 + 20 });
   }
   // Cuối chi nhánh: tiệm từ cấp 5, hoặc đã mở từ 80% số ô của bản đồ này
   get lateGame() {
@@ -680,7 +709,7 @@ export class Sim {
     const t = pool[Math.floor(Math.random() * pool.length)];
     if (!t) { this.bigT = 30; return; }
     // Thưởng ≈ 75 giây thu nhập (ít nhất 60 bánh), không tính vào tiền của chi nhánh nên không đổi Điểm Thương Hiệu
-    const r = Math.round(Math.max(60 * this.price, 75 * this.rate) / 5) * 5;
+    const r = Math.round(Math.max(60 * this.price, 75 * this.rate) * (this.weekIs('deal') ? 1.25 : 1) / 5) * 5;
     this.big = { k: t.k, n: t.n || 0, hold: t.hold || 0, ttl: t.ttl, t: t.ttl, base: t.n ? this.statOf(t.k) : 0, cur: 0, r };
     this.lastBig = t.k;
     this.emit('bigStart', { text: this.bigText(this.big), r });
@@ -731,6 +760,9 @@ export class Sim {
         const ct = this.contracts.splice(k, 1)[0]; this.reward(ct.r, 'Xong hợp đồng: ' + STAT_NAME[ct.k](ct.n)); this.count('contract');
       }
     }
+    // Sự kiện tuần
+    const wk = this.weekInfo;
+    if (this.tut >= 7 && !wk.done && wk.cur >= wk.need) { this.week.done = true; this.life.week = (this.life.week || 0) + 1; this.reward(wk.r, 'Xong sự kiện tuần: ' + wk.name); }
     // Huy hiệu chi nhánh
     if (this.tut >= 7) for (const b of BADGES) {
       if (this.badges.has(b.id) || this.badgeLocked(b)) continue;
@@ -1351,7 +1383,7 @@ export class Sim {
   // Khách mới xếp hàng; party = khách đoàn du lịch (kiên nhẫn hơn, mua 1–2 bánh)
   addCustomer(x, z, party = false) {
     const c = this.agent('customer', x, z);
-    c.vip = !party && this.tut >= 7 && Math.random() < 0.06; c.party = party;
+    c.vip = !party && this.tut >= 7 && Math.random() < 0.06 * (this.weekIs('vip') ? 1.5 : 1); c.party = party;
     c.want = party ? 1 + Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * Math.min(4, 1 + this.tables.length / 2 + 0.5)) + (c.vip ? 2 : 0);
     c.skus = this.pickSkus(c.want);
     c.got = 0; c.state = 'queue'; c.togo = party ? Math.random() < 0.5 : Math.random() < 0.2; c.wait = 0; c.mood = clamp(this.moodBase - (c.vip ? 10 : 0) + (party ? 10 : 0), 0, 100);
@@ -1410,7 +1442,7 @@ export class Sim {
         b.dropT = 0.3; b.drop--;
         const [x, z] = r.at();
         const want = Math.random() < this.rideChance(b) * (0.8 + Math.random() * 0.4) && this.queue.length < QUEUE_MAX + 1; // bếp làm có hạn: hàng dài hơn không bán thêm được, chỉ thêm người đứng chờ
-        if (want) { const c = this.addCustomer(x, z); if (!c.vip && this.tut >= 7 && Math.random() < r.vip - 0.06) { c.vip = true; c.want += 2; this.emit('vip', { who: c }); } }
+        if (want) { const c = this.addCustomer(x, z); if (!c.vip && this.tut >= 7 && Math.random() < (r.vip - 0.06) * (this.weekIs('vip') ? 1.5 : 1)) { c.vip = true; c.want += 2; this.emit('vip', { who: c }); } }
         else { // đi thẳng, không ghé tiệm
           const c = this.agent('customer', x, z); c.state = 'leave'; c.passer = true; c.mood = 60;
           c.exit = r.out[Math.floor(Math.random() * r.out.length)]; this.customers.push(c);

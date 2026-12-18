@@ -34,6 +34,7 @@
 | `FORKS` | Chuyên môn hoá ở cấp 2, 3, 4 |
 | `META`, `META_GROUPS` | Cây kỹ năng chuỗi (Điểm Thương Hiệu), chia 4 nhánh; `req` = kỹ năng cần có trước, `branch` = số chi nhánh cần mở. `BOOK_PAD` = ô Sổ tay chi nhánh mở sẵn. Kỹ năng tinh thông `m0`…`m4` có `map`, kiểm tra bằng `mastery(map)`, bản đồ đã xong lưu ở `mapsDone` |
 | `MAPS` | 5 bản đồ chi nhánh |
+| `WEEK_EVENTS`, `weekOf`, `profileOf` | Sự kiện tuần xoay theo giờ thật (`week` trong bản lưu, `setNow` gọi mỗi 30 giây), hồ sơ tiệm dựng từ 1 bản lưu |
 | `RIDES` | Xe buýt, tàu điện, máy bay (tốc độ, thời gian chờ, số khách, tỉ lệ VIP) |
 | `STREET`, `HOUSES`, `DRONE_DOCK` | Khu dân cư: đường ngang z 22, 14 nhà chia 2 khu (`d` = 1 gần, 2 xa), bãi đỗ drone |
 | `WALK`, `SIDEWALKS` | Vùng đi được (cột thứ 5 là id ô cần có thì vùng đó mới đi được), vỉa hè |

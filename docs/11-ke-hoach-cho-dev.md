@@ -186,6 +186,8 @@ Tài liệu này chuyển bộ góp ý gameplay thành việc có thể triển 
 
 ### P2-A. Sự kiện tuần/mùa
 
+> **Đã làm** (xem `docs/05`): 4 sự kiện xoay theo tuần, mỗi cái 1 modifier + 1 mục tiêu tuần thưởng xu.
+
 **Vấn đề:** Thiếu mục tiêu dài hạn.
 
 **MVP không cần backend mới:**
@@ -199,6 +201,8 @@ Tài liệu này chuyển bộ góp ý gameplay thành việc có thể triển 
 
 ### P2-B. Hồ sơ tiệm + chia sẻ mã tiệm
 
+> **Đã làm** (xem `docs/08`): màn Hồ sơ trong menu, xem hồ sơ tiệm bạn theo mã (chỉ đọc). Không đổi `firestore.rules`. Còn hạn chế: mã tiệm vừa để xem vừa để mở tiệm.
+
 **MVP:**
 - Màn “Hồ sơ”: tổng bánh, tổng doanh thu, chi nhánh cao nhất, bản đồ đã mở, số thành tích.
 - Nút copy mã tiệm / xem tiệm bạn (async, chỉ xem). Không làm realtime co-op.
@@ -208,6 +212,8 @@ Tài liệu này chuyển bộ góp ý gameplay thành việc có thể triển 
 ---
 
 ### P2-C. Monetization opt-in (chỉ khi team muốn làm)
+
+> **Chưa làm**: chờ chốt câu hỏi 6.3 (có làm không, rewarded ads hay IAP).
 
 **Đề xuất an toàn:**
 - Xem quảng cáo để x2 tiền vắng mặt (màn “Mừng bạn quay lại”).
