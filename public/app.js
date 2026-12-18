@@ -146,6 +146,7 @@ function showUpgrades() {
     <div class="mt-1">${body}</div>`);
 }
 $('btnUp').onclick = () => { unlockSound(); showUpgrades(); };
+$('btnBrand').onclick = () => { unlockSound(); tab = 'branch'; showUpgrades(); };
 function showQuests() { openSheet('quest', 'Nhiệm vụ', questSheet(sim)); }
 $('btnQuest').onclick = () => { unlockSound(); showQuests(); };
 // Tiệm vừa lên cấp 2/3/4 mà chưa chọn chuyên môn → hiện bảng chọn (đóng thì 20 giây sau hỏi lại)
@@ -239,6 +240,13 @@ function hud() {
   set('star', sim.maxedOut, (v) => { $('upStar').classList.toggle('hidden', !v); $('btnUp').setAttribute('aria-label', v ? 'Nâng cấp, nên mở chi nhánh mới' : 'Nâng cấp'); });
   set('dot', !sim.maxedOut && UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }), (v) => $('upDot').classList.toggle('hidden', !v));
   set('stars', sim.stars.toFixed(1), (v) => { $('stars').textContent = v; });
+  // Điểm Thương Hiệu sẽ nhận ở chi nhánh này / tối đa
+  set('brand', `${sim.brandGain}/${sim.brandCap}`, () => {
+    const full = sim.brandGain >= sim.brandCap;
+    $('brandPts').innerHTML = `${sim.brandGain}<span class="text-sm font-bold opacity-70">/${sim.brandCap}</span>`;
+    $('btnBrand').classList.toggle('blink', full);
+    $('btnBrand').setAttribute('aria-label', `Điểm Thương Hiệu sẽ nhận: ${sim.brandGain} trên tối đa ${sim.brandCap}${full ? ', đã đạt tối đa, nên mở chi nhánh mới' : ''}`);
+  });
   set('rush', sim.rush > 0, (v) => $('rush').classList.toggle('hidden', !v));
   set('quest', questChip(sim), (v) => { $('questText').textContent = v; $('btnQuest').classList.toggle('hidden', !v); });
   set('evt', eventChip(sim), (v) => { $('evt').textContent = v; $('evt').classList.toggle('hidden', !v); });
