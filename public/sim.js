@@ -8,6 +8,7 @@ export const FLOOR = { x0: -10, x1: 12, z0: -9, z1: 8.4, yardZ1: 14 };
 const DOOR = { x: 15, inZ: 1.7, outZ: 3.1 };
 const QUEUE_MAX = 7;
 const HAND_CD = 0.09;         // giây giữa 2 lần chuyền đồ
+const SWITCH_T = 0.6;         // giây nghỉ khi đổi từ bỏ xuống sang lấy lên (hoặc ngược lại) ở cùng 1 ô
 const STOP_T = 0.25;          // đứng yên bao lâu trong vòng tròn thì bắt đầu làm
 const DWELL_T = 0.8;          // hoặc lững thững trong vòng tròn bao lâu (đi ngang qua thì không tính)
 const OFFLINE_MAX = 2 * 3600; // vắng mặt tính tối đa 2 giờ
@@ -1035,7 +1036,14 @@ export class Sim {
       // Thùng lấy từ kho lạnh (để mang ra tủ đệm) thì không bỏ ngược vào kho
       if (!p.n) p.fromStore = false;
       const ins = st === this.store && p.fromStore ? [] : st.ins || (st.in ? [st.in] : []);
-      if (!ins.some((q) => this.give(p, q)) && st.out && this.take(p, st.out) !== false && p.n) p.fromStore = st === this.store || (st !== this.pallet && p.fromStore);
+      // Cùng 1 ô có 2 việc (bỏ xuống rồi lấy lên): xong việc này nghỉ SWITCH_T giây mới sang việc kia
+      const last = p.act && p.act.st === st ? p.act : null;
+      const wait = (k) => last && last.k !== k && this.time - last.t < SWITCH_T;
+      if (!wait('give') && ins.some((q) => this.give(p, q))) p.act = { st, k: 'give', t: this.time };
+      else if (!wait('take') && st.out && this.take(p, st.out)) {
+        p.act = { st, k: 'take', t: this.time };
+        p.fromStore = st === this.store || (st !== this.pallet && p.fromStore);
+      }
     }
     // Biển báo đầu ruộng: đứng yên một chút để chọn cây trồng
     const sign = this.fields.find((f) => dist(p.x, p.z, f.sign.x, f.sign.z) < 0.8);
