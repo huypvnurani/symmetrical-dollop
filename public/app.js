@@ -1,6 +1,6 @@
 import { registerPWA } from './pwa.js';
 import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_ROLE, STAFF_MAX, staffName, profileOf } from './sim.js';
-import { levelBox, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, profileBody, cropSheet, stockBox, importChip } from './quests.js';
+import { levelBox, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, profileBody, cropSheet, stockBox, importChip, markImport } from './quests.js';
 import { icon, coin } from './icons.js';
 import { View } from './view.js';
 import { play, unlockSound, soundOn, setSound } from './sound.js';
@@ -216,7 +216,7 @@ $('sheetBody').addEventListener('click', async (e) => {
     return;
   }
   if (b.dataset.crop) { const [id, c] = b.dataset.crop.split(':'); if (sim.setCrop(id, c)) saveLocal(); closeSheet(); return; }
-  if (b.dataset.import) { if (sim.importIng(b.dataset.import)) { saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
+  if (b.dataset.import) { const k = b.dataset.import; const s0 = sim.stock(k); if (sim.importIng(k)) { markImport(k, s0); saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.meta) { if (sim.buyMeta(b.dataset.meta)) { saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.tab) { tab = b.dataset.tab; const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; return; }
   const act = b.dataset.act;
@@ -265,7 +265,7 @@ function set(k, v, fn) { if (shown[k] !== v) { shown[k] = v; fn(v); } }
 function hud() {
   // Bảng nâng cấp đang mở: tiền thay đổi thì bật/tắt nút mua cho đúng
   if (sheetKind === 'up') set('upRate', rateText(), (v) => { const el = $('upRate'); if (!el) return; el.classList.toggle('hidden', !v); el.lastElementChild.textContent = v; });
-  if (sheetKind === 'up') set('upMoney', sim.money, (m) => { for (const b of $('sheetBody').querySelectorAll('[data-cost]')) b.disabled = m < +b.dataset.cost; });
+  if (sheetKind === 'up') set('upMoney', sim.money, (m) => { for (const b of $('sheetBody').querySelectorAll('[data-cost]')) b.disabled = m < +b.dataset.cost || b.hasAttribute('data-full'); }); // tủ đệm đầy thì nút Nhập vẫn tắt
   set('money', fmt(sim.money), (v) => { $('money').textContent = v; });
   set('hint', sim.hint()?.text || '', (v) => { $('hint').textContent = v; $('hint').classList.toggle('hidden', !v); });
   set('star', sim.maxedOut, (v) => { $('upStar').classList.toggle('hidden', !v); $('btnUp').setAttribute('aria-label', v ? 'Nâng cấp, nên mở chi nhánh mới' : 'Nâng cấp'); });

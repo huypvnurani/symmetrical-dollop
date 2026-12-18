@@ -183,14 +183,20 @@ export function cropSheet(sim, id) {
   return `<p class="text-[#3a2018]">Ruộng này đang trồng <b>${esc(CROPS[f.crop].name)}</b>. Đổi cây thì nông sản trên xe bị bỏ.</p>
     <div class="mt-3 grid gap-2">${Object.entries(CROPS).filter(([c]) => sim.cropOk(c)).map(([c, v]) => `<button data-crop="${id}:${c}" ${f.crop === c ? 'aria-pressed="true"' : ''} class="${BTN} text-left px-4 ${f.crop === c ? 'bg-[#2f8a45] text-white' : 'bg-white border border-[#e6d5bd] text-[#3a2018]'}"><span class="block font-bold">${esc(v.name)}${f.crop === c ? ' (đang trồng)' : ''}</span><span class="block text-sm font-normal opacity-80">${esc(use[c])}</span></button>`).join('')}</div>`;
 }
+// Vừa bấm Nhập: nhớ mức cũ để vẽ phần mới nhập màu cam (chuyển dần sang xanh), hiện "+N bánh", nút chớp xanh
+const FLASH_MS = 2500; const flash = {};
+export function markImport(k, before) { flash[k] = { before, at: Date.now() }; }
 // Mục nguyên liệu trong tab Bếp: mức tủ đệm, nút nhập gấp, loại bánh đang hết hàng
 export function stockBox(sim) {
   if (!sim.rack) return '';
   const rows = ING_IDS.filter((k) => sim.ingOwn(k)).map((k) => {
-    const s = sim.stock(k); const pct = Math.round(Math.min(1, s / (RACK_MAX * PORTION)) * 100); const c = sim.importCost(k);
-    return `<li class="flex items-center gap-3 py-2"><div class="flex-1"><p class="font-semibold text-[#3a2018]">${esc(INGS[k].name)} <span class="text-sm font-normal text-[#7a5f4c]">còn ${s} bánh</span></p>
-      <div class="mt-1 h-2 rounded-full bg-[#f3e2c6]"><div class="h-2 rounded-full ${s <= 0 ? 'bg-[#d9432f]' : 'bg-[#2f8a45]'}" style="width:${pct}%"></div></div></div>
-      <button data-import="${k}" data-cost="${c}" ${sim.money < c || sim.rackPile(k).n > RACK_MAX - 4 ? 'disabled' : ''} class="w-24 h-11 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-brand text-white text-sm font-bold disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Nhập gấp ${esc(INGS[k].name)}, ${c} xu">Nhập ${coin()}${fmt(c)}</button></li>`;
+    const s = sim.stock(k); const full = RACK_MAX * PORTION; const pct = Math.round(Math.min(1, s / full) * 100); const c = sim.importCost(k);
+    const f = flash[k]; const age = f ? Date.now() - f.at : Infinity; const fresh = age < FLASH_MS && s > f.before;
+    const old = fresh ? Math.round(Math.min(1, Math.max(0, f.before) / full) * 100) : pct;
+    const anim = fresh ? `style="animation-delay:-${age}ms"` : '';
+    return `<li class="flex items-center gap-3 py-2"><div class="flex-1"><p class="font-semibold text-[#3a2018]">${esc(INGS[k].name)} <span class="text-sm font-normal text-[#7a5f4c]">còn ${s} bánh</span>${fresh ? ` <span class="ing-plus text-sm font-bold text-[#c26a00]" ${anim}>+${s - Math.max(0, f.before)} bánh</span>` : ''}</p>
+      <div class="mt-1 h-2 rounded-full bg-[#f3e2c6] flex overflow-hidden"><div class="h-2 ${s <= 0 ? 'bg-[#d9432f]' : 'bg-[#2f8a45]'}" style="width:${old}%"></div>${fresh ? `<div class="h-2 ing-new" style="width:${pct - old}%;animation-delay:-${age}ms"></div>` : ''}</div></div>
+      <button data-import="${k}" data-cost="${c}" ${sim.rackPile(k).n > RACK_MAX - 4 ? 'data-full="1"' : ''} ${sim.money < c || sim.rackPile(k).n > RACK_MAX - 4 ? 'disabled' : ''} class="w-24 h-11 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-brand text-white text-sm font-bold disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c] ${fresh ? 'ing-btn' : ''}" ${anim} aria-label="Nhập gấp ${esc(INGS[k].name)}, ${c} xu">Nhập ${coin()}${fmt(c)}</button></li>`;
   }).join('');
   const out = sim.soldOut.map((i) => SKUS[i].name);
   return `<div class="mt-3 rounded-xl bg-[#fff8ec] p-3"><p class="font-bold text-[#3a2018]">Nguyên liệu (tủ đệm)</p><ul>${rows}</ul>

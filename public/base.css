@@ -29,3 +29,12 @@ input, textarea, select { font-size: 16px !important; }
 @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
 .blink { animation: blink 0.9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
+
+/* Tủ đệm: vừa bấm Nhập – phần mới nhập màu cam rồi chuyển xanh, "+N bánh" mờ dần, nút chớp xanh */
+@keyframes ingNew { 0%, 55% { background: #f2a516; } 100% { background: #2f8a45; } }
+.ing-new { background: #2f8a45; animation: ingNew 2.5s ease-out both; }
+@keyframes ingPlus { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.ing-plus { animation: ingPlus 2.5s ease-out both; }
+@keyframes ingBtn { 0% { background: #2f8a45; transform: scale(1.06); } 30% { background: #2f8a45; transform: scale(1); } 100% { } }
+.ing-btn { animation: ingBtn 1.2s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .ing-new { animation: none; background: #f2a516; } .ing-plus, .ing-btn { animation: none; } }
