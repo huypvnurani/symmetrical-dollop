@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import * as M from './models.js';
 
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
-import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
+import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 const FLY = 0.24; // giây bay của món đồ
@@ -126,7 +126,7 @@ export class View {
     this.wallMesh = null; this.paintWalls();
     put(M.fence(8.6), 11.9, -4.4, Math.PI / 2); put(M.fence(4), 11.9, 6.3, Math.PI / 2);
     put(M.plant(1.1), 11.2, 0.7); put(M.plant(1.1), 11.2, 4.4); put(M.plant(0.9), 11.2, -8.2);
-    const trees = [[35, -8, 1.5], [35, 4, 1.2], [28, 15, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-4, 19, 1.4], [5, 20, 1.2], [5.5, -14.6, 1.6], [-8, -14.6, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [22.5, -15, 1.3], [-18, -13, 1.4]];
+    const trees = [[35, -8, 1.5], [35, 4, 1.2], [28, 15, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-15.5, 28, 1.4], [14, 28.5, 1.2], [5.5, -14.6, 1.6], [-8, -14.6, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [22.5, -15, 1.3], [-18, -13, 1.4]];
     for (const [x, z, s] of trees) {
       const o = T.tree === 'palm' ? M.palm(s) : T.tree === 'pine' ? M.pine(s, T.snow) : T.tree === 'building' ? M.building(3 + s * 2, 3 + s * 3, 3, [0x6c5b8a, 0x4b6584, 0x8a5b6c][Math.round(s * 10) % 3]) : M.tree(s);
       put(o, x, z, T.tree === 'building' ? 0 : x);
@@ -140,7 +140,7 @@ export class View {
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(this.tableKind(sim.tables[0])), sim.tables[0].x, sim.tables[0].z);
     this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
-    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.blades = null; this.board = null; this.lotMesh = null;
+    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.blades = null; this.board = null; this.lotMesh = null; this.homesMesh = null; this.homePins = [];
     this.decor = new THREE.Group(); w.add(this.decor);
     this.fieldMeshes = {}; this.cows = []; this.fires = []; this.truckMesh = null; this.trays = null; this.trayKey = null; this.rackMesh = null; this.rackKey = null; this.yachtMesh = null; this.lightBase = null; this.nightK = 0;
     this.mapDecor();
@@ -246,7 +246,9 @@ export class View {
       });
       this.board.material.map = this.boardTex; this.board.position.set(10.9, 2.6, -6.3); this.board.scale.set(2.2, 1.1, 1); this.world.add(this.board); this.boardKey = null;
       for (const b of sim.deliv.bikes) this.addBike(b);
-    } else if (id === 'bike2' && sim.deliv && sim.deliv.bikes[1] && this.bikes.length < 2) this.addBike(sim.deliv.bikes[1]);
+    } else if (id === 'bike2' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.i === 1); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
+    else if (id === 'drone' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.drone); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
+    else if (id === 'homes1' || id === 'homes2') this.buildHomes();
     else if (id === 'parking') { o = this.put(M.booth(), 20.4, -3.9); this.buildLot(); }
     else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -2.6); this.hook2 = o.userData.hook; this.zone(sim.mixer2); } // khay bột quay về phía băng chuyền 3
     else if (id === 'belt3') { o = this.put(M.belt(2.1), -3.9, -2.6); this.belts.belt3 = o; }
@@ -324,7 +326,24 @@ export class View {
       const f = put(M.campfire(), -24, 17); this.fires.push(f.userData.fire);
     }
   }
-  addBike(b) { const g = this.put(M.deliveryBike(), 13.6, -6.3 + b.i * 1.7); this.bikes.push({ g, b }); }
+  addBike(b) {
+    if (b.drone) { this.put(M.dronePad(), DRONE_DOCK.x, DRONE_DOCK.z); const g = this.put(M.drone(), DRONE_DOCK.x, DRONE_DOCK.z); g.scale.setScalar(1.7); this.bikes.push({ g, b }); return; }
+    const g = this.put(M.deliveryBike(), 13.6, -6.3 + b.i * 1.7); this.bikes.push({ g, b });
+  }
+  // Khu dân cư: đường ngang + nhà của các khu đã mở (vẽ lại khi mở thêm khu)
+  buildHomes() {
+    const n = this.sim.districts; if (!n) return;
+    if (this.homesMesh) this.world.remove(this.homesMesh);
+    const grp = this.homesMesh = new THREE.Group(); this.homePins = [];
+    const x0 = Math.min(...HOUSES.filter((h) => h.d <= n).map((h) => h.x)) - 2;
+    grp.add(M.street(x0, STREET.road - 1.3, STREET.z));
+    HOUSES.forEach((h, i) => {
+      if (h.d > n) { this.homePins.push(null); return; }
+      const o = M.house(i * 3 + h.d); o.position.set(h.x, 0, h.z); o.rotation.y = h.z > STREET.z ? Math.PI : 0; grp.add(o);
+      const p = M.orderPin(); p.position.set(h.x, 3.3, h.z); p.visible = false; grp.add(p); this.homePins.push(p);
+    });
+    this.world.add(grp);
+  }
   buildLot() {
     const sim = this.sim; if (!sim.lot) return;
     if (this.lotMesh) this.world.remove(this.lotMesh);
@@ -554,9 +573,28 @@ export class View {
     this.mascots.forEach((g, i) => { const u = g.userData; u.arms[1].rotation.x = -2.4 + Math.sin(t * 6 + i) * 0.5; u.arms[0].rotation.x = Math.sin(t * 3 + i) * 0.3; g.position.y = Math.abs(Math.sin(t * 3 + i)) * 0.08; });
 
     // Xe giao hàng: chạy ra đường rồi quay về. Đi (−z) làn ngoài, về (+z) làn sát tiệm – cùng chiều xe buýt
+    // Ghim trên nhà đang chờ pizza
+    if (this.homePins.length && sim.deliv) {
+      const want = new Set([...sim.deliv.orders.map((o) => o.house), ...sim.deliv.bikes.filter((b) => b.state === 'out').map((b) => b.house)]);
+      this.homePins.forEach((p, i) => { if (p) { p.visible = want.has(i); p.position.y = 3.3 + Math.sin(t * 3 + i) * 0.15; p.rotation.y = t * 1.5; } });
+    }
     for (const { g, b } of this.bikes) {
-      const px = 13.6; const pz = -6.3 + b.i * 1.7;
-      if (b.state !== 'out') { g.position.set(px, 0, pz); g.rotation.y = 0; continue; }
+      const px = b.drone ? DRONE_DOCK.x : 13.6; const pz = b.drone ? DRONE_DOCK.z : -6.3 + b.i * 1.7;
+      if (b.drone) for (const r of g.userData.rotors) r.rotation.y += dt * (b.state === 'out' ? 40 : 4);
+      if (b.state !== 'out') { g.position.set(px, b.drone ? 0.3 : 0, pz); g.rotation.y = 0; continue; }
+      if (b.route) { // khu dân cư: chạy theo đường tới tận cửa nhà rồi về
+        const k = b.t / b.T; const out = b.route; const [hx, hz] = out[out.length - 1];
+        const back = b.drone ? [...out].reverse() : [[hx, hz], [hx, STREET.z + 0.6], [18.2, STREET.z + 0.6], [18.2, pz], [px, pz]];
+        const path = k < 0.5 ? out : back; const q = k < 0.5 ? k * 2 : k * 2 - 1;
+        const segs = []; let L = 0; for (let i = 1; i < path.length; i++) { const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); segs.push(l); L += l; }
+        let s = q * L; let i = 0; while (i < segs.length - 1 && s > segs[i]) { s -= segs[i]; i++; }
+        const a = path[i]; const c = path[i + 1]; const f = segs[i] ? Math.min(1, s / segs[i]) : 1;
+        const x = a[0] + (c[0] - a[0]) * f; const z = a[1] + (c[1] - a[1]) * f;
+        const y = b.drone ? 0.3 + 3.2 * Math.min(1, Math.min(q, 1 - q) * 6) : Math.abs(Math.sin(t * 20)) * 0.02;
+        g.position.set(x, y, z); if (Math.hypot(c[0] - a[0], c[1] - a[1]) > 0.01) g.rotation.y = Math.atan2(c[0] - a[0], c[1] - a[1]);
+        continue;
+      }
+      if (b.drone) { g.position.set(px, 0.3, pz); continue; }
       const k = b.t / b.T; let x; let z; let ry;
       if (k < 0.1) { const q = k / 0.1; x = px + (18.2 - px) * q; z = pz; ry = Math.PI / 2; }
       else if (k < 0.5) { const q = (k - 0.1) / 0.4; x = 18.2; z = pz - q * 45; ry = Math.PI; }

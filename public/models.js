@@ -304,6 +304,42 @@ export function scooter(color = C.red) {
   b.box(0.42, 0.35, 1.2, color, 0, 0.3, 0, 0, 0.12).box(0.4, 0.14, 0.6, C.dark, 0, 0.65, -0.2, 0, 0.06).box(0.2, 0.7, 0.18, color, 0, 0.3, 0.5, 0, 0.06).box(0.7, 0.06, 0.06, C.dark, 0, 1.0, 0.52, 0, 0.02);
   return b.mesh();
 }
+// Nhà dân trong khu dân cư: tường màu, mái dốc, cửa quay ra đường (hướng +z), bậc thềm
+const HOUSE_COL = [[0xf2d7a6, 0xc0503c], [0xcfe3ef, 0x3f6f9a], [0xf3c6c0, 0x8a4f3a], [0xdfe9c8, 0x5a7d3a], [0xf6e7b0, 0x9a5b2e]];
+export function house(seed = 0) {
+  const [wall, roof] = HOUSE_COL[seed % HOUSE_COL.length]; const b = new Build();
+  b.box(2.2, 1.5, 1.8, wall, 0, 0, 0, 0, 0.06);
+  const r = new THREE.CylinderGeometry(1.35, 1.35, 2.4, 3, 1); r.rotateZ(Math.PI / 2); r.scale(1, 0.55, 1);
+  b.add(r, roof, 0, 1.5 + 0.35, 0);
+  b.box(0.55, 0.95, 0.06, 0x7a4a2e, 0.35, 0, 0.92, 0, 0.02).box(0.5, 0.45, 0.06, 0x9fd8ea, -0.5, 0.65, 0.92, 0, 0.02);
+  b.box(0.8, 0.1, 0.5, 0xd9d2c3, 0.35, 0, 1.15, 0, 0.02).box(0.12, 0.7, 0.12, C.white, 0.95, 0, 1.35, 0, 0.02).box(0.26, 0.22, 0.2, C.red, 0.95, 0.7, 1.35, 0, 0.03);
+  return b.mesh();
+}
+// Đường ngang khu dân cư (vạch giữa) + vỉa hè 2 bên
+export function street(x0, x1, z) {
+  const b = new Build(); const w = x1 - x0; const cx = (x0 + x1) / 2;
+  b.box(w, 0.06, 2.6, 0x4a4d52, cx, -0.12, z, 0, 0.01).box(w, 0.06, 0.8, 0xd9d2c3, cx, -0.1, z - 1.7, 0, 0.01).box(w, 0.06, 0.8, 0xd9d2c3, cx, -0.1, z + 1.7, 0, 0.01);
+  for (let x = x0 + 0.8; x < x1 - 0.5; x += 2) b.box(1, 0.02, 0.1, 0xffffff, x, -0.06, z, 0, 0.005);
+  return b.mesh(false);
+}
+// Ghim đơn hàng nổi trên nóc nhà
+export function orderPin() {
+  const b = new Build(); b.add(new THREE.ConeGeometry(0.28, 0.55, 12), C.red, 0, 0, 0, Math.PI, 0, 0).ball(0.34, C.red, 0, 0.4, 0, 12).ball(0.17, C.white, 0, 0.42, 0.2, 10);
+  return b.mesh(false);
+}
+// Drone giao hàng: thân + 4 cánh quạt + thùng pizza treo dưới
+export function drone() {
+  const b = new Build(); b.box(0.6, 0.16, 0.6, C.white, 0, 0, 0, 0, 0.06).box(0.62, 0.05, 0.62, C.red, 0, 0.16, 0, 0, 0.02);
+  for (const [x, z] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) b.box(0.42, 0.04, 0.06, C.dark, x * 0.5, 0.08, z * 0.5, Math.atan2(z, x), 0.01).cyl(0.06, 0.06, 0.08, C.dark, x, 0.08, z, 8);
+  b.box(0.5, 0.12, 0.5, 0xf4efe6, 0, -0.3, 0, 0, 0.03).box(0.02, 0.2, 0.02, C.dark, 0, -0.18, 0, 0, 0.005);
+  const m = b.mesh();
+  const rotors = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].map(([x, z]) => { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.015, 14), new THREE.MeshLambertMaterial({ color: 0x9aa6ad, transparent: true, opacity: 0.55 })); r.position.set(x, 0.14, z); m.add(r); return r; });
+  m.userData.rotors = rotors; return m;
+}
+export function dronePad() {
+  const b = new Build(); b.cyl(0.7, 0.7, 0.05, 0x3a3f45, 0, -0.08, 0, 20).box(0.12, 0.02, 0.6, C.white, -0.18, -0.02, 0, 0, 0.005).box(0.12, 0.02, 0.6, C.white, 0.18, -0.02, 0, 0, 0.005).box(0.3, 0.02, 0.12, C.white, 0, -0.02, 0, 0, 0.005);
+  return b.mesh(false);
+}
 export function deliveryBike() { // xe giao: thùng hàng phía sau + người giao ngồi lái
   const m = scooter(C.red); const box = new Build().box(0.55, 0.45, 0.55, C.white, 0, 0.72, -0.78, 0, 0.06).box(0.57, 0.12, 0.57, C.red, 0, 0.95, -0.78, 0, 0.03).mesh();
   const rider = person('shipper', 0.4); rider.position.set(0, 0.36, -0.2);

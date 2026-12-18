@@ -209,6 +209,9 @@ export function toastText(e) {
     case 'truckBroke': return 'Không đủ tiền trả thùng đồ lạnh, chuyến hàng quay về';
     case 'crop': return `Ruộng đổi sang ${CROPS[e.c].name.toLowerCase()}`;
     case 'unlock': return e.id === 'press' ? 'Đứng ở biển báo đầu ruộng để trồng cà chua cho máy ép sốt' : e.id === 'barn' ? 'Bò ăn cỏ hoặc lúa mì, làm ra phô mai. Trồng cỏ ở biển báo đầu ruộng'
+      : e.id === 'homes1' ? 'Có thêm đơn giao. Xe chạy tới tận cửa nhà khách, ghim đỏ trên nóc là nhà đang chờ pizza'
+      : e.id === 'homes2' ? 'Khu dân cư 2 xa hơn: đơn nhiều hơn, mỗi đơn trả thêm 35%'
+      : e.id === 'drone' ? 'Drone bay thẳng tới nhà khách, nhanh gấp đôi xe máy'
       : e.id === 'dairy' ? 'Bò giờ cho sữa nhanh hơn. Mang sữa ra sau bếp, máy làm phô mai đưa thẳng vào tủ đệm'
       : e.id === 'cold' ? 'Chuyến hàng lạnh dỡ thùng ra pallet sau tiệm (trả tiền theo thùng). Bưng thùng vào kho lạnh' : null;
     default: return null;

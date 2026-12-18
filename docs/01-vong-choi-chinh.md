@@ -39,4 +39,13 @@ Bột ──► Máy nhào ──► Bàn topping ──► Lò nướng ──�
 - **Thu nhập khi vắng mặt**: nhân viên vẫn bán, tính tối đa 2 giờ. Lúc quay lại game hiện bảng "Mừng bạn quay lại".
 - Bảng nâng cấp hiện số xu kiếm được trung bình mỗi phút (~xu/phút).
 
+## Giao hàng và khu dân cư
+
+- Có ô **Giao hàng** thì đơn giao hiện trên bảng ở quầy giao. Nhân viên bưng bánh đặt đủ số bánh, xe giao chở đi, về thì có tiền ở quầy giao. Đơn giao trả gấp 1,5 so với bán tại quầy, giao trong 40 giây đầu được thêm 20%.
+- **Khu dân cư** (phía dưới bên trái bản đồ, dọc một đường ngang nối với đường lớn):
+  - Mở **Khu dân cư** thì mỗi đơn gắn với một nhà, có ghim đỏ trên nóc nhà đang chờ. Xe chạy theo đường tới tận cửa rồi quay về. Đơn tới dày hơn 35%, mỗi đơn thêm 1 bánh, trả thêm 25%.
+  - **Khu dân cư 2** xa hơn: thêm nhà, đơn tới dày hơn nữa, đơn ở khu xa trả thêm 60% nhưng xe đi lâu hơn.
+  - **Drone giao hàng**: bay thẳng từ bãi đỗ cạnh tiệm tới nhà, nhanh gấp 2,2 xe máy, nhận thêm 2 đơn chờ cùng lúc.
+  - Đo thử (5 phút, nâng cấp cấp 5): không có khu dân cư ~13.800 xu, khu 1 ~15.500, khu 2 ~16.900, thêm drone ~17.900.
+
 ← [Mục lục](README.md)
