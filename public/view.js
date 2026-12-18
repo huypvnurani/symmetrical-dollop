@@ -146,6 +146,45 @@ export class View {
     this.syncPads();
     this.tier = -1;
     this.look.set(sim.player.x, 0, sim.player.z);
+    this.faultG = null; this.rain = null; this.setWeather();
+  }
+  // Thời tiết: mưa thì tối trời + hạt mưa rơi quanh camera, nắng thì sáng hơn
+  setWeather() {
+    const w = this.sim.weather; const T = this.theme;
+    const base = T.dusk ? 1.5 : 2.1; const sun = T.dusk ? 1.4 : 2.2;
+    this.hemi.intensity = base * (w === 'rain' ? 0.75 : w === 'sun' ? 1.08 : 1); this.sun.intensity = sun * (w === 'rain' ? 0.45 : w === 'sun' ? 1.15 : 1);
+    this.scene.background = new THREE.Color(T.grass).multiplyScalar(w === 'rain' ? 0.75 : 1);
+    if (w === 'rain' && !this.rain) {
+      const n = 700; const pos = new Float32Array(n * 6);
+      for (let i = 0; i < n; i++) { const x = (Math.random() - 0.5) * 60; const y = Math.random() * 18; const z = (Math.random() - 0.5) * 60; pos.set([x, y, z, x - 0.08, y - 0.6, z - 0.08], i * 6); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      this.rain = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.55 })); this.rain.frustumCulled = false;
+      this.scene.add(this.rain);
+    } else if (w !== 'rain' && this.rain) { this.scene.remove(this.rain); this.rain.geometry.dispose(); this.rain = null; }
+  }
+  // Sự cố: vòng tròn nhấp nháy + cờ lê, vòng xanh lớn dần khi đứng sửa
+  drawFault(t) {
+    const f = this.sim.fault;
+    if (!f) { if (this.faultG) this.faultG.visible = false; return; }
+    if (!this.faultG) {
+      const g = this.faultG = new THREE.Group();
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.05, 40), new THREE.MeshBasicMaterial({ color: 0xffc22e, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; g.add(ring);
+      const fill = new THREE.Mesh(new THREE.CircleGeometry(0.85, 40), new THREE.MeshBasicMaterial({ color: 0x2f8a45, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
+      fill.rotation.x = -Math.PI / 2; fill.position.y = 0.025; g.add(fill); g.userData.fill = fill;
+      const tex = canvasTex(128, 128, (ctx) => {
+        ctx.fillStyle = '#ffc22e'; ctx.beginPath(); ctx.arc(64, 64, 56, 0, 7); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#3a2018'; ctx.stroke();
+        ctx.save(); ctx.translate(64, 64); ctx.rotate(-Math.PI / 4); ctx.fillStyle = '#3a2018';
+        ctx.fillRect(-7, -6, 14, 44); ctx.beginPath(); ctx.arc(0, -18, 18, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ffc22e'; ctx.fillRect(-6, -40, 12, 22); ctx.restore();
+      }); tex.userData.redraw();
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })); sp.renderOrder = 11; sp.scale.set(0.9, 0.9, 1); g.add(sp); g.userData.icon = sp;
+      this.scene.add(g);
+    }
+    const g = this.faultG; g.visible = true; g.position.set(f.x, 0, f.z);
+    g.userData.fill.scale.setScalar(Math.max(0.01, f.t / 2));
+    g.userData.icon.position.y = 1.7 + Math.abs(Math.sin(t * 4)) * 0.3;
+    g.children[0].material.opacity = 0.55 + Math.sin(t * 8) * 0.35;
   }
   paintWalls() {
     const T = this.theme; const p = PAINT[this.sim.lv('paint')];
@@ -181,7 +220,7 @@ export class View {
       this.boardTex = canvasTex(256, 128, (ctx, list) => {
         ctx.fillStyle = 'rgba(58,32,24,.85)'; ctx.beginPath(); ctx.roundRect(4, 4, 248, 120, 24); ctx.fill();
         ctx.fillStyle = '#fff'; font(ctx, 26); ctx.fillText('Đơn giao', 128, 30);
-        font(ctx, 46); ctx.fillText(list.length ? list.join('  ·  ') : 'chưa có', 128, 82);
+        fitText(ctx, list.length ? list.join('  ·  ') : 'chưa có', 46, 236); ctx.fillText(list.length ? list.join('  ·  ') : 'chưa có', 128, 82);
       });
       this.board.material.map = this.boardTex; this.board.position.set(10.9, 2.6, -6.3); this.board.scale.set(2.2, 1.1, 1); this.world.add(this.board); this.boardKey = null;
       for (const b of sim.deliv.bikes) this.addBike(b);
@@ -304,6 +343,11 @@ export class View {
     } else if (e.type === 'sale' || e.type === 'tip') this.floatText('+' + e.v, e.mood, e.at.x, 1.6, e.at.z);
     else if (e.type === 'angry') this.floatText('Bỏ về', 0, e.who.x, 2.2, e.who.z);
     else if (e.type === 'vip') this.floatText('VIP', 100, e.who.x, 2.4, e.who.z);
+    else if (e.type === 'critic') this.floatText('Phê bình', 70, e.who.x, 2.4, e.who.z);
+    else if (e.type === 'press') this.floatText('Lên báo!', 100, e.who.x, 2.4, e.who.z);
+    else if (e.type === 'criticBad') this.floatText('Chê', 0, e.who.x, 2.4, e.who.z);
+    else if (e.type === 'fixed') this.floatText('+' + e.v, 100, e.x, 1.6, e.z);
+    else if (e.type === 'weather') this.setWeather();
   }
   floatText(text, mood, x, y, z) {
     if (this.floats.length > 24) return;
@@ -408,7 +452,7 @@ export class View {
       g.position.set(x, Math.abs(Math.sin(t * 20)) * 0.02, z); g.rotation.y = ry;
     }
     if (this.board) {
-      const list = sim.deliv.orders.map((o) => o.n); const key = list.join(',');
+      const list = sim.deliv.orders.map((o) => (o.big ? 'Tiệc ' : '') + o.n); const key = list.join(',');
       if (this.boardKey !== key) { this.boardKey = key; this.boardTex.userData.redraw(list); }
     }
     // Xe khách trong bãi
@@ -443,6 +487,13 @@ export class View {
     for (const f of this.floats) if (f.t >= 1) { this.scene.remove(f.s); f.s.material.dispose(); }
     this.floats = this.floats.filter((f) => f.t < 1);
 
+    this.drawFault(t);
+    if (this.rain) {
+      this.rain.position.set(this.look.x, 0, this.look.z);
+      const a = this.rain.geometry.attributes.position; const arr = a.array;
+      for (let i = 0; i < arr.length; i += 6) { arr[i + 1] -= dt * 16; arr[i + 4] -= dt * 16; if (arr[i + 4] < 0) { arr[i + 1] += 18; arr[i + 4] += 18; } }
+      a.needsUpdate = true;
+    }
     // Mũi tên
     const h = sim.hint(); this.arrow.visible = !!h && h.x != null;
     if (this.arrow.visible) { this.arrow.position.set(h.x, 0.75 + Math.abs(Math.sin(t * 4)) * 0.4, h.z); this.arrow.rotation.y = t * 2; }
@@ -486,7 +537,7 @@ export class View {
       seen.add(a.id);
       let g = this.people.get(a.id);
       if (!g) {
-        g = M.person(a.kind, a.seed, a.vip); g.rotation.y = a.dir; this.world.add(g); this.people.set(a.id, g); g.userData.ph = a.seed * 9; g.userData.lean = 0;
+        g = M.person(a.kind, a.seed, a.vip || (a.critic ? 'critic' : a.party ? 'tour' : false)); g.rotation.y = a.dir; this.world.add(g); this.people.set(a.id, g); g.userData.ph = a.seed * 9; g.userData.lean = 0;
         if (a.kind === 'customer') {
           const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); s.renderOrder = 8; s.center.set(0.5, 0);
           s.position.y = a.vip ? 2.05 : 1.75; s.scale.set(0.55, 0.55, 1); g.add(s); g.userData.icon = s;

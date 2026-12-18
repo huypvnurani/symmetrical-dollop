@@ -164,6 +164,8 @@ const SKINS = [0xf3bd94, 0xe3a274, 0xb97a50, 0xf7cfae];
 const pick = (a, s) => a[Math.floor(s * 997) % a.length];
 const OUTFIT = { shipper: C.red, waiter: 0x2b2b33, farmer: 0x6f8f3a, guard: 0x2f5d9c, mascot: C.red };
 export function person(kind, seed, vip) {
+  // vip = true (khách VIP), 'critic' (nhà phê bình: nón nồi + kính), 'tour' (khách du lịch: mũ vàng)
+  const critic = vip === 'critic'; const tour = vip === 'tour'; if (critic || tour) vip = false;
   const g = new THREE.Group(); const cook = ['player', 'cashier', 'chef', 'runner', 'cleaner'].includes(kind);
   const skin = cook ? C.skin : pick(SKINS, seed); const hair = pick(HAIRS, seed * 3.1);
   const shirt = vip ? 0x2a2a35 : kind === 'player' ? C.white : cook ? C.teal : OUTFIT[kind] || pick(SHIRTS, seed * 1.7);
@@ -182,6 +184,8 @@ export function person(kind, seed, vip) {
   } else {
     b.add(new THREE.SphereGeometry(0.315, 14, 8, 0, 6.3, 0, 1.35), hair, 0, 1.19, -0.03, -0.35);
     if (seed > 0.5 && kind === 'customer') b.ball(0.13, hair, 0, 1.36, -0.24); // búi tóc
+    if (critic) b.cyl(0.3, 0.32, 0.1, 0x7a2f52, 0, 1.4, -0.02, 16).ball(0.06, 0x7a2f52, 0, 1.5, -0.02, 8).box(0.46, 0.06, 0.04, 0x1f1b1e, 0, 1.19, 0.28, 0, 0.02).box(0.14, 0.1, 0.04, 0xbfe0f5, -0.1, 1.19, 0.3, 0, 0.03).box(0.14, 0.1, 0.04, 0xbfe0f5, 0.1, 1.19, 0.3, 0, 0.03);
+    if (tour) b.ball(0.31, 0xffc22e, 0, 1.26, -0.04, 14).box(0.34, 0.04, 0.22, 0xffc22e, 0, 1.3, 0.24, 0, 0.02);
     if (vip) b.cyl(0.24, 0.24, 0.05, C.goldD, 0, 1.4, 0, 14).cyl(0.17, 0.17, 0.3, C.gold, 0, 1.42, 0, 14).box(0.08, 0.3, 0.04, C.gold, 0, 0.45, 0.25, 0, 0.02);
     if (kind === 'farmer') b.cyl(0.46, 0.5, 0.04, 0xe8c873, 0, 1.38, 0, 16).cyl(0.2, 0.24, 0.2, 0xe8c873, 0, 1.4, 0, 12);
     if (kind === 'shipper') b.ball(0.31, C.red, 0, 1.27, -0.06, 14).box(0.46, 0.05, 0.12, C.white, 0, 1.36, 0.22, 0, 0.02); // mũ bảo hiểm

@@ -1,5 +1,6 @@
 import { registerPWA } from './pwa.js';
-import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, SHOP_LV, newSave, branchName, cleanName } from './sim.js';
+import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName } from './sim.js';
+import { levelBox, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText } from './quests.js';
 import { icon, coin } from './icons.js';
 import { View } from './view.js';
 import { play, unlockSound, soundOn, setSound } from './sound.js';
@@ -90,7 +91,7 @@ function openSheet(kind, title, html) {
   sheetKind = kind; $('sheetTitle').textContent = title; $('sheetBody').innerHTML = html; $('shade').classList.remove('hidden');
   release(); keys.clear(); $('btnClose').focus({ preventScroll: true });
 }
-function closeSheet() { if (!sheetKind) return; sheetKind = null; $('shade').classList.add('hidden'); opener?.focus?.({ preventScroll: true }); }
+function closeSheet() { if (!sheetKind) return; if (sheetKind === 'fork') forkSnooze = performance.now() + 20000; sheetKind = null; $('shade').classList.add('hidden'); opener?.focus?.({ preventScroll: true }); }
 $('btnClose').onclick = closeSheet;
 $('shade').onclick = (e) => { if (e.target === $('shade')) closeSheet(); };
 
@@ -114,17 +115,7 @@ function showUpgrades() {
   const tabs = TABS.map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-2xl text-xs font-bold ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}"><span class="rounded-xl ${tab === id ? 'bg-white' : ''}">${icon(id, 'w-8 h-8')}</span>${name}</button>`).join('');
   let body = '';
   if (tab === 'branch') {
-    const goal = sim.branchGoal; const ok = sim.earnedHere >= goal;
-    const card = (bg, fg, title, items) => `<div class="rounded-xl ${bg} p-3 ${fg}"><p class="font-bold">${title}</p><p class="text-sm">${items}</p></div>`;
-    body = `<div class="flex items-center gap-3">${icon('branch', 'w-12 h-12')}<div><p class="font-bold text-[#3a2018]">${esc(branchName(sim.branch))} → ${esc(branchName(sim.branch + 1))}</p><p class="text-sm text-[#7a5f4c]">Chơi lại từ đầu, giá ×${(sim.mult + 0.6).toFixed(1)}</p></div></div>
-      <div class="mt-3 grid grid-cols-3 gap-2">
-        ${card('bg-[#e3f1df]', 'text-[#24572f]', 'Được', `Cảnh mới<br>Giá ×${(sim.mult + 0.6).toFixed(1)}`)}
-        ${card('bg-[#fbe3dc]', 'text-[#8a2a1a]', 'Mất', 'Tiền, ô, nâng cấp, sao')}
-        ${card('bg-[#f3e2c6]', 'text-[#3a2018]', 'Giữ', 'Tên, mã, thành tích')}
-      </div>
-      <div class="mt-3 h-3 rounded-full bg-[#ecd9bc] overflow-hidden" role="progressbar" aria-label="Tiến độ mở chi nhánh" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(goal, sim.earnedHere)}"><div class="h-full bg-[#2f8a45]" style="width:${Math.min(100, sim.earnedHere / goal * 100)}%"></div></div>
-      <p class="mt-1 flex items-center gap-1 text-sm text-[#7a5f4c] tabular-nums">${coin()}${fmt(sim.earnedHere)} / ${fmt(goal)}</p>
-      <button data-act="branch" ${ok ? '' : 'disabled'} class="${BTN} mt-3 bg-brand text-white disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]">${ok ? 'Mở chi nhánh mới' : 'Chưa đủ'}</button>`;
+    body = branchBody(sim);
   } else {
     let rows = UPGRADES.filter((u) => u.tab === tab).map((u) => {
       const l = sim.lv(u.id); const c = sim.upCost(u.id); const lock = sim.upLocked(u.id);
@@ -135,15 +126,32 @@ function showUpgrades() {
       ? row(d.id, esc(d.name), `${sim.sidePrice(d.id)} xu/phần`, '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>')
       : row(d.id, esc(d.name) + ' <span class="ml-1 rounded-full bg-brand px-2 py-0.5 text-[10px] text-white align-middle">MỚI</span>', `${Math.round(d.price * sim.mult)} xu/phần`, sim.dishLocked(d.id) ? lockNote(sim.dishLocked(d.id)) : buyBtn(`data-dish="${d.id}"`, d.cost, d.name))));
     body = `<ul>${rows.join('')}</ul>`;
+    if (tab === 'kitchen') body += forkBox(sim);
   }
-  const adv = advice(); const n = sim.shopNext; const goalN = n ? SHOP_LV[sim.shopLv] - SHOP_LV[sim.shopLv - 1] : 1; const done = n ? goalN - n : 1;
+  const adv = advice();
   openSheet('up', `Cấp ${sim.shopLv}`, `
-    ${n ? `<div class="flex items-center gap-2 text-sm font-semibold text-[#3a2018]"><div class="flex-1 h-2.5 rounded-full bg-[#ecd9bc] overflow-hidden" role="progressbar" aria-label="Lên cấp tiệm" aria-valuemin="0" aria-valuemax="${goalN}" aria-valuenow="${done}"><div class="h-full bg-brand" style="width:${done / goalN * 100}%"></div></div>còn ${n} ô</div>` : ''}
+    ${levelBox(sim)}
     ${adv ? `<button data-tab="${adv[0]}" class="mt-2 w-full flex items-center gap-2 rounded-xl bg-[#f3e2c6] px-3 py-1.5 text-sm font-semibold text-[#3a2018]">${icon(adv[0], 'w-6 h-6')}${adv[1]}</button>` : ''}
     <div role="tablist" class="mt-3 -mx-5 px-5 flex gap-2 overflow-x-auto pb-1">${tabs}</div>
     <div class="mt-1">${body}</div>`);
 }
 $('btnUp').onclick = () => { unlockSound(); showUpgrades(); };
+function showQuests() { openSheet('quest', 'Nhiệm vụ', questSheet(sim)); }
+$('btnQuest').onclick = () => { unlockSound(); showQuests(); };
+// Tiệm vừa lên cấp 2/3/4 mà chưa chọn chuyên môn → hiện bảng chọn (đóng thì 20 giây sau hỏi lại)
+let forkSnooze = 0;
+function checkFork() {
+  const l = sim.forkPending;
+  if (l && !sheetKind && performance.now() > forkSnooze) openSheet('fork', 'Chọn chuyên môn', forkSheet(sim, l));
+}
+// Thông báo ngắn ở giữa màn hình
+let toastQ = []; let toastT = 0;
+function toast(text) { if (toastQ.length < 4) toastQ.push(text); }
+function runToast(dt) {
+  const el = $('toast');
+  if (toastT > 0 && (toastT -= dt) <= 0) el.classList.add('hidden');
+  if (toastT <= 0 && toastQ.length) { el.textContent = toastQ.shift(); el.classList.remove('hidden'); toastT = 3; }
+}
 
 function showMenu() {
   openSheet('menu', sim.title, `
@@ -171,10 +179,17 @@ $('sheetBody').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.up) { if (sim.buyUpgrade(b.dataset.up)) { saveLocal(); showUpgrades(); } return; }
   if (b.dataset.dish) { if (sim.buyDish(b.dataset.dish)) { saveLocal(); showUpgrades(); } return; }
+  if (b.dataset.fork) {
+    const [l, v] = b.dataset.fork.split(':');
+    if (sim.chooseFork(+l, v)) { saveLocal(); if (sheetKind === 'fork') { closeSheet(); forkSnooze = 0; checkFork(); } else { const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } }
+    return;
+  }
+  if (b.dataset.meta) { if (sim.buyMeta(b.dataset.meta)) { saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.tab) { tab = b.dataset.tab; const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; return; }
   const act = b.dataset.act;
   if (act === 'close') closeSheet();
   if (act === 'branch') {
+    if (!sim.branchReady) return;
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Bấm lần nữa để chắc chắn'; return; }
     load(sim.branchSave()); closeSheet(); sync();
   }
@@ -213,11 +228,15 @@ function hud() {
   set('dot', UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }), (v) => $('upDot').classList.toggle('hidden', !v));
   set('stars', sim.stars.toFixed(1), (v) => { $('stars').textContent = v; });
   set('rush', sim.rush > 0, (v) => $('rush').classList.toggle('hidden', !v));
+  set('quest', questChip(sim), (v) => { $('questText').textContent = v; $('btnQuest').classList.toggle('hidden', !v); });
+  set('evt', eventChip(sim), (v) => { $('evt').textContent = v; $('evt').classList.toggle('hidden', !v); });
+  if (sheetKind === 'quest') set('questBody', JSON.stringify([sim.chapter, sim.contractList(), sim.ach.size]), () => { const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = questSheet(sim); $('sheetBody').scrollTop = y; });
 }
 function sounds(e) {
   if (e.type === 'move' && e.who === sim.player) play('pop', sim.player.n);
   else if (e.type === 'coin' || e.type === 'pay' || e.type === 'sale' || e.type === 'unlock' || e.type === 'upgrade') play(e.type);
-  else if (e.type === 'rush' || e.type === 'vip') play('unlock');
+  else if (e.type === 'rush' || e.type === 'vip' || e.type === 'shopUp' || e.type === 'achievement' || e.type === 'partyStart' || e.type === 'press') play('unlock');
+  else if (e.type === 'reward') play('sale');
 }
 
 let view;
@@ -229,8 +248,14 @@ function frame(now) {
   const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
   // Bảng nâng cấp mở thì tiệm vẫn chạy; các bảng khác (menu, thông báo) tạm dừng
   if (!sheetKind || sheetKind === 'up') for (let left = dt; left > 1e-4; left -= 1 / 30) sim.update(Math.min(left, 1 / 30), sheetKind ? { x: 0, z: 0 } : input());
-  for (const e of sim.events) { view.event(e); sounds(e); if (e.type === 'unlock') saveLocal(); }
+  for (const e of sim.events) {
+    view.event(e); sounds(e);
+    if (e.type === 'unlock' || e.type === 'shopUp' || e.type === 'achievement' || e.type === 'reward') saveLocal();
+    const t = toastText(e); if (t) toast(t);
+    if (e.type === 'shopUp' && sheetKind === 'up') showUpgrades();
+  }
   sim.events.length = 0;
+  checkFork(); runToast(dt);
   hud(); view.render(dt);
   requestAnimationFrame(frame);
 }

@@ -1,0 +1,151 @@
+// Giao diện phần mở rộng: nhiệm vụ, thành tích, chuyên môn hoá, điều kiện lên cấp, chi nhánh + cây kỹ năng chuỗi.
+// Chỉ dựng HTML từ trạng thái Sim; app.js lo mở bảng và bắt sự kiện bấm.
+import { ACHIEVEMENTS, FORKS, META, WEATHER, forkCost, branchName } from './sim.js';
+import { coin } from './icons.js';
+
+export const fmt = (n) => (n < 10000 ? String(n) : n < 1e6 ? (Math.floor(n / 100) / 10).toLocaleString('vi') + 'K' : (Math.floor(n / 1e4) / 100).toLocaleString('vi') + 'M');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const BTN = 'w-full rounded-xl py-3 font-semibold active:opacity-80';
+
+// Icon vẽ tay (khung 40x40), không dùng emoji
+const SVG = {
+  quest: '<rect x="8" y="5" width="24" height="31" rx="3" fill="#fff" stroke="#3a2018" stroke-width="2"/><rect x="14" y="2" width="12" height="6" rx="2" fill="#d9432f"/><path d="M13 16l3 3 5-6M13 27l3 3 5-6" stroke="#2f8a45" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 17h4M24 28h4" stroke="#3a2018" stroke-width="2" stroke-linecap="round"/>',
+  trophy: '<path d="M12 6h16v8a8 8 0 0 1-16 0z" fill="#ffc22e" stroke="#c9861a" stroke-width="2"/><path d="M12 9H7c0 5 2 8 6 8M28 9h5c0 5-2 8-6 8" stroke="#c9861a" stroke-width="2" fill="none"/><path d="M20 22v6" stroke="#c9861a" stroke-width="3"/><rect x="13" y="28" width="14" height="6" rx="2" fill="#8a5a3c"/>',
+  lockAch: '<path d="M14 18v-4a6 6 0 0 1 12 0v4" stroke="#b8a48c" stroke-width="3" fill="none"/><rect x="10" y="18" width="20" height="15" rx="3" fill="#b8a48c"/>',
+  contract: '<rect x="7" y="6" width="26" height="28" rx="3" fill="#f3e2c6" stroke="#3a2018" stroke-width="2"/><path d="M12 14h16M12 20h16M12 26h9" stroke="#3a2018" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="28" r="6" fill="#ffc22e" stroke="#c9861a" stroke-width="2"/>',
+  fork: '<path d="M20 34V20M20 20L10 8M20 20l10-12" stroke="#3a2018" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="10" cy="8" r="4.5" fill="#d9432f"/><circle cx="30" cy="8" r="4.5" fill="#3b82c4"/>',
+  brand: '<path d="M20 4l4.5 9.5 10.5 1.4-7.6 7.2 1.9 10.4L20 27.5l-9.3 5 1.9-10.4L5 14.9l10.5-1.4z" fill="#b4527a" stroke="#7a2f52" stroke-width="2" stroke-linejoin="round"/>',
+  star: '<path d="M20 4l4.5 9.5 10.5 1.4-7.6 7.2 1.9 10.4L20 27.5l-9.3 5 1.9-10.4L5 14.9l10.5-1.4z" fill="#ffc22e" stroke="#e09a12" stroke-width="2" stroke-linejoin="round"/>',
+  check: '<circle cx="20" cy="20" r="15" fill="#2f8a45"/><path d="M13 20l5 5 9-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+export const ic = (id, cls = 'w-10 h-10') => `<svg viewBox="0 0 40 40" class="${cls} shrink-0" aria-hidden="true">${SVG[id]}</svg>`;
+
+const num = (q, v) => (q.star ? v.toFixed(1) : fmt(Math.floor(v)));
+const bar = (cur, need, col = '#2f8a45', label = '') => `<div class="h-2 rounded-full bg-[#ecd9bc] overflow-hidden" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${Math.min(cur, need)}"><div class="h-full" style="width:${Math.min(100, cur / need * 100)}%;background:${col}"></div></div>`;
+// 1 dòng việc cần làm: ô tick + chữ + thanh tiến độ
+const taskRow = (q) => `<li class="flex items-center gap-2 py-1.5">
+  ${q.ok ? ic('check', 'w-6 h-6') : '<span class="w-6 h-6 shrink-0 rounded-full border-2 border-[#d8c09c]"></span>'}
+  <div class="flex-1 min-w-0"><div class="flex justify-between gap-2 text-sm font-semibold ${q.ok ? 'text-[#2f7a3f]' : 'text-[#3a2018]'}"><span>${esc(q.text)}</span><span class="tabular-nums shrink-0">${num(q, q.cur)}/${num(q, q.need)}</span></div>${q.ok ? '' : bar(q.cur, q.need, '#d9432f', q.text)}</div></li>`;
+
+// Ô điều kiện lên cấp tiệm ở đầu bảng nâng cấp
+export function levelBox(sim) {
+  const req = sim.shopReq();
+  if (!req) return `<p class="text-sm font-semibold text-[#2f7a3f]">Tiệm đã cấp cao nhất</p>`;
+  return `<div class="rounded-xl bg-[#f3e2c6] px-3 py-1"><p class="pt-1 text-xs font-bold uppercase text-[#8a6a55]">Lên cấp ${sim.shopLv + 1} khi đủ cả 3</p><ul>${req.map(taskRow).join('')}</ul></div>`;
+}
+
+// Chuyên môn hoá: các mốc đã mở và lựa chọn hiện tại (đổi lại tốn xu)
+export function forkBox(sim) {
+  const rows = [2, 3, 4].filter((l) => sim.shopLv >= l).map((l) => {
+    const F = FORKS[l]; const v = sim.fork(l); const c = Math.round(forkCost(l) * sim.mult);
+    const opt = (k) => {
+      const on = v === k;
+      return `<button data-fork="${l}:${k}" ${on ? 'aria-pressed="true"' : ''} ${v && !on && sim.money < c ? 'disabled' : ''} class="flex-1 rounded-xl p-2 text-left ${on ? 'bg-[#2f8a45] text-white' : 'bg-white text-[#3a2018] border border-[#e6d5bd]'} disabled:opacity-50">
+        <p class="text-sm font-bold">${esc(F[k][0])}</p><p class="text-xs ${on ? 'text-white/90' : 'text-[#7a5f4c]'}">${esc(F[k][1])}</p>${v && !on ? `<p class="mt-1 flex items-center gap-1 text-xs font-bold">Đổi: ${coin()}${fmt(c)}</p>` : ''}</button>`;
+    };
+    return `<div class="mt-2"><p class="text-xs font-bold uppercase text-[#8a6a55]">Cấp ${l} · ${esc(F.name)}${v ? '' : ' · chưa chọn'}</p><div class="mt-1 flex gap-2">${opt('A')}${opt('B')}</div></div>`;
+  });
+  return rows.length ? `<div class="mt-3 flex items-center gap-2">${ic('fork', 'w-7 h-7')}<p class="font-bold text-[#3a2018]">Chuyên môn hoá</p></div>${rows.join('')}` : '';
+}
+
+// Bảng chọn chuyên môn hiện ra khi tiệm vừa lên cấp 2, 3, 4
+export function forkSheet(sim, l) {
+  const F = FORKS[l];
+  const opt = (k, col) => `<button data-fork="${l}:${k}" class="w-full rounded-2xl p-4 text-left text-white active:opacity-80" style="background:${col}">
+    <p class="text-lg font-extrabold">${esc(F[k][0])}</p><p class="text-sm text-white/90">${esc(F[k][1])}</p></button>`;
+  return `<p class="text-[#3a2018]">Tiệm đã tới cấp ${l}! Chọn 1 hướng phát triển cho <b>${esc(F.name)}</b>. Sau này đổi lại được, tốn ${fmt(Math.round(forkCost(l) * sim.mult))} xu.</p>
+    <div class="mt-3 grid gap-2">${opt('A', '#c9673e')}${opt('B', '#3b82c4')}</div>`;
+}
+
+// Bảng nhiệm vụ: chương, hợp đồng, thành tích
+export function questSheet(sim) {
+  const c = sim.chapter;
+  const chap = c ? `<div class="rounded-xl bg-[#f3e2c6] p-3">
+      <div class="flex items-center gap-2">${ic('quest', 'w-8 h-8')}<p class="flex-1 font-bold text-[#3a2018]">Chương ${c.i + 1}</p><span class="flex items-center gap-1 text-sm font-bold text-[#3a2018]">${coin()}${fmt(c.r)}</span></div>
+      <ul class="mt-1">${c.tasks.map(taskRow).join('')}</ul></div>`
+    : `<p class="rounded-xl bg-[#e3f1df] p-3 font-semibold text-[#24572f]">Đã xong mọi chương ở chi nhánh này</p>`;
+  const cts = sim.contractList();
+  const contracts = cts.length ? cts.map((q) => `<li class="flex items-center gap-3 py-2 border-b border-[#ecd9bc] last:border-0">${ic('contract', 'w-8 h-8')}
+      <div class="flex-1 min-w-0"><div class="flex justify-between gap-2 text-sm font-semibold text-[#3a2018]"><span>${esc(q.text)}</span><span class="tabular-nums">${q.cur}/${q.need}</span></div>${bar(q.cur, q.need, '#2f8a45', q.text)}</div>
+      <span class="flex items-center gap-1 text-sm font-bold text-[#3a2018]">${coin()}${fmt(q.r)}</span></li>`).join('')
+    : '<li class="py-2 text-sm text-[#7a5f4c]">Xong phần hướng dẫn sẽ có hợp đồng</li>';
+  const ach = ACHIEVEMENTS.map((a) => {
+    const done = sim.hasAch(a.id); const v = sim.achProgress(a);
+    return `<li class="flex items-center gap-3 py-2 border-b border-[#ecd9bc] last:border-0">${ic(done ? 'trophy' : 'lockAch', 'w-9 h-9')}
+      <div class="flex-1 min-w-0"><p class="font-bold leading-tight ${done ? 'text-[#3a2018]' : 'text-[#7a5f4c]'}">${esc(a.name)}</p>
+      <p class="text-xs text-[#7a5f4c]">${esc(a.desc || stat(a))}: <b class="${done ? 'text-[#2f7a3f]' : ''}">${esc(a.buff)}</b></p>
+      ${done ? '' : `<div class="mt-1 flex items-center gap-2">${bar(v, a.n, '#ffc22e', a.name).replace('class="h-2', 'class="flex-1 h-2')}<span class="text-xs tabular-nums text-[#7a5f4c]">${a.k === 'star5' ? Math.floor(v / 60) + "'" + String(Math.floor(v % 60)).padStart(2, '0') : fmt(v)}/${a.k === 'star5' ? "5'00" : fmt(a.n)}</span></div>`}</div></li>`;
+  }).join('');
+  return `${chap}
+    <p class="mt-4 font-bold text-[#3a2018]">Hợp đồng ngắn hạn</p><p class="text-xs text-[#7a5f4c]">Xong là tự nhận xu và đổi hợp đồng mới</p><ul>${contracts}</ul>
+    <p class="mt-4 font-bold text-[#3a2018]">Thành tích <span class="text-sm font-semibold text-[#7a5f4c]">${sim.ach.size}/${ACHIEVEMENTS.length} · giữ qua mọi chi nhánh</span></p><ul>${ach}</ul>`;
+}
+const stat = (a) => ({ made: `Nướng ${a.n} bánh`, fast: `Giao ${a.n} đơn trong 40 giây`, milled: `Xay ${a.n} bao bột`, cleaned: `Dọn ${a.n} chỗ ngồi`, side: `Bán ${a.n} món phụ` })[a.k] || '';
+
+// Tab Chi nhánh: điều kiện, tổng kết, điểm thương hiệu và cây kỹ năng chuỗi
+export function branchBody(sim) {
+  const goal = sim.branchGoal; const ok = sim.branchReady; const m2 = (sim.mult + 0.6).toFixed(1);
+  const st = Math.floor(sim.stars * 10) / 10;
+  const req = [
+    { text: `Thu ${fmt(goal)} xu ở chi nhánh này`, cur: Math.min(goal, sim.earnedHere), need: goal, ok: sim.earnedHere >= goal },
+    { text: `Đạt ${sim.branchStars.toFixed(1)} sao`, cur: st, need: sim.branchStars, ok: st >= sim.branchStars, star: true },
+  ];
+  const card = (bg, fg, title, items) => `<div class="rounded-xl ${bg} p-3 ${fg}"><p class="font-bold">${title}</p><p class="text-sm">${items}</p></div>`;
+  const meta = META.map((m) => {
+    const l = sim.metaLv(m.id); const c = sim.metaCost(m.id); const lock = sim.metaLocked(m.id);
+    const right = c == null ? '<span class="w-20 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>'
+      : lock ? `<span class="w-20 shrink-0 text-center text-xs font-semibold text-[#8a6a55]">Sau ${lock} chi nhánh</span>`
+        : `<button data-meta="${m.id}" ${sim.points < c ? 'disabled' : ''} class="w-20 h-11 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-[#b4527a] text-white font-bold disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(m.name)}, ${c} điểm">${ic('brand', 'w-4 h-4')}${c}</button>`;
+    return `<li class="flex items-center gap-3 py-2 border-b border-[#ecd9bc] last:border-0"><div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018] leading-tight">${esc(m.name)} ${m.max > 1 ? `<span class="text-xs text-[#7a5f4c]">${l}/${m.max}</span>` : ''}</p>
+      <p class="text-sm text-[#7a5f4c]">${esc(m.show(l))}${c == null ? '' : ` → <b class="text-[#2f7a3f]">${esc(m.show(l + 1))}</b>`}</p></div>${right}</li>`;
+  }).join('');
+  const chain = sim.chainRate > 0 ? `<p class="mt-1 text-sm text-[#7a5f4c]">Chi nhánh cũ đang gửi về ~${fmt(Math.round(sim.chainRate * 60))} xu/phút</p>` : '';
+  return `<div class="flex items-center gap-3">${ic('brand', 'w-12 h-12')}<div><p class="font-bold text-[#3a2018]">${esc(branchName(sim.branch))} → ${esc(branchName(sim.branch + 1))}</p><p class="text-sm text-[#7a5f4c]">Chơi lại từ đầu, giá ×${m2}</p></div></div>
+    <div class="mt-3 grid grid-cols-3 gap-2">
+      ${card('bg-[#e3f1df]', 'text-[#24572f]', 'Được', `Cảnh mới, giá ×${m2}, <b>+${sim.brandGain}</b> điểm thương hiệu`)}
+      ${card('bg-[#fbe3dc]', 'text-[#8a2a1a]', 'Mất', 'Tiền, ô, nâng cấp, sao, chuyên môn')}
+      ${card('bg-[#f3e2c6]', 'text-[#3a2018]', 'Giữ', 'Tên, mã, thành tích, cây kỹ năng')}
+    </div>
+    <ul class="mt-2">${req.map(taskRow).join('')}</ul>
+    <div class="mt-2 rounded-xl bg-[#fff1f6] p-3 text-sm text-[#3a2018]"><p class="font-bold">Tổng kết chi nhánh này</p>
+      <p>Thu ${fmt(sim.earnedHere)} xu · ${sim.stars.toFixed(1)} sao · bán ${fmt(sim.bs.sold)} bánh · giao ${fmt(sim.bs.deliv)} đơn</p>
+      <p class="mt-1 flex items-center gap-1 font-bold text-[#7a2f52]">${ic('brand', 'w-5 h-5')}Sẽ nhận ${sim.brandGain} Điểm Thương Hiệu</p></div>
+    <button data-act="branch" ${ok ? '' : 'disabled'} class="${BTN} mt-3 bg-brand text-white disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]">${ok ? 'Mở chi nhánh mới' : 'Chưa đủ điều kiện'}</button>
+    <div class="mt-5 flex items-center gap-2">${ic('brand', 'w-7 h-7')}<p class="flex-1 font-bold text-[#3a2018]">Cây kỹ năng chuỗi</p><span class="font-bold text-[#7a2f52] tabular-nums">${sim.points} điểm</span></div>
+    <p class="text-xs text-[#7a5f4c]">Mua bằng Điểm Thương Hiệu, giữ mãi qua mọi chi nhánh</p>${chain}
+    <ul>${meta}</ul>`;
+}
+
+// Chip mục tiêu chính trên HUD
+export function questChip(sim) {
+  if (sim.tut < 7) return '';
+  const f = sim.questFocus;
+  if (f) return `Chương ${f.ch} · ${f.text} ${num(f, f.cur)}/${num(f, f.need)}`;
+  const c = sim.contractList()[0];
+  return c ? `Hợp đồng · ${c.text} ${c.cur}/${c.need}` : '';
+}
+// Chip sự kiện (thời tiết, lên báo)
+export function eventChip(sim) {
+  const out = [];
+  if (sim.press > 0) out.push(`Lên báo: khách +50%, boa +30% · ${Math.ceil(sim.press)}s`);
+  if (sim.weather === 'sun') out.push('Nắng: khách +25%');
+  if (sim.weather === 'rain') out.push('Mưa: ít khách ngồi, đơn giao ×2, ship +30%');
+  return out.join('\n');
+}
+// Thông báo ngắn cho sự kiện từ Sim (null = không báo)
+export function toastText(e) {
+  switch (e.type) {
+    case 'reward': return `${e.what}: +${fmt(e.v)} xu`;
+    case 'achievement': return `Thành tích mới: ${e.name} (${e.buff})`;
+    case 'shopUp': return `Tiệm lên cấp ${e.lv}!`;
+    case 'partyWarn': return e.bus ? 'Đoàn khách du lịch sắp tới sau 15 giây! Làm sẵn bánh' : 'Sắp có đơn tiệc lớn sau 15 giây! Làm sẵn bánh';
+    case 'partyStart': return e.bus ? 'Đoàn khách du lịch tới! Bán kịp trong 90 giây để được x2,5' : 'Đơn tiệc lớn! Giao kịp trong 90 giây để được x2,5';
+    case 'partyFail': return e.bus ? 'Không kịp phục vụ đoàn khách, mất thưởng' : 'Đơn tiệc trễ giờ, mất thưởng';
+    case 'critic': return 'Nhà phê bình ẩm thực vừa tới! Bàn sạch, bán nhanh, có món phụ';
+    case 'press': return 'Nhà phê bình khen! Lên báo địa phương: khách +50%, boa +30% trong 60 giây';
+    case 'criticBad': return 'Nhà phê bình không hài lòng lắm';
+    case 'fault': return `${e.name}! Chạy tới vòng tròn để sửa`;
+    case 'weather': return e.w === 'normal' ? 'Trời đẹp trở lại' : WEATHER[e.w];
+    default: return null;
+  }
+}

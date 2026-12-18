@@ -8,6 +8,7 @@ const src = readFileSync(new URL('../public/sim.js', import.meta.url), 'utf8');
 const { Sim, PADS, UPGRADES, DISHES, newSave } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
 
 const MIN = +(process.argv[2] || 40);
+const FORK_PICK = process.argv[3] || null; // A / B: luôn chọn hướng này khi tới mốc chuyên môn
 const DT = 1 / 30;
 const sim = new Sim(newSave());
 const p = sim.player;
@@ -48,15 +49,17 @@ for (let t = 0; t < MIN * 60; t += DT) {
   const inp = { x: 0, z: 0 };
   if (path && path.length) {
     const [x, z] = path[0]; const d = Math.hypot(x - p.x, z - p.z);
-    if (d < 0.25) { path.shift(); if (!path.length) dwell = 1.2; } else { inp.x = (x - p.x) / d; inp.z = (z - p.z) / d; }
+    if (d < 0.15) { path.shift(); if (!path.length) dwell = 1.2; } else { inp.x = (x - p.x) / d; inp.z = (z - p.z) / d; }
     sim._stuck = (sim._stuck || 0) + DT; if (sim._stuck > 12) { path = []; goal = null; sim._stuck = 0; }
     if (!path.length) sim._stuck = 0;
   }
   sim.update(DT, inp);
   if (sim.inZone(p, sim.bin) && p.item && p.item !== 'trash') p.still = 2; // bỏ đồ thừa
   for (const d of DISHES) if (!sim.has(d.id) && sim.money > d.cost * 1.5) sim.buyDish(d.id);
+  if (sim.forkPending) sim.chooseFork(sim.forkPending, FORK_PICK || (Math.random() < 0.5 ? 'A' : 'B'));
   // Mua nâng cấp khi dư tiền
   for (const u of UPGRADES) { const c = sim.upCost(u.id); const pads = sim.openPads(); if (c && sim.money > c && (!pads.length || c < Math.min(...pads.map((q) => q.cost)) * 0.6)) sim.buyUpgrade(u.id); }
+  for (const e of sim.events) if (e.type === 'shopUp' || e.type === 'partyWin' || e.type === 'partyFail' || e.type === 'press' || e.type === 'achievement') log.push(`${(t / 60).toFixed(1).padStart(5)}' ** ${e.type} ${e.lv || e.name || ''} ★${sim.stars.toFixed(2)}`);
   for (const e of sim.events) if (e.type === 'unlock') { log.push(`${(t / 60).toFixed(1).padStart(5)}' ${e.id.padEnd(10)} +${((t - last) / 60).toFixed(1)}'  rate ${sim.rate.toFixed(1)}/s`); last = t; }
   sim.events.length = 0;
   if (sim.served !== lastServed) { lastServed = sim.served; lastServeT = t; }
@@ -68,8 +71,11 @@ for (let t = 0; t < MIN * 60; t += DT) {
 }
 wall = performance.now() - wall;
 console.log(log.join('\n'));
-console.log({ served: sim.served, earned: sim.earned, money: sim.money, up: sim.up, rate: sim.rate, maxGapGiay: +maxGap.toFixed(1), msMoiPhutChoi: Math.round(wall / MIN) });
+console.log({ shopLv: sim.shopLv, stars: +sim.stars.toFixed(2), chapter: sim.quest.ch, bs: sim.bs, branchReady: sim.branchReady, brandGain: sim.brandGain, served: sim.served, earned: sim.earned, money: sim.money, up: sim.up, rate: sim.rate, maxGapGiay: +maxGap.toFixed(1), msMoiPhutChoi: Math.round(wall / MIN) });
 
+// Bản lưu phải vừa giới hạn 4000 ký tự của Firestore (firestore.rules)
+const size = JSON.stringify(sim.toSave()).length; console.log('bản lưu', size, 'ký tự');
+assert(size < 3500, 'bản lưu quá lớn: ' + size);
 // Lưu / nạp lại
 const back = new Sim(JSON.parse(JSON.stringify(sim.toSave(1e12))), 1e12 + 3600e3);
 assert.deepEqual([...back.unlocked], [...sim.unlocked]);
