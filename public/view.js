@@ -316,9 +316,6 @@ export class View {
     } else if (m === 2) { // bãi biển: cầu tàu, ghế dài + dù
       put(M.dock(14), 4, -17); this.yachtMesh = put(M.yacht(), -20, -30); this.yachtMesh.visible = false;
       [[-6, 17, 0xff6b8a], [-2, 17.5, 0x2f8fc4], [2, 17, 0xffc22e], [8, 17.5, 0xff6b8a], [-24, 12, 0x2f8fc4]].forEach(([x, z, c]) => put(M.lounger(c), x, z, Math.PI));
-    } else if (m === 3) { // phố đêm: biển neon
-      [[-6, 0xff5fa2], [1, 0x2fd0c8], [8, 0xffe14d]].forEach(([x, c]) => { const n = put(M.neon(3, c), x, -9.1); n.position.y = 3.9; });
-      [[12.3, -3, 0xff5fa2], [12.3, 5, 0x2fd0c8]].forEach(([x, z, c]) => { const n = put(M.neon(2.4, c), x, z, Math.PI / 2); n.position.y = 2.4; });
     } else if (m === 4) { // đồi thông: lều cắm trại + lửa trại
       [[-26, 13, 0xd9432f], [-22.5, 15, 0x2f8a45], [-7, 18, 0xf2a93b]].forEach(([x, z, c], i) => put(M.tent(c), x, z, i));
       const f = put(M.campfire(), -24, 17); this.fires.push(f.userData.fire);
@@ -376,6 +373,11 @@ export class View {
     // Bồn hoa
     [[12.6, -6, Math.PI / 2], [12.6, -2.5, Math.PI / 2], [12.6, 6.2, Math.PI / 2], [12.6, 9.6, Math.PI / 2], [-6, 14.6, 0], [6, 14.6, 0]].slice(0, lv('flowers') * 2).forEach(([x, z, r]) => add(M.flowerBed(3), x, z, r));
     // Đèn đường
+    // Phố đêm: 1 biển neon sẵn, mỗi cấp Đèn neon thêm biển
+    if (sim.map === 3) {
+      [[1, -9.1, 0x2fd0c8, 3, 3.9, 0], [12.3, -3, 0xff5fa2, 2.4, 2.4, 1], [-6, -9.1, 0xff5fa2, 3, 3.9, 0], [12.3, 5, 0xffe14d, 2.4, 2.4, 1], [8, -9.1, 0xffe14d, 3, 3.9, 0], [12.3, 1, 0x2fd0c8, 2.4, 2.4, 1]]
+        .slice(0, 1 + lv('neon') * 2 - (lv('neon') ? 1 : 0)).forEach(([x, z, c, w, y, r]) => { add(M.neon(w, c), x, z, r ? Math.PI / 2 : 0).position.y = y; });
+    }
     [[19.4, -7], [19.4, 0], [12.8, -0.6], [19.4, 7], [19.4, 13], [12.8, -8.8]].slice(0, lv('lights') * 2).forEach(([x, z]) => add(M.streetLamp(), x, z, x > 16 ? Math.PI : 0));
     // Người phát tờ rơi
     [[19.9, -2.7], [19.9, 9.8], [19.9, -6.4], [19.9, 11.6]].slice(0, lv('flyer')).forEach(([x, z], i) => {
@@ -424,7 +426,7 @@ export class View {
     else if (e.type === 'upgrade') {
       if (e.id === 'paint') this.paintWalls();
       else if (e.id === 'lot') this.buildLot();
-      else if (['lamp', 'plants', 'music', 'sign', 'flowers', 'lights', 'flyer'].includes(e.id)) this.buildDecor();
+      else if (['lamp', 'plants', 'music', 'sign', 'flowers', 'lights', 'flyer', 'neon'].includes(e.id)) this.buildDecor();
     } else if (e.type === 'crop') { const f = this.sim.fields.find((q) => q.id === e.id); if (f) this.pops.push({ o: this.drawField(f), t: 0 }); }
     else if (e.type === 'crate') this.floatText('-' + e.v, 40, TRUCK.x, 2.4, TRUCK.stopZ - 1.5);
     else if (e.type === 'import' && this.sim.rack) this.floatText('-' + e.v, 40, this.sim.rack.box[0], 2.6, this.sim.rack.box[1]);

@@ -1,7 +1,7 @@
 # Nhiệm vụ và thành tích
 
 - **6 chương nhiệm vụ**: mỗi chương 3 việc, làm xong nhận gói xu (150 → 9.000 xu). Ví dụ: bán 20 bánh, đạt 3 sao, giao 6 đơn, phục vụ kịp đoàn khách, làm nhà phê bình vui.
-- **Hợp đồng ngắn hạn**: luôn có 2 hợp đồng, xong thì tự đổi cái khác. Ví dụ: bán 40 bánh, dọn 15 chỗ ngồi.
+- **Hợp đồng ngắn hạn**: luôn có 2 hợp đồng, xong thì tự đổi cái khác. Ví dụ: bán 40 bánh, dọn 15 chỗ ngồi, bán 25 pizza xúc xích (khi menu có từ 2 loại bánh).
 - **6 thành tích vĩnh viễn**, mỗi cái kèm một buff nhỏ giữ mãi:
   - Đầu bếp chăm chỉ: +3% tốc độ làm việc của người chơi.
   - Vua giao hàng: +5% tốc độ xe giao.
