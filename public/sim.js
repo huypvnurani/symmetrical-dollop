@@ -195,8 +195,12 @@ const RIDES = {
     at: () => [38.2 + Math.random() * 0.6, AIRPORT.z + (Math.random() - 0.5) * 2.4] },
 };
 // Cấp tiệm: mở càng nhiều ô/món thì tiệm càng lên cấp; nâng cấp cao phải chờ tiệm đủ cấp
-export const SHOP_LV = [0, 3, 7, 11, 16, 22]; // cần mở bao nhiêu ô/món để lên cấp 1…6
-export const shopNeed = (max, k) => Math.min(SHOP_LV.length, 1 + Math.floor((k - 1) * SHOP_LV.length / max));
+export const SHOP_LV = [0, 3, 7, 11, 16, 22, 28, 34, 40, 46]; // cần mở bao nhiêu ô/món để lên cấp 1…10 (cấp 7–10 thêm từ 12/2026)
+// Cấp tiệm cần cho cấp nâng cấp thứ k. Các cấp nâng cấp có từ trước (k ≤ max0, hoặc ≤ max nếu chưa mở rộng) giữ nguyên
+// đường cũ chia theo 6 cấp tiệm để bản lưu cũ không bị khoá lại; cấp nâng cấp mới thêm (k > max0) rải đều vào cấp tiệm 7–10.
+const OLD_TOP = 6;
+export const shopNeed = (max, k, max0 = max) => (k > max0 ? Math.min(SHOP_LV.length, OLD_TOP + 1 + Math.floor((k - max0 - 1) * (SHOP_LV.length - OLD_TOP) / (max - max0)))
+  : Math.min(OLD_TOP, 1 + Math.floor((k - 1) * OLD_TOP / max0)));
 // Lên cấp tiệm phải đủ cùng lúc: số ô/món đã mở, số sao, và 1 mục tiêu phụ (đếm trong chi nhánh này).
 // SHOP_REQ[l] = điều kiện để lên từ cấp l lên l+1.
 export const SHOP_REQ = [null,
@@ -205,6 +209,11 @@ export const SHOP_REQ = [null,
   { stars: 3.5, k: 'side', n: 12 },
   { stars: 4.0, k: 'deliv', n: 8, k2: 'earned', n2: 12000 },
   { stars: 4.5, k: 'vip', n: 15 },
+  // Cấp 7–10: con số tạm, sẽ chỉnh khi cân bằng bằng simtest
+  { stars: 4.6, k: 'critic', n: 2, k2: 'earned', n2: 60000 },
+  { stars: 4.7, k: 'party', n: 4, k2: 'earned', n2: 110000 },
+  { stars: 4.7, k: 'fast', n: 30, k2: 'earned', n2: 180000 },
+  { stars: 4.8, k: 'vip', n: 60, k2: 'earned', n2: 260000 },
 ];
 // Bộ đếm theo chi nhánh (bs) và trọn đời (life); dùng cho cấp tiệm, nhiệm vụ, thành tích
 export const STAT_NAME = {
@@ -625,7 +634,7 @@ export class Sim {
     const u = UP[id]; const k = this.lv(id) + 1;
     const n = id === 'price' ? RECIPE_NEED[tierOf(k)] : id === 'mixer' && k > MIX_CAP ? 'mill' : u.need;
     if (n && !this.has(n)) return n;
-    const lvNeed = id === 'sideAuto' ? 3 : shopNeed(u.max, k);
+    const lvNeed = id === 'sideAuto' ? 3 : shopNeed(u.max, k, u.max0);
     return k <= u.max && this.shopLv < lvNeed ? 'shop:' + lvNeed : null;
   }
   // Món riêng bản đồ thế chỗ món thường; tiệm cũ đã có món ở chỗ đó thì giữ món cũ
@@ -739,10 +748,10 @@ export class Sim {
     const n = Math.round(t.n * (1 + 0.25 * (this.shopLv - 1)));
     this.contracts.push({ k: t.k, n, base: this.statOf(t.k), r: Math.round(n * this.price * (t.k === 'sold' || t.k === 'made' ? 0.6 : t.k.startsWith('sku') ? 0.9 : 2.5) * (this.hasAch('deal') ? 1.1 : 1) * (this.weekIs('deal') ? 1.25 : 1) / 5) * 5 + 20 });
   }
-  // Cuối chi nhánh: tiệm từ cấp 5, hoặc đã mở từ 80% số ô của bản đồ này
+  // Cuối chi nhánh: tiệm từ cấp 9, hoặc đã mở từ 80% số ô của bản đồ này
   get lateGame() {
     if (this.tut < 7) return false;
-    if (this.shopLv >= 5) return true;
+    if (this.shopLv >= 9) return true;
     const pads = PADS.filter((p) => inMap(p, this.map));
     return pads.filter((p) => this.has(p.id)).length >= 0.8 * pads.length;
   }

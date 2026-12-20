@@ -15,7 +15,7 @@ Người chơi đứng lên ô để trả tiền dần, đủ tiền thì mở.
 | Phương tiện chở khách | Trạm xe buýt (4 · 1.800), Ga tàu điện (5 · 4.500), Sân bay (6 · 12.000) |
 | Riêng bản đồ Đồi thông | Lò sưởi (1 · 150) |
 
-## 2.2 Cấp tiệm (1 → 6)
+## 2.2 Cấp tiệm (1 → 10)
 
 Muốn lên cấp phải đủ **cùng lúc** 3 điều kiện: số ô/món đã mở, số sao, và một mục tiêu phụ.
 
@@ -26,6 +26,12 @@ Muốn lên cấp phải đủ **cùng lúc** 3 điều kiện: số ô/món đ�
 | 3 → 4 | 3,5 | Bán 12 món phụ |
 | 4 → 5 | 4,0 | Giao 8 đơn + thu 12.000 xu ở chi nhánh này |
 | 5 → 6 | 4,5 | Phục vụ 15 khách VIP |
+| 6 → 7 | 4,6 | Làm 2 nhà phê bình hài lòng + thu 60.000 xu (tạm) |
+| 7 → 8 | 4,7 | Phục vụ kịp 4 đoàn khách + thu 110.000 xu (tạm) |
+| 8 → 9 | 4,7 | Giao 30 đơn trong 40 giây + thu 180.000 xu (tạm) |
+| 9 → 10 | 4,8 | Phục vụ 60 khách VIP + thu 260.000 xu (tạm) |
+
+Số ô/món cần: 3 / 7 / 11 / 16 / 22 / 28 / 34 / 40 / 46 cho cấp 2 → 10. Cấp 7–10 đang mở rộng, xem [12-mo-rong-10-cap.md](12-mo-rong-10-cap.md).
 
 Màn hình luôn hiện một dòng **mục tiêu kế tiếp** (còn thiếu gì, cần bao nhiêu xu để mở gì).
 
