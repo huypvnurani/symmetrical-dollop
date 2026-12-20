@@ -242,13 +242,19 @@ const HAIRS = [0x3b2a22, 0x6b3f22, 0x1f1b1e, 0xa8652e, 0x7d7571];
 const SKINS = [0xf3bd94, 0xe3a274, 0xb97a50, 0xf7cfae];
 const pick = (a, s) => a[Math.floor(s * 997) % a.length];
 const OUTFIT = { shipper: C.red, waiter: 0x2b2b33, farmer: 0x6f8f3a, guard: 0x2f5d9c, mascot: C.red, stocker: 0x3f6fa8 };
+// Đồng phục người trên xe ưu tiên (person(..., vip = 'police' | 'fire' | 'medic'))
+const UNIFORM = {
+  police: { shirt: 0x2f4f8f, pants: 0x1f2f55, hat: (b) => b.cyl(0.3, 0.27, 0.14, 0x1f2f55, 0, 1.36, -0.02, 16).box(0.36, 0.04, 0.2, 0x111111, 0, 1.36, 0.22, 0, 0.02).ball(0.05, 0xffd23f, 0, 1.46, 0.25, 8) },
+  fire: { shirt: 0x3b3a36, pants: 0x3b3a36, hat: (b) => b.ball(0.32, 0xd9302b, 0, 1.27, -0.04, 14).box(0.5, 0.04, 0.5, 0xd9302b, 0, 1.25, -0.02, 0, 0.04).box(0.44, 0.08, 0.06, 0xffd23f, 0, 0.45, 0.23, 0, 0.01) },
+  medic: { shirt: 0xf4f4f0, pants: 0x3a7d6a, hat: (b) => b.cyl(0.28, 0.3, 0.1, 0xf4f4f0, 0, 1.37, -0.02, 16).box(0.18, 0.05, 0.05, 0xe2382e, 0, 0.62, 0.23, 0, 0.01).box(0.05, 0.18, 0.05, 0xe2382e, 0, 0.55, 0.23, 0, 0.01) },
+};
 export function person(kind, seed, vip) {
   // vip = true (khách VIP), 'critic' (nhà phê bình: nón nồi + kính), 'tour' (khách du lịch: mũ vàng)
-  const critic = vip === 'critic'; const tour = vip === 'tour'; if (critic || tour) vip = false;
+  const critic = vip === 'critic'; const tour = vip === 'tour'; const uni = UNIFORM[vip]; if (critic || tour || uni) vip = false;
   const g = new THREE.Group(); const cook = ['player', 'cashier', 'chef', 'runner', 'cleaner'].includes(kind);
   const skin = cook ? C.skin : pick(SKINS, seed); const hair = pick(HAIRS, seed * 3.1);
-  const shirt = vip ? 0x2a2a35 : kind === 'player' ? C.white : cook ? C.teal : OUTFIT[kind] || pick(SHIRTS, seed * 1.7);
-  const pants = cook || vip ? C.dark : kind === 'farmer' ? 0x5a6fa0 : pick([0x3d4b63, 0x6b5848, 0x2f3a3f], seed * 2.3);
+  const shirt = uni ? uni.shirt : vip ? 0x2a2a35 : kind === 'player' ? C.white : cook ? C.teal : OUTFIT[kind] || pick(SHIRTS, seed * 1.7);
+  const pants = uni ? uni.pants : cook || vip ? C.dark : kind === 'farmer' ? 0x5a6fa0 : pick([0x3d4b63, 0x6b5848, 0x2f3a3f], seed * 2.3);
   const staff = cook;
   const b = new Build();
   b.cyl(0.21, 0.29, 0.5, shirt, 0, 0.34, 0, 14).ball(0.215, shirt, 0, 0.83, 0);
@@ -265,6 +271,7 @@ export function person(kind, seed, vip) {
     if (seed > 0.5 && kind === 'customer') b.ball(0.13, hair, 0, 1.36, -0.24); // búi tóc
     if (critic) b.cyl(0.3, 0.32, 0.1, 0x7a2f52, 0, 1.4, -0.02, 16).ball(0.06, 0x7a2f52, 0, 1.5, -0.02, 8).box(0.46, 0.06, 0.04, 0x1f1b1e, 0, 1.19, 0.28, 0, 0.02).box(0.14, 0.1, 0.04, 0xbfe0f5, -0.1, 1.19, 0.3, 0, 0.03).box(0.14, 0.1, 0.04, 0xbfe0f5, 0.1, 1.19, 0.3, 0, 0.03);
     if (tour) b.ball(0.31, 0xffc22e, 0, 1.26, -0.04, 14).box(0.34, 0.04, 0.22, 0xffc22e, 0, 1.3, 0.24, 0, 0.02);
+    if (uni) uni.hat(b);
     if (vip) b.cyl(0.24, 0.24, 0.05, C.goldD, 0, 1.4, 0, 14).cyl(0.17, 0.17, 0.3, C.gold, 0, 1.42, 0, 14).box(0.08, 0.3, 0.04, C.gold, 0, 0.45, 0.25, 0, 0.02);
     if (kind === 'farmer') b.cyl(0.46, 0.5, 0.04, 0xe8c873, 0, 1.38, 0, 16).cyl(0.2, 0.24, 0.2, 0xe8c873, 0, 1.4, 0, 12);
     if (kind === 'shipper') b.ball(0.31, C.red, 0, 1.27, -0.06, 14).box(0.46, 0.05, 0.12, C.white, 0, 1.36, 0.22, 0, 0.02); // mũ bảo hiểm
@@ -618,6 +625,58 @@ export function busStop() { // mái chờ + biển xe buýt
   b.box(0.9, 0.12, 2, C.woodL, -0.05, 0.45, 0, 0, 0.03);
   b.cyl(0.05, 0.05, 2.4, C.steelD, 0.5, 0, -1.5, 8).box(0.08, 0.5, 0.5, 0x2f5d9c, 0.5, 2.1, -1.5, 0, 0.04).box(0.09, 0.3, 0.3, C.white, 0.5, 2.2, -1.5, 0, 0.02);
   return b.mesh();
+}
+// ---------- ô tô (đầu xe hướng +z, dài theo trục z) ----------
+export const CAR_COLS = [0xe2513c, 0x2f8fc4, 0xf2c14e, 0x3fae55, 0xf4f4f0, 0x55606b];
+const wheels = (b, w, zs, r = 0.3) => { for (const z of zs) for (const x of [-w, w]) b.add(new THREE.CylinderGeometry(r, r, 0.22, 12).rotateZ(Math.PI / 2), C.dark, x, r, z); };
+export function car(col = 0) {
+  const c = CAR_COLS[col % CAR_COLS.length]; const b = new Build();
+  b.box(1.2, 0.5, 2.4, c, 0, 0.22, 0, 0, 0.14).box(1.05, 0.45, 1.25, c, 0, 0.68, -0.15, 0, 0.14);
+  b.box(0.98, 0.34, 0.04, 0x7fc4e6, 0, 0.74, 0.48, 0, 0.01).box(0.04, 0.3, 1.0, 0x7fc4e6, -0.53, 0.76, -0.15, 0, 0.01).box(0.04, 0.3, 1.0, 0x7fc4e6, 0.53, 0.76, -0.15, 0, 0.01);
+  b.box(0.22, 0.1, 0.04, 0xfff6c8, -0.38, 0.45, 1.2, 0, 0.01).box(0.22, 0.1, 0.04, 0xfff6c8, 0.38, 0.45, 1.2, 0, 0.01).box(0.22, 0.1, 0.04, 0xe2382e, -0.38, 0.45, -1.2, 0, 0.01).box(0.22, 0.1, 0.04, 0xe2382e, 0.38, 0.45, -1.2, 0, 0.01);
+  wheels(b, 0.58, [-0.8, 0.8], 0.26);
+  return b.mesh();
+}
+// Đèn ưu tiên trên nóc: 2 bóng đỏ/xanh nhấp nháy (userData.lights)
+function sirens(g, y, z, cols = [0xe2382e, 0x2f6fe0]) {
+  const lights = cols.map((col, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.22), new THREE.MeshBasicMaterial({ color: col })); m.position.set(i ? 0.2 : -0.2, y, z); g.add(m); return m; });
+  g.userData.lights = lights;
+}
+export function policeCar() {
+  const g = new THREE.Group(); const b = new Build();
+  b.box(1.25, 0.5, 2.5, C.white, 0, 0.22, 0, 0, 0.14).box(1.27, 0.2, 2.52, 0x23477a, 0, 0.34, 0, 0, 0.04).box(1.08, 0.45, 1.3, C.white, 0, 0.68, -0.15, 0, 0.14);
+  b.box(1.0, 0.34, 0.04, 0x7fc4e6, 0, 0.74, 0.5, 0, 0.01).box(0.04, 0.3, 1.0, 0x7fc4e6, -0.55, 0.76, -0.15, 0, 0.01).box(0.04, 0.3, 1.0, 0x7fc4e6, 0.55, 0.76, -0.15, 0, 0.01);
+  b.box(0.6, 0.06, 0.24, C.dark, 0, 1.12, -0.15, 0, 0.02);
+  wheels(b, 0.6, [-0.82, 0.82], 0.27);
+  g.add(b.mesh()); sirens(g, 1.22, -0.15); return g;
+}
+export function ambulance() {
+  const g = new THREE.Group(); const b = new Build();
+  b.box(1.35, 1.45, 2.1, C.white, 0, 0.25, -0.45, 0, 0.12).box(1.3, 0.9, 0.95, C.white, 0, 0.25, 1.05, 0, 0.12).box(1.37, 0.16, 3.0, 0xe2382e, 0, 0.6, 0, 0, 0.03);
+  b.box(1.1, 0.4, 0.04, 0x7fc4e6, 0, 0.78, 1.52, 0, 0.01);
+  for (const x of [-0.69, 0.69]) b.box(0.04, 0.5, 0.14, 0xe2382e, x, 1.0, -0.45, 0, 0.005).box(0.04, 0.14, 0.5, 0xe2382e, x, 1.18, -0.45, 0, 0.005);
+  b.box(0.5, 0.04, 0.14, 0xe2382e, 0, 1.7, -0.45, 0, 0.005).box(0.14, 0.04, 0.5, 0xe2382e, 0, 1.7, -0.45, 0, 0.005);
+  wheels(b, 0.62, [-1.0, 0.95], 0.3);
+  g.add(b.mesh()); sirens(g, 1.78, 0.45, [0xe2382e, 0xe2382e]); return g;
+}
+export function fireTruck() {
+  const g = new THREE.Group(); const b = new Build();
+  b.box(1.45, 1.1, 3.4, 0xd9302b, 0, 0.3, -0.25, 0, 0.12).box(1.45, 1.35, 1.0, 0xd9302b, 0, 0.3, 1.65, 0, 0.12);
+  b.box(1.2, 0.45, 0.04, 0x7fc4e6, 0, 1.05, 2.16, 0, 0.01).box(1.47, 0.1, 4.42, 0xf4f4f0, 0, 0.7, 0.25, 0, 0.02);
+  b.box(0.5, 0.08, 3.2, 0xc9ccd2, 0, 1.45, -0.4, 0, 0.02);
+  for (let z = -1.8; z <= 1.1; z += 0.4) b.box(0.5, 0.05, 0.05, 0xc9ccd2, 0, 1.5, z, 0, 0.005);
+  b.cyl(0.25, 0.25, 0.6, 0xf2c14e, 0.45, 0.4, -1.5, 10);
+  wheels(b, 0.68, [-1.3, 0.1, 1.6], 0.34);
+  g.add(b.mesh()); sirens(g, 1.72, 1.65); return g;
+}
+// Nền bãi đỗ ô tô: 4 chỗ + 1 chỗ ưu tiên (chữ thập vàng), đường nội bộ phía nam
+export function carpark(xs, z, aisle) {
+  const b = new Build(); const x0 = xs[0] - 1.0; const x1 = xs[xs.length - 1] + 0.75;
+  b.box(x1 - x0 + 0.6, 0.06, aisle - z + 2.6, 0x5d6066, (x0 + x1) / 2 + 0.3, -0.1, (z + aisle) / 2 + 0.1, 0, 0.02);
+  for (const x of [...xs.map((v) => v - 0.72), xs[xs.length - 1] + 0.72]) b.box(0.08, 0.02, 2.6, C.white, x, -0.04, z, 0, 0.005);
+  b.box(0.9, 0.02, 0.18, 0xffd23f, xs[0], -0.04, z, 0, 0.005).box(0.18, 0.02, 0.9, 0xffd23f, xs[0], -0.04, z, 0, 0.005);
+  b.box(x1 - x0 + 0.3, 0.02, 0.08, 0xffd23f, (x0 + x1) / 2 + 0.2, -0.04, aisle, 0, 0.005);
+  return b.mesh(false);
 }
 export function bus() { // xe buýt chạy dọc trục z
   const b = new Build();

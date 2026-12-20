@@ -227,6 +227,8 @@ export function toastText(e) {
       return e.bus ? 'Đoàn khách du lịch tới! Bán kịp trong 90 giây để được x2,5' : 'Đơn tiệc lớn! Giao kịp trong 90 giây để được x2,5';
     case 'partyFail': return e.bus ? 'Không kịp phục vụ đoàn khách, mất thưởng' : 'Đơn tiệc trễ giờ, mất thưởng';
     case 'critic': return 'Nhà phê bình ẩm thực vừa tới! Bàn sạch, bán nhanh, có món phụ';
+    case 'squad': return `${{ police: 'Xe cảnh sát', fire: 'Xe cứu hỏa', medic: 'Xe cấp cứu' }[e.kind]} ghé mua pizza mang đi! Bán nhanh để được tiếng tốt`;
+    case 'squadOk': return `${{ police: 'Cảnh sát', fire: 'Lính cứu hỏa', medic: 'Đội cấp cứu' }[e.kind]} khen bánh ngon, tiệm thêm uy tín`;
     case 'press': return 'Nhà phê bình khen! Lên báo địa phương: khách +50%, boa +30% trong 60 giây';
     case 'criticBad': return 'Nhà phê bình không hài lòng lắm';
     case 'fault': return `${e.name}! Chạy tới vòng tròn để sửa`;
@@ -234,6 +236,7 @@ export function toastText(e) {
     case 'truckBroke': return 'Không đủ tiền trả thùng đồ lạnh, chuyến hàng quay về';
     case 'crop': return `Ruộng đổi sang ${CROPS[e.c].name.toLowerCase()}`;
     case 'unlock': return e.id === 'press' ? 'Đứng ở biển báo đầu ruộng để trồng cà chua cho máy ép sốt' : e.id === 'barn' ? 'Bò ăn cỏ hoặc lúa mì, làm ra phô mai. Trồng cỏ ở biển báo đầu ruộng' : e.id === 'coop' ? 'Gà tự đẻ trứng chậm, cho ăn lúa mì thì đẻ nhanh. Có trứng thì bán được pizza trứng bacon'
+      : e.id === 'carpark' ? 'Khách đi ô tô tới theo nhóm 2–4 người. Thỉnh thoảng có xe cảnh sát, cứu hỏa, cấp cứu ghé mua'
       : e.id === 'homes1' ? 'Có thêm đơn giao. Xe chạy tới tận cửa nhà khách, ghim đỏ trên nóc là nhà đang chờ pizza'
       : e.id === 'homes2' ? 'Khu dân cư 2 xa hơn: đơn nhiều hơn, mỗi đơn trả thêm 35%'
       : e.id === 'drone' ? 'Drone bay thẳng tới nhà khách, nhanh gấp đôi xe máy'

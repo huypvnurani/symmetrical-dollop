@@ -4,6 +4,7 @@ import * as M from './models.js';
 
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
 import { staffName } from './sim.js';
+import { CARPARK } from './sim.js';
 import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
@@ -127,7 +128,7 @@ export class View {
     this.wallMesh = null; this.paintWalls();
     put(M.fence(8.6), 11.9, -4.4, Math.PI / 2); put(M.fence(4), 11.9, 6.3, Math.PI / 2);
     put(M.plant(1.1), 11.2, 0.7); put(M.plant(1.1), 11.2, 4.4); put(M.plant(0.9), 11.2, -8.2);
-    const trees = [[35, -8, 1.5], [35, 4, 1.2], [28, 15, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-15.5, 28, 1.4], [14, 28.5, 1.2], [5.5, -14.6, 1.6], [-8, -14.6, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [22.5, -15, 1.3], [-18, -13, 1.4]];
+    const trees = [[35, -8, 1.5], [35, 4, 1.2], [28, 19, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-15.5, 28, 1.4], [14, 28.5, 1.2], [5.5, -14.6, 1.6], [-8, -14.6, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [22.5, -15, 1.3], [-18, -13, 1.4]];
     for (const [x, z, s] of trees) {
       const o = T.tree === 'palm' ? M.palm(s) : T.tree === 'pine' ? M.pine(s, T.snow) : T.tree === 'building' ? M.building(3 + s * 2, 3 + s * 3, 3, [0x6c5b8a, 0x4b6584, 0x8a5b6c][Math.round(s * 10) % 3]) : M.tree(s);
       put(o, x, z, T.tree === 'building' ? 0 : x);
@@ -141,7 +142,7 @@ export class View {
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(this.tableKind(sim.tables[0])), sim.tables[0].x, sim.tables[0].z);
     this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
-    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.blades = null; this.board = null; this.lotMesh = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null;
+    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.blades = null; this.board = null; this.lotMesh = null; this.carSlots = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null;
     this.decor = new THREE.Group(); w.add(this.decor);
     this.fieldMeshes = {}; this.cows = []; this.fires = []; this.truckMesh = null; this.trays = null; this.trayKey = null; this.rackMesh = null; this.rackKey = null; this.yachtMesh = null; this.lightBase = null; this.nightK = 0;
     this.mapDecor();
@@ -265,6 +266,7 @@ export class View {
     else if (id === 'drone' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.drone); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
     else if (id === 'homes1' || id === 'homes2') this.buildHomes();
     else if (id === 'parking') { o = this.put(M.booth(), 20.4, -3.9); this.buildLot(); }
+    else if (id === 'carpark' && sim.cars) { o = this.put(M.carpark(CARPARK.xs, CARPARK.z, CARPARK.aisle), 0, 0); this.carSlots = sim.cars.slots.map((q) => ({ q, g: null, key: null })); }
     else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -2.6); this.hook2 = o.userData.hook; this.zone(sim.mixer2); } // khay bột quay về phía băng chuyền 3
     else if (id === 'belt3') { o = this.put(M.belt(2.1), -3.9, -2.6); this.belts.belt3 = o; }
     else if (id === 'prep2') { o = this.put(M.prep(), -1.5, -2.6, Math.PI); if (sim.prep2) this.zone(sim.prep2); }
@@ -680,6 +682,26 @@ export class View {
       const list = sim.deliv.orders.map((o) => (o.big ? 'Tiệc ' : '') + o.n); const key = list.join(',');
       if (this.boardKey !== key) { this.boardKey = key; this.boardTex.userData.redraw(list); }
     }
+    // Ô tô + xe ưu tiên: chạy xuống làn, rẽ vào đường nội bộ rồi lùi vào chỗ; về thì ra đường nội bộ, chạy xuống phía nam
+    for (const v of this.carSlots || []) {
+      const q = v.q;
+      if (q.state === 'free') { if (v.g) v.g.visible = false; continue; }
+      const key = q.kind + q.col;
+      if (v.key !== key) { if (v.g) this.world.remove(v.g); v.key = key; v.g = q.kind === 'police' ? M.policeCar() : q.kind === 'fire' ? M.fireTruck() : q.kind === 'medic' ? M.ambulance() : M.car(q.col); this.world.add(v.g); }
+      const L = CARPARK.lane; const A = CARPARK.aisle; const g = v.g; g.visible = true;
+      const path = q.state === 'in' ? [[L, -9], [L, A], [q.x, A], [q.x, q.z]] : q.state === 'out' ? [[q.x, q.z], [q.x, A], [16.4, A], [16.4, 45]] : null;
+      if (!path) { g.position.set(q.x, 0, q.z); g.rotation.y = Math.PI; }
+      else {
+        const k = Math.min(1, q.t / CARPARK.drive); const f = q.state === 'in' ? 1 - (1 - k) ** 2 : k * k; // vào thì chậm dần, ra thì nhanh dần
+        const seg = []; let tot = 0; for (let i = 1; i < path.length; i++) { const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); seg.push(l); tot += l; }
+        let d = f * tot; let i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
+        const a = path[i]; const b = path[i + 1]; const u = seg[i] ? Math.min(1, d / seg[i]) : 1;
+        g.position.set(a[0] + (b[0] - a[0]) * u, 0, a[1] + (b[1] - a[1]) * u);
+        const back = q.state === 'in' && i === path.length - 2; // đoạn cuối lùi vào chỗ: đầu xe vẫn hướng -z
+        g.rotation.y = back ? Math.PI : Math.atan2(b[0] - a[0], b[1] - a[1]);
+      }
+      const L2 = g.userData.lights; if (L2) { const on = Math.sin(t * 14) > 0; L2[0].visible = on; L2[1].visible = !on || L2[0].material.color.getHex() === L2[1].material.color.getHex() && Math.sin(t * 7) > 0; }
+    }
     // Xe khách trong bãi
     for (const s of this.slots) {
       s.k += ((s.s.who ? 1 : 0) - s.k) * Math.min(1, dt * 5);
@@ -811,7 +833,7 @@ export class View {
       seen.add(a.id);
       let g = this.people.get(a.id);
       if (!g) {
-        g = M.person(a.kind, a.seed, a.vip || (a.critic ? 'critic' : a.party ? 'tour' : false)); g.rotation.y = a.dir; this.world.add(g); this.people.set(a.id, g); g.userData.ph = a.seed * 9; g.userData.lean = 0;
+        g = M.person(a.kind, a.seed, a.squad || a.vip || (a.critic ? 'critic' : a.party ? 'tour' : false)); g.rotation.y = a.dir; this.world.add(g); this.people.set(a.id, g); g.userData.ph = a.seed * 9; g.userData.lean = 0;
         if (a.kind === 'customer') {
           const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); s.renderOrder = 8; s.center.set(0.5, 0);
           s.position.y = a.vip ? 2.05 : 1.75; s.scale.set(0.55, 0.55, 1); g.add(s); g.userData.icon = s;

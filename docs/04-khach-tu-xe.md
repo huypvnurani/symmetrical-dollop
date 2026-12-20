@@ -12,3 +12,9 @@
 - Có vỉa hè từ ga tàu và sân bay tới vạch qua đường trước tiệm. Khách không ghé tiệm thì đi bộ ra khỏi bản đồ.
 
 ← [Mục lục](README.md)
+
+## Ô tô và xe ưu tiên
+
+- **Bãi đỗ ô tô** (cấp 5, dưới bãi xe máy): 4 chỗ cho ô tô khách + 1 chỗ ưu tiên (chữ thập vàng). Ô tô chạy xuống làn đường lớn, rẽ vào đường nội bộ rồi vào chỗ; xuống xe 2–4 người cùng vào tiệm, ăn xong quay lại xe rồi xe chạy đi. Có người giữ xe thì mỗi ô tô trả 5 xu (× chi nhánh).
+- **Xe ưu tiên** (sau hướng dẫn, mỗi 70–110 giây nếu chỗ ưu tiên trống): xe cảnh sát (2 người), xe cứu hỏa (3), xe cấp cứu (2). Họ mặc đồng phục, mua mang đi 1–2 bánh, trả gấp 1,4–1,5. Bán trong 30 giây thì tiệm thêm uy tín (sao) và hiện lời khen (1 lần mỗi xe). Xe có đèn ưu tiên nhấp nháy.
+- Code: `CARPARK`, `SQUADS`, `updateCars` trong sim.js (khách có `car`, `squad`, `payMul`); hình `M.car/policeCar/fireTruck/ambulance/carpark`, đồng phục `person(..., 'police'|'fire'|'medic')`.
