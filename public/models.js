@@ -626,6 +626,18 @@ export function register() { // máy tính tiền rời đặt trên quầy nố
   b.box(0.55, 0.3, 0.45, C.dark, 0, 0, 0, 0, 0.06).box(0.46, 0.32, 0.07, 0x9fe0d8, 0, 0.27, 0.15, 0, 0.03);
   return b.mesh();
 }
+export function footBridge(B, L) { // cầu qua đường: mặt cầu bắc ngang 2 làn, lan can, cột đỡ, bậc thang 2 đầu
+  const b = new Build(); const w = B.z1 - B.z0 + 0.4; const zc = (B.z0 + B.z1) / 2; const len = L.x1 - L.x0;
+  b.box(len, 0.2, w, 0x8fa3b0, (L.x0 + L.x1) / 2, B.h - 0.2, zc, 0, 0.03); // mặt cầu
+  for (const z of [B.z0 - 0.15, B.z1 + 0.15]) b.box(len, 0.9, 0.08, 0x2f5d9c, (L.x0 + L.x1) / 2, B.h, z, 0, 0.02); // lan can
+  for (const x of [L.x0 + 0.1, L.x1 - 0.1]) for (const z of [B.z0, B.z1]) b.box(0.25, B.h - 0.2, 0.25, C.steelD, x, 0, z, 0, 0.03); // cột
+  const steps = 7;
+  for (const [a, e] of [[B.x0, L.x0], [B.x1, L.x1]]) {
+    const d = (e - a) / steps;
+    for (let i = 0; i < steps; i++) { const hgt = (B.h * (i + 1)) / steps; b.box(Math.abs(d) + 0.02, hgt, w, 0xc9b79a, a + d * (i + 0.5), 0, zc, 0, 0.02); }
+  }
+  return b.mesh();
+}
 export function busStop() { // mái chờ + biển xe buýt
   const b = new Build();
   b.box(0.9, 0.08, 2.6, 0xd8d8d8, 0, 0, 0, 0, 0.02);

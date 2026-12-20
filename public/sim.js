@@ -29,6 +29,7 @@ const WALK = [
   [-12, -10.4, -9.6, -8.4, 'barn'], // nối nông trại với lối sau bếp
   [3, 12.9, -12.6, -9.4, 'cold'],   // sân sau tiệm: kho lạnh + pallet xe tải
   [12.2, 13.4, -9.6, -8.4],         // lối từ lề phải ra sân sau
+  [13, 15.1, 13.6, 18.8, 'busstop'], // vỉa hè xuống trạm xe buýt
   [13, 15.1, 13.6, 20.3, 'homes1'], // vỉa hè dọc đường lớn xuống khu dân cư
   [2.4, 15.1, 20.3, 23.7, 'homes1'], // phố dân cư (dãy nhà 1)
   [-14, 2.4, 20.3, 23.7, 'homes2'],  // phố dân cư (dãy nhà 2)
@@ -108,6 +109,7 @@ export const PADS = [
   { id: 'belt1', lv: 2, name: 'Băng chuyền', cost: 220, at: [-3.9, -5.9] },
   { id: 'runner', lv: 2, name: 'Bưng bánh', cost: 320, at: [6.4, -1.3] },
   { id: 'guard', lv: 3, name: 'Người giữ xe', cost: 350, at: [20.4, -2.6], need: ['parking'] },
+  { id: 'bridge', lv: 5, name: 'Cầu qua đường', cost: 3200, at: [13.9, -2.4], need: ['parking'], noMaps: [1] },
   { id: 'farm', lv: 3, name: 'Ruộng lúa mì', cost: 400, at: [-18, -5.6] },
   { id: 'waiter', lv: 2, name: 'Phục vụ bàn', cost: 400, at: [-6.6, 3], needAny: ['drink', 'coconut', 'cocoa'] },
   { id: 'waiter2', lv: 4, name: 'Phục vụ bàn', cost: 1800, at: [-6.2, 7.6], need: ['waiter'] },
@@ -131,7 +133,7 @@ export const PADS = [
   { id: 'mixer2', lv: 3, name: 'Máy nhào 2', cost: 650, at: [-6.4, -2.6], need: ['mixerAuto'] },
   { id: 'cashier2', lv: 3, name: 'Quầy bán 2', cost: 600, at: [3.4, -2.4], need: ['cashier'] },
   { id: 'prep2', lv: 4, name: 'Bàn topping 2', cost: 1400, at: [-1.5, -2.6], need: ['chef'] },
-  { id: 'busstop', lv: 4, name: 'Trạm xe buýt', cost: 1800, at: [14.2, 7], need: ['yard'] },
+  { id: 'busstop', lv: 4, name: 'Trạm xe buýt', cost: 1800, at: [14.2, 9.4], need: ['yard'] },
   { id: 'tram', lv: 5, name: 'Ga tàu điện', cost: 4500, at: [27.4, -3], need: ['busstop'] },
   { id: 'airport', lv: 6, name: 'Sân bay', cost: 12000, at: [27.4, 5], need: ['tram'] },
   { id: 'belt3', lv: 4, name: 'Băng chuyền', cost: 900, at: [-3.9, -1.2], need: ['mixer2', 'prep2'] }, // máy nhào 2 → bàn topping 2
@@ -157,9 +159,11 @@ const PAD = Object.fromEntries(PADS.map((p) => [p.id, p]));
 const PAD_CHOICES = 3; // số ô được chọn cùng lúc
 export const LANE_X = [1, 3.4, 5]; // chỗ khách đứng mua ở từng quầy bán
 const LANE_PILE_X = [null, 3.9, 4.7]; // chồng bánh riêng của quầy bán 2, 3
-export const BUS_STOP = { x: 14.2, z: 7, road: 16.15 }; // trạm xe buýt bên đường
+export const BUS_STOP = { x: 14.2, z: 17, road: 16.15 }; // trạm xe buýt bên đường, phía nam sân, sát khu dân cư
 // Làn riêng cho xe buýt; người đi bộ chỉ băng qua ở vạch qua đường trước cửa tiệm
 export const BUS_LANE = { x0: 15.1, x1: 19.3, mid: 17.2, cross0: -1.6, cross1: 4.4 }; // 2 làn, xe buýt chạy làn sát trạm
+// Cầu qua đường (mua thêm): người qua đường đi trên cầu ở dải z0…z1, bậc thang 2 đầu, xe chạy bên dưới không phải dừng
+export const BRIDGE = { x0: 14.3, x1: 20.1, z0: -0.6, z1: 1.2, h: 2.8 }; // giữa cửa tiệm (z 1,7) và chỗ thu tiền giữ xe (z −1,2)
 // Vỉa hè cho người đi bộ (x0, x1, z0, z1, cần ô nào): đi ngoài vỉa hè ở phía đông làn xe thì "chậm" gấp 3 nên ai cũng chọn vỉa hè
 export const SIDEWALKS = [
   [19.3, 25.6, -1.6, -0.2, 'tram'],    // từ vạch qua đường tới ga tàu, chạy dọc mép bãi xe
@@ -187,7 +191,7 @@ export const RAIL_CROSS = { z0: 5.6, z1: 7.6 };          // vạch qua đường
 export const AIRPORT = { x: 39.6, z: 6.6, road: 52 };    // nhà ga sân bay, đường băng dọc trục z ở x = 52 (cánh máy bay không chạm nhà ga)
 // Xe chở khách: chạy tới trạm, thả khách rồi đi. Khách xuống tự quyết có vào tiệm hay không (tỷ lệ ẩn, dao động).
 const RIDES = {
-  bus: { stop: BUS_STOP, speed: 9, wait: [40, 65], first: 12, drop: [4, 9], half: 3.2, vip: 0.06, out: [[13.6, 13.2], [13.6, -8.2]],
+  bus: { stop: BUS_STOP, speed: 9, wait: [40, 65], first: 12, drop: [4, 9], half: 3.2, vip: 0.06, out: [[13.8, 18.4], [13.6, -8.2]],
     at: () => [BUS_LANE.x0 - 0.25 - Math.random() * 0.3, BUS_STOP.z - 1.9 + Math.random() * 0.4] },
   tram: { stop: TRAM_STOP, speed: 7, wait: [70, 100], first: 20, drop: [8, 16], half: 7.2, vip: 0.06, out: [[27.6, -6.4], [27.6, 0.4]],
     at: () => [27.9 - Math.random() * 0.4, TRAM_STOP.z + (Math.random() - 0.5) * 4] },
@@ -713,6 +717,7 @@ export class Sim {
   walkable(x, z) {
     const z1 = (this.has('yard') ? FLOOR.yardZ1 : FLOOR.z1) - 0.3;
     if (this.bus && x > BUS_LANE.x0 && x < BUS_LANE.x1 && (z < BUS_LANE.cross0 || z > BUS_LANE.cross1)) return false; // làn xe buýt, chỉ qua ở vạch
+    if (this.has('bridge') && x > BUS_LANE.x0 && x < BUS_LANE.x1 && (z < BRIDGE.z0 || z > BRIDGE.z1)) return false; // có cầu thì qua đường bằng cầu
     return WALK.some(([a, b, c, d, need]) => (!need || this.has(need)) && x >= a && x <= b && z >= c && z <= (d ?? z1));
   }
 
@@ -1000,8 +1005,14 @@ export class Sim {
   }
 
   // ---------- tìm đường: A* trên lưới 0.5m ----------
+  // Độ cao người đang đi trên cầu qua đường (0 = dưới đất): bậc thang 2 đầu, mặt cầu bắc ngang đường
+  bridgeY(x, z) {
+    if (!this.has('bridge') || z < BRIDGE.z0 || z > BRIDGE.z1 || x < BRIDGE.x0 || x > BRIDGE.x1) return 0;
+    return BRIDGE.h * Math.min(1, (x - BRIDGE.x0) / (BUS_LANE.x0 - BRIDGE.x0), (BRIDGE.x1 - x) / (BRIDGE.x1 - BUS_LANE.x1));
+  }
+  onBridge(a) { return this.bridgeY(a.x, a.z) > 1; }
   rebuildGrid() {
-    const g = this.grid = { x0: -26, z0: -13, w: 136, h: 54 }; // x -26..42 (tới sân bay), z -13..14 (lối sau bếp)
+    const g = this.grid = { x0: -26, z0: -13, w: 136, h: 74 }; // x -26..42 (tới sân bay), z -13..24 (lối sau bếp tới phố dân cư, trạm xe buýt)
     g.block = new Uint8Array(g.w * g.h); g.slow = new Uint8Array(g.w * g.h);
     this.solid = this.boxes();
     for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) {
@@ -1516,7 +1527,7 @@ export class Sim {
     if (!b) return;
     const r = RIDES[b.kind]; const S = r.stop;
     // Có người phía trước đầu xe thì dừng chờ, không chạy xuyên qua
-    const blocked = () => [this.player, ...this.staff, ...this.customers].some((a) => Math.abs(a.x - S.road) < 1.5 && a.z > b.z + r.half - 0.6 && a.z < b.z + r.half + 3)
+    const blocked = () => [this.player, ...this.staff, ...this.customers].some((a) => !this.onBridge(a) && Math.abs(a.x - S.road) < 1.5 && a.z > b.z + r.half - 0.6 && a.z < b.z + r.half + 3)
       || (b.kind === 'bus' && this.vehBlocked({ ref: b, x: S.road, z: b.z, hx: 0, hz: 1, half: r.half }));
     const ease = (d) => (blocked() ? 0 : r.speed * dt * Math.min(1, d / 6 + 0.25));
     if (b.state === 'away') { if ((b.t -= dt) <= 0) { if (b.kind === 'bus' && this.laneBusy(S.road, -45 - r.half - 2, -45 + r.half + 2, b)) b.t = 0.5; else { b.state = 'come'; b.z = -45; } } } // đầu đường có xe thì chờ
@@ -2030,7 +2041,7 @@ export class Sim {
   }
   truckSpeed(T, dt) {
     const me = { ref: T, x: T.x ?? LANE_S, z: T.z, hx: T.hx ?? 0, hz: T.hz ?? 1, half: 2.2 };
-    const ppl = [this.player, ...this.staff, ...this.customers].some((a) => Math.abs(a.x - me.x) < 1.3 && a.z > T.z + 1.6 && a.z < T.z + 4.5);
+    const ppl = [this.player, ...this.staff, ...this.customers].some((a) => !this.onBridge(a) && Math.abs(a.x - me.x) < 1.3 && a.z > T.z + 1.6 && a.z < T.z + 4.5);
     return ppl || this.vehBlocked(me) ? 0 : TRUCK.speed * dt;
   }
   // Các xe đang chạy trên đường: vị trí, hướng, nửa chiều dài

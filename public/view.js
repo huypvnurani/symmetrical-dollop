@@ -5,7 +5,7 @@ import * as M from './models.js';
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
 import { staffName } from './sim.js';
 import { CARPARK } from './sim.js';
-import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
+import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, BRIDGE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 const FLY = 0.24; // giây bay của món đồ
@@ -272,6 +272,7 @@ export class View {
     else if (id === 'belt3') { o = this.put(M.belt(2.1), -3.9, -2.6); this.belts.belt3 = o; }
     else if (id === 'prep2') { o = this.put(M.prep(), -1.5, -2.6, Math.PI); if (sim.prep2) this.zone(sim.prep2); }
     else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
+    else if (id === 'bridge') o = this.put(M.footBridge(BRIDGE, BUS_LANE), 0, 0);
     else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
     if (id === 'tram' || id === 'airport') { this.world.remove(this.walkMesh); this.walkMesh = this.put(M.sidewalk(SIDEWALKS.filter((w) => sim.has(w[4]))), 0, 0); }
     if (id === 'airport') {
@@ -848,7 +849,7 @@ export class View {
       let d = a.dir - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * Math.min(1, dt * 14);
       if (a.moving) u.ph += dt * sim.speedOf(a) * 2.9;
       const sw = a.moving ? Math.sin(u.ph) * 0.75 : 0;
-      g.position.set(a.x, sit ? 0.13 : a.moving ? Math.abs(Math.cos(u.ph)) * 0.06 : 0, a.z);
+      g.position.set(a.x, (sit ? 0.13 : a.moving ? Math.abs(Math.cos(u.ph)) * 0.06 : 0) + sim.bridgeY(a.x, a.z), a.z); // trên cầu qua đường thì nâng lên
       const work = !a.moving && ((a.kind === 'player' && ((sim.prep.on && sim.here.has(sim.prep)) || (sim.mixer.on && sim.here.has(sim.mixer)))) || a.busy);
       u.legs[0].rotation.x = sit ? -1.45 : sw; u.legs[1].rotation.x = sit ? -1.45 : -sw;
       const carry = a.n > 0;

@@ -41,6 +41,7 @@
 | `STREET`, `HOUSES`, `DRONE_DOCK`, `LUNCH` | Khu dân cư: đường ngang z 22, 14 nhà chia 2 khu (`d` = 1 gần, 2 xa) + 2 toà chung cư `d` = 3 ở cuối mảng (x −15,5; ô `homes3`, `homePay`, getter `lunch`), bãi đỗ drone |
 | `WALK`, `SIDEWALKS` | Vùng đi được (cột thứ 5 là id ô cần có thì vùng đó mới đi được), vỉa hè |
 | `BUS_STOP`, `BUS_LANE`, `TRAM_STOP`, `RAIL_CROSS`, `AIRPORT`, `TRUCK` | Toạ độ trạm, làn xe |
+| `BRIDGE`, `bridgeY`, `onBridge` | Cầu qua đường (ô `bridge`): qua 2 làn chỉ ở dải z −0,6…1,2, người trên cầu được nâng lên (`bridgeY`), xe không dừng chờ người trên cầu |
 
 ## Các hàm chính của `Sim`
 
