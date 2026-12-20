@@ -27,11 +27,11 @@ const taskRow = (q) => `<li class="flex items-center gap-2 py-1.5">
   ${q.ok ? ic('check', 'w-6 h-6') : '<span class="w-6 h-6 shrink-0 rounded-full border-2 border-[#d8c09c]"></span>'}
   <div class="flex-1 min-w-0"><div class="flex justify-between gap-2 text-sm font-semibold ${q.ok ? 'text-[#2f7a3f]' : 'text-[#3a2018]'}"><span>${esc(q.text)}</span><span class="tabular-nums shrink-0">${num(q, q.cur)}/${num(q, q.need)}</span></div>${q.ok ? '' : bar(q.cur, q.need, '#d9432f', q.text)}</div></li>`;
 
-// Ô điều kiện lên cấp tiệm ở đầu bảng nâng cấp
+// Ô điều kiện lên cấp tiệm ở đầu bảng Nhiệm vụ
 export function levelBox(sim) {
   const req = sim.shopReq();
   if (!req) return `<p class="text-sm font-semibold text-[#2f7a3f]">Tiệm đã cấp cao nhất</p>`;
-  return `<div class="rounded-xl bg-[#f3e2c6] px-3 py-1"><p class="pt-1 text-xs font-bold uppercase text-[#8a6a55]">Lên cấp ${sim.shopLv + 1} khi đủ cả 3</p><ul>${req.map(taskRow).join('')}</ul></div>`;
+  return `<div class="rounded-xl bg-[#f3e2c6] px-3 py-1"><p class="pt-1 text-xs font-bold uppercase text-[#8a6a55]">Lên cấp ${sim.shopLv + 1} khi đủ cả ${req.length}</p><ul>${req.map(taskRow).join('')}</ul></div>`;
 }
 
 // Chuyên môn hoá: các mốc đã mở và lựa chọn hiện tại (đổi lại tốn xu)
@@ -59,6 +59,7 @@ export function forkSheet(sim, l) {
 
 // Bảng nhiệm vụ: chương, hợp đồng, thành tích
 export function questSheet(sim) {
+  const lvBox = `<div class="mb-3">${levelBox(sim)}</div>`;
   const c = sim.chapter;
   const chap = c ? `<div class="rounded-xl bg-[#f3e2c6] p-3">
       <div class="flex items-center gap-2">${ic('quest', 'w-8 h-8')}<p class="flex-1 whitespace-nowrap font-bold text-[#3a2018]">Chương ${c.i + 1}</p><span class="flex items-center gap-1 text-right text-sm font-bold text-[#3a2018]">${coin()}${fmt(c.r)} + 1 nâng cấp miễn phí</span></div>
@@ -87,7 +88,7 @@ export function questSheet(sim) {
       <p class="text-sm">Cả tuần: ${esc(w.info)}</p>
       ${w.done ? '<p class="mt-1 text-sm font-bold text-[#2f7a3f]">Đã xong mục tiêu tuần này</p>' : `<div class="mt-1 flex justify-between gap-2 text-sm font-semibold"><span>${esc(w.text)}</span><span class="tabular-nums shrink-0">${fmt(w.cur)}/${fmt(w.need)}</span></div>${bar(w.cur, w.need, '#3b82c4', w.text)}
       <p class="mt-1 flex items-center gap-1 text-sm">Thưởng ${coin()}<b>${fmt(w.r)}</b></p>`}</div>`;
-  return `${week}${chap}${big}
+  return `${lvBox}${week}${chap}${big}
     <p class="mt-4 font-bold text-[#3a2018]">Hợp đồng ngắn hạn</p><p class="text-xs text-[#7a5f4c]">Xong là tự nhận xu và đổi hợp đồng mới</p><ul>${contracts}</ul>
     <p class="mt-4 font-bold text-[#3a2018]">Thành tích <span class="text-sm font-semibold text-[#7a5f4c]">${sim.ach.size}/${ACHIEVEMENTS.length} · giữ qua mọi chi nhánh</span></p><ul>${ach}</ul>`;
 }
@@ -163,7 +164,16 @@ export function questChip(sim) {
   const f = sim.questFocus;
   if (f) return `Chương ${f.ch} · ${f.text} ${num(f, f.cur)}/${num(f, f.need)}`;
   const c = sim.contractList()[0];
-  return c ? `Hợp đồng · ${c.text} ${c.cur}/${c.need}` : '';
+  if (c) return `Hợp đồng · ${c.text} ${c.cur}/${c.need}`;
+  const r = sim.shopReq(); // hết chương, hết hợp đồng: chip vẫn hiện để mở bảng Nhiệm vụ xem điều kiện lên cấp
+  return r ? `Lên cấp ${sim.shopLv + 1} · đủ ${r.filter((q) => q.ok).length}/${r.length} điều kiện` : '';
+}
+// Dòng ngắn trong bảng Nâng cấp: đủ mấy điều kiện lên cấp, bấm mở bảng Nhiệm vụ
+export function levelLink(sim) {
+  const r = sim.shopReq();
+  if (!r) return '<p class="text-sm font-semibold text-[#2f7a3f]">Tiệm đã cấp cao nhất</p>';
+  const ok = r.filter((q) => q.ok).length;
+  return `<button data-open="quest" class="w-full flex items-center gap-2 rounded-xl bg-[#f3e2c6] px-3 py-2 text-left text-sm font-semibold text-[#3a2018] active:opacity-70">${ic('quest', 'w-6 h-6')}<span class="flex-1">Lên cấp ${sim.shopLv + 1}: đủ <b class="tabular-nums">${ok}/${r.length}</b> điều kiện</span><span class="text-[#8a6a55]">Xem ›</span></button>`;
 }
 // Chip sự kiện (thời tiết, lên báo)
 export function eventChip(sim) {

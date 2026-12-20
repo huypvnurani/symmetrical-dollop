@@ -1,6 +1,6 @@
 import { registerPWA } from './pwa.js';
 import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_ROLE, STAFF_MAX, staffName, profileOf, DECOR, ING_IDS } from './sim.js';
-import { levelBox, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, profileBody, cropSheet, stockBox, importChip, markImport } from './quests.js';
+import { levelLink, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, profileBody, cropSheet, stockBox, importChip, markImport } from './quests.js';
 import { icon, coin } from './icons.js';
 import { View } from './view.js';
 import { play, unlockSound, soundOn, setSound } from './sound.js';
@@ -108,6 +108,24 @@ const buyBtn = (attr, c, name, ok = true) => `<button ${attr} data-cost="${c}" $
 // Thanh cấp: các ô luôn chia đều hết chiều ngang (MAX hay chưa đều dài bằng nhau)
 const pips = (l, max) => max > 1 ? `<span class="w-full flex gap-0.5" aria-label="cấp ${l}/${max}">${Array.from({ length: max }, (_, i) => `<span class="h-1.5 flex-1 rounded-full ${i < l ? 'bg-[#2f8a45]' : 'bg-[#e6d5bd]'}"></span>`).join('')}</span>` : '';
 const row = (ic, title, sub, right, extra = '') => `<li class="flex items-center gap-3 py-2.5 border-b border-[#ecd9bc] last:border-0">${icon(ic)}<div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018] leading-tight">${title}</p>${extra}<p class="text-sm text-[#7a5f4c]">${sub}</p></div>${right}</li>`;
+// Mỗi loại tác dụng 1 màu: nhãn cạnh tên + chữ số liệu cùng màu, nhìn là biết nâng cái nào ảnh hưởng cái gì
+const FX = {
+  fast: ['Tốc độ', '#d9641a', '#fde6d3'], price: ['Giá', '#2f8a45', '#dcf2df'], guest: ['Khách', '#2f75c4', '#dbe9fa'],
+  mood: ['Vui', '#d13f7f', '#fbdcea'], tip: ['Boa', '#a8750a', '#fbeec4'], carry: ['Bưng', '#7b4fc9', '#e9defa'],
+};
+const FX_OF = {
+  mixer: ['fast'], prepSpd: ['fast'], beltSpd: ['fast'], oven: ['fast'], farmSpd: ['fast'], sideAuto: ['fast'], machine: ['fast'], speed: ['fast'], scooter: ['fast'],
+  price: ['price'], side: ['price'], cap: ['carry'], staff: ['carry', 'fast'],
+  paint: ['mood'], lamp: ['mood'], plants: ['mood'], music: ['mood'], decor: ['mood', 'tip'], crew: ['fast', 'carry'],
+  sign: ['guest'], flowers: ['guest'], lights: ['guest'], flyer: ['guest'], neon: ['guest', 'tip'], lot: ['guest'], stopAd: ['guest'],
+};
+const fxChips = (id) => (FX_OF[id] || []).map((k) => `<span class="ml-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold align-middle" style="color:${FX[k][1]};background:${FX[k][2]}">${FX[k][0]}</span>`).join('');
+// Tô màu số liệu: phần thứ i (tách bởi dấu phẩy) lấy màu loại thứ i
+const fxText = (id, text, bold) => {
+  const ks = FX_OF[id]; if (!ks || text === '—') return bold ? `<b class="text-[#2f7a3f]">${text}</b>` : text;
+  return text.split(', ').map((t, i) => `<${bold ? 'b' : 'span'} style="color:${FX[ks[Math.min(i, ks.length - 1)]][1]}"${bold ? '' : ' class="font-semibold"'}>${t}</${bold ? 'b' : 'span'}>`).join(', ');
+};
+const fxLegend = (ids) => { const ks = [...new Set(ids.flatMap((id) => FX_OF[id] || []))]; return ks.length > 1 ? `<p class="mb-1 pt-1 flex flex-wrap gap-1 text-[11px] text-[#7a5f4c]">Ảnh hưởng tới:${ks.map((k) => `<span class="rounded-full px-2 py-0.5 font-extrabold" style="color:${FX[k][1]};background:${FX[k][2]}">${FX[k][0]}</span>`).join('')}</p>` : ''; };
 const lockNote = (n) => `<span class="w-24 shrink-0 flex items-center justify-center gap-1 text-sm font-semibold text-[#8a6a55]">${icon('lock', 'w-5 h-5')}${n.startsWith('shop:') ? `Cấp ${n.slice(5)}` : esc(NEED[n] || n)}</span>`;
 // Nhận xét nhanh, ngắn gọn: đang thiếu gì
 function advice() {
@@ -133,12 +151,13 @@ function showUpgrades() {
     let rows = UPGRADES.filter((u) => u.tab === tab && !sim.upHidden(u.id)).map((u) => {
       const l = sim.lv(u.id); const c = sim.upPrice(u.id); const lock = sim.upLocked(u.id);
       const right = c == null ? '<span class="w-24 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>' : lock ? lockNote(lock) : buyBtn(`data-up="${u.id}"`, c, u.name);
-      return row(u.id, esc(u.name), `${u.show(l, sim)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${u.show(l + 1, sim)}</b>`}`, right, pips(l, u.max));
+      return row(u.id, esc(u.name) + fxChips(u.id), `${fxText(u.id, u.show(l, sim))}${c == null ? '' : ` <span aria-hidden="true">→</span> ${fxText(u.id, u.show(l + 1, sim), true)}`}`, right, pips(l, u.max));
     });
+    const shownUps = UPGRADES.filter((u) => u.tab === tab && !sim.upHidden(u.id)).map((u) => u.id);
     if (tab === 'menu') rows = rows.concat(DISHES.filter((d) => sim.dishShown(d)).map((d) => sim.has(d.id)
-      ? row(d.id, esc(d.name), `${sim.sidePrice(d.id)} xu/phần`, '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>')
-      : row(d.id, esc(d.name) + ' <span class="ml-1 rounded-full bg-brand px-2 py-0.5 text-[10px] text-white align-middle">MỚI</span>', `${Math.round(d.price * sim.mult)} xu/phần`, sim.dishLocked(d.id) ? lockNote(sim.dishLocked(d.id)) : buyBtn(`data-dish="${d.id}"`, d.cost, d.name))));
-    body = `<ul>${rows.join('')}</ul>`;
+      ? row(d.id, esc(d.name) + fxChips('side'), fxText('side', `${sim.sidePrice(d.id)} xu/phần`), '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>')
+      : row(d.id, esc(d.name) + fxChips('side') + ' <span class="ml-1 rounded-full bg-brand px-2 py-0.5 text-[10px] text-white align-middle">MỚI</span>', `${Math.round(d.price * sim.mult)} xu/phần`, sim.dishLocked(d.id) ? lockNote(sim.dishLocked(d.id)) : buyBtn(`data-dish="${d.id}"`, d.cost, d.name))));
+    body = `${fxLegend(tab === 'inside' ? [...shownUps, 'decor'] : shownUps)}<ul>${rows.join('')}</ul>`;
     // Trang trí: mua 1 lần, khách vui hơn; sàn đã mua thì chọn kiểu đang lát
     if (tab === 'inside') {
       const ds = DECOR.filter((d) => sim.decorShown(d));
@@ -147,7 +166,7 @@ function showUpgrades() {
       body += `<p class="mt-4 mb-1 font-extrabold text-[#3a2018]">Trang trí</p><ul>${ds.map((d) => {
         const c = sim.decorCost(d.id);
         const right = c != null ? buyBtn(`data-decor="${d.id}"`, c, d.name) : d.floor ? (sim.floorStyle === d.floor ? on : lay(d.floor)) : '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>';
-        return row('inside', esc(d.name), `vui +${d.vui}, boa +${d.vui}%`, right);
+        return row('inside', esc(d.name) + fxChips('decor'), fxText('decor', `vui +${d.vui}, boa +${d.vui}%`), right);
       }).join('')}${DECOR.some((d) => d.floor && sim.decor.has(d.id)) ? row('inside', 'Sàn ca-rô', 'sàn ban đầu', sim.floorStyle === 0 ? on : lay(0)) : ''}</ul>`;
     }
     if (tab === 'kitchen') body += forkBox(sim);
@@ -155,7 +174,7 @@ function showUpgrades() {
   const adv = advice();
   openSheet('up', `Cấp ${sim.shopLv}`, `
     <p id="upRate" class="${rateText() ? '' : 'hidden '}mb-2 flex items-center gap-1.5 text-sm font-bold text-[#2f7a3f] tabular-nums">${coin('w-5 h-5')}<span>${rateText()}</span></p>
-    ${levelBox(sim)}
+    ${levelLink(sim)}
     ${sim.freeUp > 0 ? `<p class="mt-2 rounded-xl bg-[#dff1d8] px-3 py-1.5 text-sm font-bold text-[#2f7a3f]">Còn ${sim.freeUp} lượt nâng cấp miễn phí: nâng mục nào cũng không mất xu</p>` : ''}
     ${adv ? `<button data-tab="${adv[0]}" class="mt-2 w-full flex items-center gap-2 rounded-xl bg-[#f3e2c6] px-3 py-1.5 text-sm font-semibold text-[#3a2018]">${icon(adv[0], 'w-6 h-6')}${adv[1]}</button>` : ''}
     <div id="upTabsAt"></div>
@@ -171,7 +190,7 @@ function crewBody() {
     const l = sim.staffLv(a); const c = sim.staffPrice(a); const nm = staffName(a.pad);
     const right = c == null ? '<span class="w-24 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>' : buyBtn(`data-staff="${a.pad}"`, c, nm);
     const eff = (k) => (k ? `nhanh +${k * 12}%, bưng +${k}` : 'mới vào nghề');
-    return row('staff', `${esc(nm)} <span class="text-sm font-semibold text-[#7a5f4c]">· ${STAFF_ROLE[a.kind] || ''} · Cấp ${l + 1}</span>`, `${eff(l)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${eff(l + 1)}</b>`}`, right, pips(l, STAFF_MAX));
+    return row('staff', `${esc(nm)} <span class="text-sm font-semibold text-[#7a5f4c]">· ${STAFF_ROLE[a.kind] || ''} · Cấp ${l + 1}</span>`, `${fxText('crew', eff(l))}${c == null ? '' : ` <span aria-hidden="true">→</span> ${fxText('crew', eff(l + 1), true)}`}`, right, pips(l, STAFF_MAX));
   }).join('')}</ul>`;
 }
 const crewKey = () => sim.crew.map((a) => a.pad + ':' + sim.staffLv(a)).join(',');
@@ -245,6 +264,7 @@ $('sheetBody').addEventListener('click', async (e) => {
   if (b.dataset.crop) { const [id, c] = b.dataset.crop.split(':'); if (sim.setCrop(id, c)) saveLocal(); closeSheet(); return; }
   if (b.dataset.importAll) { const s0 = Object.fromEntries(sim.importAllKeys.map((k) => [k, sim.stock(k)])); if (sim.importAll()) { for (const k in s0) markImport(k, s0[k]); saveLocal(); const y = $('sheetBody').scrollTop; showStock(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.import) { const k = b.dataset.import; const s0 = sim.stock(k); if (sim.importIng(k)) { markImport(k, s0); saveLocal(); const y = $('sheetBody').scrollTop; showStock(); $('sheetBody').scrollTop = y; } return; }
+  if (b.dataset.open === 'quest') { showQuests(); return; }
   if (b.dataset.meta) { if (sim.buyMeta(b.dataset.meta)) { saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.tab) { tab = b.dataset.tab; const y = $('sheetBody').scrollTop; showUpgrades(); const at = $('upTabsAt'); $('sheetBody').scrollTop = at ? Math.min(y, at.offsetTop) : y; return; } // đổi tab: danh sách mới hiện từ đầu, tab vẫn ghim trên cùng
   const act = b.dataset.act;
@@ -320,7 +340,7 @@ function hud() {
   set('quest', questChip(sim), (v) => { $('questText').textContent = v; $('btnQuest').classList.toggle('hidden', !v); });
   set('imp', importChip(sim), (v) => { $('importText').textContent = v; $('btnImport').classList.toggle('hidden', !v); });
   set('evt', eventChip(sim), (v) => { $('evt').textContent = v; $('evt').classList.toggle('hidden', !v); });
-  if (sheetKind === 'quest') set('questBody', JSON.stringify([sim.chapter, sim.contractList(), sim.ach.size, sim.bigInfo]), () => { const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = questSheet(sim); $('sheetBody').scrollTop = y; });
+  if (sheetKind === 'quest') set('questBody', JSON.stringify([sim.chapter, sim.contractList(), sim.ach.size, sim.bigInfo, sim.shopLv, (sim.shopReq() || []).map((q) => [q.ok, Math.floor(q.cur * 10)])]), () => { const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = questSheet(sim); $('sheetBody').scrollTop = y; });
 }
 function sounds(e) {
   if (e.type === 'move' && e.who === sim.player) play('pop', sim.player.n);

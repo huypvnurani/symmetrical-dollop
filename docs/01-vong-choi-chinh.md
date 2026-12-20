@@ -40,6 +40,8 @@ Bột ──► Máy nhào ──► Bàn topping ──► Lò nướng ──�
 - Tiền nằm thành chồng ở quầy, ở bàn (tiền boa), ở quầy giao hàng và ở bãi xe. Người chơi đi ngang qua để nhặt.
 - **Thu nhập khi vắng mặt**: nhân viên vẫn bán, tính tối đa 2 giờ. Lúc quay lại game hiện bảng "Mừng bạn quay lại".
 - Bảng nâng cấp hiện số xu kiếm được trung bình mỗi phút (~xu/phút).
+- Mỗi nâng cấp có nhãn màu theo thứ nó ảnh hưởng: cam = Tốc độ, xanh lá = Giá, xanh dương = Khách, hồng = Vui, vàng = Boa, tím = Bưng. Số liệu tô cùng màu (`FX`, `FX_OF` trong app.js); tab có từ 2 loại trở lên thì hiện dòng chú thích.
+- Điều kiện lên cấp tiệm nằm đầu bảng Nhiệm vụ (mở từ chip nhiệm vụ). Bảng nâng cấp chỉ còn 1 dòng "Lên cấp X: đủ a/b điều kiện · Xem" bấm sang đó. Hết chương và hợp đồng thì chip hiện điều kiện lên cấp.
 
 ## Giao hàng và khu dân cư
 
