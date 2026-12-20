@@ -84,20 +84,25 @@
   </header>
 
   <!-- Nút nâng cấp -->
-  <div class="pointer-events-none absolute inset-x-0 bottom-0 safe-bottom flex justify-end items-end gap-2 px-4">
-    <div class="pointer-events-auto mb-2 flex flex-col overflow-hidden rounded-2xl bg-white/90 shadow-lg">
-      <button id="zoomIn" aria-label="Phóng to" class="w-12 h-12 flex items-center justify-center text-[#3a2018] active:bg-[#f3e2c6]"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
-      <button id="zoomOut" aria-label="Thu nhỏ, xem rộng hơn" class="w-12 h-12 flex items-center justify-center border-t border-[#ecd9bc] text-[#3a2018] active:bg-[#f3e2c6]"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg></button>
-    </div>
-    <button id="btnStock" aria-label="Nguyên liệu" class="hidden pointer-events-auto relative mb-2 flex items-center justify-center rounded-2xl bg-white/90 text-[#3a2018] w-14 h-14 shadow-lg active:bg-[#f3e2c6]">
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 safe-bottom flex justify-end items-end gap-3 px-4 pb-2">
+    <!-- Nút nguyên liệu + nâng cấp cùng cỡ 56px; zoom nhỏ, mờ, nằm trên nút nâng cấp (bấm thì sáng rồi tự mờ lại) -->
+    <div class="flex flex-col items-end gap-3">
+      <div id="zoomBox" class="pointer-events-auto mr-1.5 flex flex-col overflow-hidden rounded-2xl bg-white/90 shadow-md opacity-40 transition-opacity duration-300">
+        <button id="zoomIn" aria-label="Phóng to" class="w-11 h-11 flex items-center justify-center text-[#3a2018] active:bg-[#f3e2c6]"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+        <button id="zoomOut" aria-label="Thu nhỏ, xem rộng hơn" class="w-11 h-11 flex items-center justify-center border-t border-[#ecd9bc] text-[#3a2018] active:bg-[#f3e2c6]"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+      </div>
+      <div class="flex items-end gap-3">
+    <button id="btnStock" aria-label="Nguyên liệu" class="hidden pointer-events-auto relative flex items-center justify-center rounded-2xl bg-white/90 text-[#3a2018] w-14 h-14 shadow-lg active:bg-[#f3e2c6]">
       <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.5h16M4 15h16M9 6.7h6M9 12.2h6M9 17.7h6" /></svg>
       <span id="stockDot" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#d9432f] border-2 border-white"></span>
     </button>
-    <button id="btnUp" aria-label="Nâng cấp" class="pointer-events-auto relative mb-2 flex items-center justify-center rounded-2xl bg-brand text-brand-fg w-16 h-16 shadow-lg active:opacity-80">
-      <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" /></svg>
+    <button id="btnUp" aria-label="Nâng cấp" class="pointer-events-auto relative flex items-center justify-center rounded-2xl bg-brand text-brand-fg w-14 h-14 shadow-lg active:opacity-80">
+      <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" /></svg>
       <span id="upDot" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#ffc22e] border-2 border-white"></span>
       <svg id="upStar" viewBox="0 0 24 24" class="hidden blink absolute -top-3 -right-3 w-8 h-8 drop-shadow" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="#ffc22e" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
     </button>
+      </div>
+    </div>
   </div>
 
   <!-- Bảng trượt dưới lên, dùng chung cho nâng cấp / cài đặt / thông báo -->

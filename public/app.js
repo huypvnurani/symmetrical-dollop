@@ -52,8 +52,11 @@ stage.addEventListener('pointermove', (e) => {
 const lift = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
 stage.addEventListener('pointerup', lift, true); stage.addEventListener('pointercancel', lift, true);
 stage.addEventListener('wheel', (e) => { e.preventDefault(); view.setZoom(view.zoom * Math.exp(e.deltaY * 0.0015)); }, { passive: false });
-$('zoomIn').onclick = () => view.setZoom(view.zoom / 1.25);
-$('zoomOut').onclick = () => view.setZoom(view.zoom * 1.25);
+// Nút zoom để mờ cho đỡ che màn hình; bấm thì sáng hẳn, 2,5 giây không bấm nữa thì mờ lại
+let zoomT = 0;
+const zoomLit = () => { $('zoomBox').classList.replace('opacity-40', 'opacity-100'); clearTimeout(zoomT); zoomT = setTimeout(() => $('zoomBox').classList.replace('opacity-100', 'opacity-40'), 2500); };
+$('zoomIn').onclick = () => { zoomLit(); view.setZoom(view.zoom / 1.25); };
+$('zoomOut').onclick = () => { zoomLit(); view.setZoom(view.zoom * 1.25); };
 
 stage.addEventListener('pointerdown', (e) => {
   unlockSound(); if (joy.id !== null || pinch) return;
