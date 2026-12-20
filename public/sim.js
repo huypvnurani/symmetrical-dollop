@@ -126,7 +126,7 @@ export const PADS = [
   { id: 'bike2', lv: 5, name: 'Xe giao 2', cost: 5500, at: [10.6, -2.1], need: ['delivery'], noMaps: [1] },
   { id: 'runner2', lv: 5, name: 'Bưng bánh', cost: 7500, at: [8.4, -0.5], need: ['runner'] },
   { id: 'table6', lv: 6, name: 'Bàn ăn', cost: 10000, at: [6, 11], need: ['yard'] },
-  { id: 'manager', lv: 6, name: 'Quản lý', cost: 18000, at: [10, 6.6] },
+  { id: 'manager', lv: 4, name: 'Quản lý', cost: 6500, at: [10, 6.6] },
   { id: 'mixer2', lv: 3, name: 'Máy nhào 2', cost: 650, at: [-6.4, -2.6], need: ['mixerAuto'] },
   { id: 'cashier2', lv: 3, name: 'Quầy bán 2', cost: 600, at: [3.4, -2.4], need: ['cashier'] },
   { id: 'prep2', lv: 4, name: 'Bàn topping 2', cost: 1400, at: [-1.5, -2.6], need: ['chef'] },

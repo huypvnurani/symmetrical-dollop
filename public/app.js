@@ -1,5 +1,5 @@
 import { registerPWA } from './pwa.js';
-import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_ROLE, STAFF_MAX, staffName, profileOf, DECOR } from './sim.js';
+import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_ROLE, STAFF_MAX, staffName, profileOf, DECOR, ING_IDS } from './sim.js';
 import { levelBox, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, profileBody, cropSheet, stockBox, importChip, markImport } from './quests.js';
 import { icon, coin } from './icons.js';
 import { View } from './view.js';
@@ -153,7 +153,7 @@ function showUpgrades() {
         return row('inside', esc(d.name), `vui +${d.vui}, boa +${d.vui}%`, right);
       }).join('')}${DECOR.some((d) => d.floor && sim.decor.has(d.id)) ? row('inside', 'Sàn ca-rô', 'sàn ban đầu', sim.floorStyle === 0 ? on : lay(0)) : ''}</ul>`;
     }
-    if (tab === 'kitchen') body += stockBox(sim) + forkBox(sim);
+    if (tab === 'kitchen') body += forkBox(sim);
   }
   const adv = advice();
   openSheet('up', `Cấp ${sim.shopLv}`, `
@@ -166,6 +166,9 @@ function showUpgrades() {
     <div class="rounded-2xl border border-[#ead4b2] bg-white px-3 py-1 shadow-sm">${body}</div>`);
 }
 $('btnUp').onclick = () => { unlockSound(); showUpgrades(); };
+// Bảng nguyên liệu riêng (tủ đệm): mức từng loại, nút nhập gấp, loại bánh đang hết hàng
+function showStock() { openSheet('stock', 'Nguyên liệu', stockBox(sim)); }
+$('btnStock').onclick = () => { unlockSound(); showStock(); };
 $('btnBrand').onclick = () => { unlockSound(); tab = 'branch'; showUpgrades(); };
 function showQuests() { openSheet('quest', 'Nhiệm vụ', questSheet(sim)); }
 $('btnQuest').onclick = () => { unlockSound(); showQuests(); };
@@ -229,7 +232,7 @@ $('sheetBody').addEventListener('click', async (e) => {
     return;
   }
   if (b.dataset.crop) { const [id, c] = b.dataset.crop.split(':'); if (sim.setCrop(id, c)) saveLocal(); closeSheet(); return; }
-  if (b.dataset.import) { const k = b.dataset.import; const s0 = sim.stock(k); if (sim.importIng(k)) { markImport(k, s0); saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
+  if (b.dataset.import) { const k = b.dataset.import; const s0 = sim.stock(k); if (sim.importIng(k)) { markImport(k, s0); saveLocal(); const y = $('sheetBody').scrollTop; showStock(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.meta) { if (sim.buyMeta(b.dataset.meta)) { saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.tab) { tab = b.dataset.tab; const y = $('sheetBody').scrollTop; showUpgrades(); const at = $('upTabsAt'); $('sheetBody').scrollTop = at ? Math.min(y, at.offsetTop) : y; return; } // đổi tab: danh sách mới hiện từ đầu, tab vẫn ghim trên cùng
   const act = b.dataset.act;
@@ -278,6 +281,11 @@ function set(k, v, fn) { if (shown[k] !== v) { shown[k] = v; fn(v); } }
 function hud() {
   // Bảng nâng cấp đang mở: tiền thay đổi thì bật/tắt nút mua cho đúng
   if (sheetKind === 'up') set('upRate', rateText(), (v) => { const el = $('upRate'); if (!el) return; el.classList.toggle('hidden', !v); el.lastElementChild.textContent = v; });
+  // Bảng nguyên liệu đang mở: vẽ lại mỗi khi mức tủ đệm / tiền / hàng hết thay đổi
+  if (sheetKind === 'stock') set('stockView', ING_IDS.map((k) => sim.ingOwn(k) ? sim.stock(k) : '').join(',') + '|' + sim.money + '|' + sim.soldOut.join(','), () => { const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = stockBox(sim); $('sheetBody').scrollTop = y; });
+  else shown.stockView = null;
+  set('stockBtn', !!sim.rack, (v) => $('btnStock').classList.toggle('hidden', !v));
+  set('stockDot', sim.soldOut.length > 0, (v) => $('stockDot').classList.toggle('hidden', !v));
   if (sheetKind === 'up') set('upMoney', sim.money, (m) => { for (const b of $('sheetBody').querySelectorAll('[data-cost]')) b.disabled = m < +b.dataset.cost || b.hasAttribute('data-full'); }); // tủ đệm đầy thì nút Nhập vẫn tắt
   set('money', fmt(sim.money), (v) => { $('money').textContent = v; });
   set('hint', sim.hint()?.text || '', (v) => { $('hint').textContent = v; $('hint').classList.toggle('hidden', !v); });

@@ -186,7 +186,7 @@ export function cropSheet(sim, id) {
 // Vừa bấm Nhập: nhớ mức cũ để vẽ phần mới nhập màu cam (chuyển dần sang xanh), hiện "+N bánh", nút chớp xanh
 const FLASH_MS = 2500; const flash = {};
 export function markImport(k, before) { flash[k] = { before, at: Date.now() }; }
-// Mục nguyên liệu trong tab Bếp: mức tủ đệm, nút nhập gấp, loại bánh đang hết hàng
+// Bảng Nguyên liệu (nút riêng cạnh Nâng cấp): mức tủ đệm, nút nhập gấp, loại bánh đang hết hàng
 export function stockBox(sim) {
   if (!sim.rack) return '';
   const rows = ING_IDS.filter((k) => sim.ingOwn(k)).map((k) => {
@@ -199,7 +199,7 @@ export function stockBox(sim) {
       <button data-import="${k}" data-cost="${c}" ${sim.rackPile(k).n > RACK_MAX - 4 ? 'data-full="1"' : ''} ${sim.money < c || sim.rackPile(k).n > RACK_MAX - 4 ? 'disabled' : ''} class="w-24 h-11 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-brand text-white text-sm font-bold disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c] ${fresh ? 'ing-btn' : ''}" ${anim} aria-label="Nhập gấp ${esc(INGS[k].name)}, ${c} xu">Nhập ${coin()}${fmt(c)}</button></li>`;
   }).join('');
   const out = sim.soldOut.map((i) => SKUS[i].name);
-  return `<div class="mt-3 rounded-xl bg-[#fff8ec] p-3"><p class="font-bold text-[#3a2018]">Nguyên liệu (tủ đệm)</p><ul>${rows}</ul>
+  return `<div class="rounded-xl bg-[#fff8ec] p-3"><p class="text-sm text-[#7a5f4c]">Mức tủ đệm cạnh bàn topping. Hết loại nào thì bánh dùng loại đó hết hàng.</p><ul>${rows}</ul>
     <p class="text-sm ${out.length ? 'text-[#b3271a] font-semibold' : 'text-[#7a5f4c]'}">${out.length ? 'Hết hàng: pizza ' + out.join(', ').toLowerCase() : 'Đủ hàng cho mọi loại bánh'}</p></div>`;
 }
 // Nút nhập gấp trên màn hình chơi khi tủ đệm sắp hết

@@ -127,7 +127,7 @@ export class View {
     this.floorMesh = null; this.layFloor();
     this.wallMesh = null; this.paintWalls();
     put(M.fence(8.6), 11.9, -4.4, Math.PI / 2); put(M.fence(4), 11.9, 6.3, Math.PI / 2);
-    put(M.plant(1.1), 11.2, 0.7); put(M.plant(1.1), 11.2, 4.4); put(M.plant(0.9), 11.2, -8.2);
+    put(M.plant(1.1), 11.2, -0.6); put(M.plant(1.1), 11.2, 4.8); // 2 bên cửa ra vào (khe z −0,1…4,3), không chắn lối put(M.plant(0.9), 11.2, -8.2);
     const trees = [[35, -8, 1.5], [35, 4, 1.2], [28, 19, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-15.5, 28, 1.4], [14, 28.5, 1.2], [5.5, -14.6, 1.6], [-8, -14.6, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [22.5, -15, 1.3], [-18, -13, 1.4]];
     for (const [x, z, s] of trees) {
       const o = T.tree === 'palm' ? M.palm(s) : T.tree === 'pine' ? M.pine(s, T.snow) : T.tree === 'building' ? M.building(3 + s * 2, 3 + s * 3, 3, [0x6c5b8a, 0x4b6584, 0x8a5b6c][Math.round(s * 10) % 3]) : M.tree(s);
@@ -400,7 +400,7 @@ export class View {
     const has = (id) => sim.decor.has(id);
     if (has('art')) [[-9.95, 1.0, 0, 0], [-9.95, -3.5, 0, 1], [8.6, -8.97, -Math.PI / 2, 2]].forEach(([x, z, ry, i]) => { const o = add(M.painting(i), x, z, ry); o.position.y = 1.3; });
     if (has('cloth')) for (const t of sim.tables) if (!this.tableKind(t)) add(M.tablecloth(), t.x, t.z);
-    if (has('fish')) { const o = add(M.fishTank(), 11.2, 2.55); this.fishes = o.userData.fish; }
+    if (has('fish')) { const o = add(M.fishTank(), -9.55, 5); this.fishes = o.userData.fish; } // sát tường trái, giữa 2 cửa sổ (trước nằm giữa cửa ra vào)
     if (has('piano')) add(M.piano(), 10.6, 6.9, Math.PI); // góc phải phòng ăn, phím quay vào trong
     if (has('fountain') && sim.has('yard')) this.jet = add(M.fountain(), 9.9, 11.4).userData.jet;
     // Bảng tên tiệm trên tường bếp
@@ -416,7 +416,7 @@ export class View {
     if (lv('lamp') >= 2) for (const [x, z] of [[1, -1.6], [-1.5, -3], [6, -3]]) add(M.lamp(), x, z).position.y = 0.4;
     if (lv('lamp') >= 3) for (let x = -8; x <= 10; x += 2) add(new M.Build().ball(0.09, [0xffd23f, 0xff6b8a, 0x6bd3ff][Math.abs(x / 2) % 3], 0, 2.6 - Math.abs(Math.sin(x)) * 0.25, 0, 6).mesh(false), x, 3.4);
     // Cây cảnh
-    const plants = [[11.2, 5.6], [-6.6, 7.8], [3.6, 7.8], [8.6, 7.8], [-1.5, 7.8], [11.2, -1.2], [6.6, 3.3], [-1.6, 3.3], [3.5, 3.3]];
+    const plants = [[11.2, 5.7], [-6.6, 7.8], [3.6, 7.8], [8.6, 7.8], [-1.5, 7.8], [-9.3, 8.0], [6.6, 3.3], [-1.6, 3.3], [3.5, 3.3]];
     plants.slice(0, lv('plants') * 3).forEach(([x, z], i) => add(M.plant(0.8 + (i % 3) * 0.15), x, z));
     // Loa nhạc
     [[-9.5, 2.5], [11.3, 4.7], [11.3, 7.9]].slice(0, lv('music')).forEach(([x, z], i) => add(M.speaker(), x, z, x < 0 ? Math.PI / 2 : -Math.PI / 2).scale.setScalar(i === 2 ? 1.4 : 1));
