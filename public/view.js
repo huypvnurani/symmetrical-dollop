@@ -271,9 +271,9 @@ export class View {
     else if (id === 'homes1' || id === 'homes2' || id === 'homes3') this.buildHomes();
     else if (id === 'parking') { o = this.put(M.booth(), 20.4, -3.9); this.buildLot(); }
     else if (id === 'carpark' && sim.cars) { o = this.put(M.carpark(CARPARK.xs, CARPARK.z, CARPARK.aisle), 0, 0); this.carSlots = sim.cars.slots.map((q) => ({ q, g: null, key: null })); }
-    else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -2.6); this.hook2 = o.userData.hook; this.zone(sim.mixer2); } // khay bột quay về phía băng chuyền 3
-    else if (id === 'belt3') { o = this.put(M.belt(2.1), -3.9, -2.6); this.belts.belt3 = o; }
-    else if (id === 'prep2') { o = this.put(M.prep(), -1.5, -2.6, Math.PI); if (sim.prep2) this.zone(sim.prep2); }
+    else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -4.1); this.hook2 = o.userData.hook; this.zone(sim.mixer2); } // khay bột quay về phía băng chuyền 3
+    else if (id === 'belt3') { o = this.put(M.belt(2.1), -3.9, -4.1); this.belts.belt3 = o; }
+    else if (id === 'prep2') { o = this.put(M.prep(), -1.5, -4.1, Math.PI); if (sim.prep2) this.zone(sim.prep2); }
     else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
     else if (id === 'bridge') o = this.put(M.footBridge(BRIDGE, BUS_LANE), 0, 0);
     else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
@@ -600,7 +600,7 @@ export class View {
     }
     for (const b of sim.belts.belt1) this.item(b.item, b.x, 0.86, -6 + sim.kz);
     for (const b of sim.belts.belt2) this.item(b.item, b.x, 0.86, -7.6 + sim.kz, b.x);
-    for (const b of sim.belts.belt3) this.item(b.item, b.x, 0.86, -2.6);
+    for (const b of sim.belts.belt3) this.item(b.item, b.x, 0.86, -4.1);
     for (const tb of sim.tables) for (const s of tb.seats) {
       if (s.food) this.item('pizza', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dx, 0.78);
       if (s.trash) this.item('trash', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dz * 2, 0.85);

@@ -6,7 +6,7 @@ Người chơi đứng lên ô để trả tiền dần, đủ tiền thì mở.
 
 | Nhóm | Các ô (cấp tiệm cần · giá xu) |
 |---|---|
-| Bếp | Máy nhào (1 · 60), Đầu bếp (1 · 90), Băng chuyền 1 (2 · 220), Mở rộng bếp (3 · 450: tường sau lùi 3 m, máy nhào / bàn topping / tủ đệm / lò lùi 2,5 m, giữa bếp rộng gấp đôi; bắt buộc trước Băng chuyền 2, Lò nướng 2, Giao hàng, Quầy bán 3, Máy làm phô mai, Kho lạnh), Băng chuyền 2 (3 · 480), Lò nướng 2 (3 · 700), Máy nhào 2 (3 · 650), Bàn topping 2 (4 · 1.400), Băng chuyền 3 (4 · 900) |
+| Bếp | Máy nhào (1 · 60), Đầu bếp (1 · 90), Băng chuyền 1 (2 · 220), Mở rộng bếp (3 · 450: tường sau lùi 3 m, máy nhào / bàn topping / tủ đệm / lò lùi 2,5 m, giữa bếp rộng gấp đôi; bắt buộc trước Băng chuyền 2, Lò nướng 2, Máy nhào 2 + Bàn topping 2 (hàng thứ 2 ở z −4,1, chừa lối đi trước quầy bán), Giao hàng, Quầy bán 3, Máy làm phô mai, Kho lạnh), Băng chuyền 2 (3 · 480), Lò nướng 2 (3 · 700), Máy nhào 2 (3 · 650), Bàn topping 2 (4 · 1.400), Băng chuyền 3 (4 · 900) |
 | Bán & phục vụ | Thu ngân (1 · 45), Quầy bán 2 (3 · 600), Quầy bán 3 (5 · 2.000), Bưng bánh (2 · 320), Bưng bánh 2 (5 · 7.500), Dọn bàn (1 · 150), Dọn bàn 2 (4 · 2.800), Phục vụ bàn (2 · 400, cần có máy món phụ), Quản lý (4 · 6.500) |
 | Chỗ ngồi | Bàn 2–3 (1 · 30–110), Mở sân (4 · 2.000), Bàn 4–6 trên sân (4–6 · 1.500–10.000) |
 | Giao hàng & xe | Giao hàng (4 · 1.200), Xe giao 2 (5 · 5.500), Bãi giữ xe (3 · 500), Người giữ xe (3 · 350), Bãi đỗ ô tô (5 · 3.200, cần Bãi giữ xe, không có ở Phố cổ) |
