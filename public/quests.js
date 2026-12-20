@@ -102,6 +102,7 @@ export function branchBody(sim) {
   const req = [
     { text: `Thu ${fmt(goal)} xu ở chi nhánh này`, cur: Math.min(goal, sim.earnedHere), need: goal, ok: sim.earnedHere >= goal },
     { text: `Đạt ${sim.branchStars.toFixed(1)} sao`, cur: st, need: sim.branchStars, ok: st >= sim.branchStars, star: true },
+    { text: `Tiệm cấp ${sim.branchLv}`, cur: Math.min(sim.shopLv, sim.branchLv), need: sim.branchLv, ok: sim.shopLv >= sim.branchLv },
   ];
   const card = (bg, fg, title, items) => `<div class="rounded-xl ${bg} p-3 ${fg}"><p class="font-bold">${title}</p><p class="text-sm">${items}</p></div>`;
   const metaRow = (m) => {

@@ -1,6 +1,6 @@
 # Chơi lại: mở chi nhánh mới
 
-- **Điều kiện**: thu 45.000 xu ở chi nhánh này (gấp đôi sau mỗi chi nhánh) và đạt 4,5 sao.
+- **Điều kiện**: thu 45.000 xu ở chi nhánh này (gấp đôi sau mỗi chi nhánh), đạt 4,5 sao và tiệm cấp 9 (`branchLv`; trước 12/2026 không cần cấp, người chơi rời đi từ cấp 6).
 - **Được**: bản đồ mới, giá bánh ×1,6 mỗi chi nhánh, và **Điểm Thương Hiệu**.
 - **Mất**: tiền, ô đã mở, nâng cấp, sao, chuyên môn.
 - **Giữ**: tên tiệm, mã tiệm, thành tích, cây kỹ năng chuỗi.

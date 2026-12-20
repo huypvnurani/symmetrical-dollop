@@ -107,7 +107,7 @@ export const DISHES = [
   { id: 'pumpkin', lv: 7, name: 'Súp bí đỏ', cost: 14000, price: 12, z: 9.3, t: 5, need: ['yard'], maps: [4] },
   { id: 'tiramisu', lv: 8, name: 'Bánh tiramisu', cost: 24000, price: 15, z: 11.1, t: 5, need: ['yard'], noMaps: [3] },
   { id: 'skewer', lv: 8, name: 'Xiên nướng', cost: 24000, price: 15, z: 11.1, t: 5, need: ['yard'], maps: [3] },
-  { id: 'lava', lv: 10, name: 'Bánh socola tan chảy', cost: 45000, price: 20, z: 12.9, t: 6, need: ['yard'] },
+  { id: 'lava', lv: 10, name: 'Bánh socola tan chảy', cost: 60000, price: 20, z: 12.9, t: 6, need: ['yard'] },
 ];
 const SIDE_Z = [3.6, 5.4, 7.2, 9.3, 11.1, 12.9]; // các chỗ đặt máy món phụ (cột trái, x −9,3)
 const DISH = Object.fromEntries(DISHES.map((d) => [d.id, d]));
@@ -177,10 +177,10 @@ export const PADS = [
   { id: 'waiter3', lv: 8, name: 'Phục vụ bàn', cost: 14000, at: [3.5, 8], need: ['waiter2'] },
   { id: 'sous', lv: 8, name: 'Phụ bếp', cost: 15000, at: [-8.8, -5.2], need: ['chef'] }, // đầu bếp thứ 2 ở bàn topping chính
   { id: 'stocker2', lv: 5, name: 'Nhân viên kho', cost: 6000, at: [-12.4, -3.2], need: ['stocker'] }, // thuê được cả ở bảng Nhân viên (HIRE)
-  { id: 'billboard', lv: 9, name: 'Biển quảng cáo lớn', cost: 21000, at: [23, -6.6] }, // khách +15%
-  { id: 'vip', lv: 9, name: 'Phòng VIP', cost: 24000, at: [-1.5, 13], need: ['yard'] }, // khách VIP tới nhiều gấp rưỡi, boa thêm 40%
-  { id: 'cashier4', lv: 10, name: 'Quầy bán 4', cost: 27000, at: [9.8, 1.2], need: ['cashier3'] },
-  { id: 'mascot', lv: 10, name: 'Linh vật pizza', cost: 30000, at: [3.5, 13], need: ['yard'] }, // khách +10%, vui +3
+  { id: 'billboard', lv: 9, name: 'Biển quảng cáo lớn', cost: 32000, at: [23, -6.6] }, // khách +15%
+  { id: 'vip', lv: 9, name: 'Phòng VIP', cost: 38000, at: [-1.5, 13], need: ['yard'] }, // khách VIP tới nhiều gấp rưỡi, boa thêm 40%
+  { id: 'cashier4', lv: 10, name: 'Quầy bán 4', cost: 45000, at: [9.8, 1.2], need: ['cashier3'] },
+  { id: 'mascot', lv: 10, name: 'Linh vật pizza', cost: 52000, at: [3.5, 13], need: ['yard'] }, // khách +10%, vui +3
 ];
 const PAD = Object.fromEntries(PADS.map((p) => [p.id, p]));
 const PAD_CHOICES = 3; // số ô được chọn cùng lúc
@@ -227,7 +227,7 @@ const RIDES = {
     at: () => [38.2 + Math.random() * 0.6, AIRPORT.z + (Math.random() - 0.5) * 2.4] },
 };
 // Cấp tiệm: mở càng nhiều ô/món thì tiệm càng lên cấp; nâng cấp cao phải chờ tiệm đủ cấp
-export const SHOP_LV = [0, 3, 7, 11, 16, 22, 28, 34, 40, 46]; // cần mở bao nhiêu ô/món để lên cấp 1…10 (cấp 7–10 thêm từ 12/2026)
+export const SHOP_LV = [0, 3, 7, 11, 16, 22, 30, 38, 46, 52]; // cần mở bao nhiêu ô/món để lên cấp 1…10 (cấp 7–10 thêm từ 12/2026)
 // Cấp tiệm cần cho cấp nâng cấp thứ k. Các cấp nâng cấp có từ trước (k ≤ max0, hoặc ≤ max nếu chưa mở rộng) giữ nguyên
 // đường cũ chia theo 6 cấp tiệm để bản lưu cũ không bị khoá lại; cấp nâng cấp mới thêm (k > max0) rải đều vào cấp tiệm 7–10.
 const OLD_TOP = 6;
@@ -241,11 +241,11 @@ export const SHOP_REQ = [null,
   { stars: 3.5, k: 'side', n: 12 },
   { stars: 4.0, k: 'deliv', n: 8, k2: 'earned', n2: 12000 },
   { stars: 4.5, k: 'vip', n: 15 },
-  // Cấp 7–10: con số tạm, sẽ chỉnh khi cân bằng bằng simtest
+  // Cấp 7–10 (cân bằng bằng simtest 150 phút trên 5 bản đồ: cấp 6 ≈ 33', cấp 8 ≈ 60', cấp 10 ≈ 85–95')
   { stars: 4.6, k: 'critic', n: 2, k2: 'earned', n2: 60000 },
   { stars: 4.7, k: 'party', n: 4, k2: 'earned', n2: 110000 },
-  { stars: 4.7, k: 'fast', n: 30, k2: 'earned', n2: 180000 },
-  { stars: 4.8, k: 'vip', n: 60, k2: 'earned', n2: 260000 },
+  { stars: 4.7, k: 'fast', n: 30, k2: 'earned', n2: 250000 },
+  { stars: 4.8, k: 'vip', n: 80, k2: 'earned', n2: 400000 },
 ];
 // Bộ đếm theo chi nhánh (bs) và trọn đời (life); dùng cho cấp tiệm, nhiệm vụ, thành tích
 export const STAT_NAME = {
@@ -744,7 +744,8 @@ export class Sim {
   get title() { return this.name || 'YuhPizza'; }
   get branchGoal() { return 45000 * 2 ** this.branch; }
   get branchStars() { return 4.5; }
-  get branchReady() { return this.earnedHere >= this.branchGoal && this.stars >= this.branchStars; }
+  get branchLv() { return 9; } // tiệm phải tới cấp 9 mới mở được chi nhánh mới (để kịp thấy nội dung cấp 7–10)
+  get branchReady() { return this.earnedHere >= this.branchGoal && this.stars >= this.branchStars && this.shopLv >= this.branchLv; }
   // Điểm Thương Hiệu nhận được khi mở chi nhánh mới: theo tiền kiếm được + số sao ở chi nhánh này
   get brandRaw() { return Math.floor(Math.sqrt(this.earnedHere / 1500)) + Math.max(0, Math.round((this.stars - 3) * 2)); }
   // Mỗi chi nhánh chỉ cho tối đa ngần này điểm (đủ thu gấp đôi mục tiêu + 5 sao); đạt trần thì nên mở chi nhánh mới

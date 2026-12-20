@@ -67,6 +67,12 @@ for (let t = 0; t < MIN * 60; t += DT) {
     if (d < 0.15) { path.shift(); if (!path.length) dwell = 1.2; } else { inp.x = (x - p.x) / d; inp.z = (z - p.z) / d; }
     sim._stuck = (sim._stuck || 0) + DT; if (sim._stuck > 12) { path = []; goal = null; sim._stuck = 0; }
     if (!path.length) sim._stuck = 0;
+    // Đứng im 2 giây (vd. bám đúng mép vùng đi được, lệch ra ngoài 1 chút do làm tròn) → bước lệch 1 chút rồi đi tiếp
+    if (Math.hypot(p.x - (sim._px ?? 0), p.z - (sim._pz ?? 0)) > 0.05) { sim._px = p.x; sim._pz = p.z; sim._still = 0; }
+    else if ((sim._still = (sim._still || 0) + DT) > 2) {
+      sim._still = 0;
+      for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28; const x = p.x + Math.cos(a) * 0.5; const z = p.z + Math.sin(a) * 0.5; if (sim.walkable(x, z)) { path = [[x, z]]; goal = null; break; } }
+    }
   }
   sim.update(DT, inp);
   if (sim.inZone(p, sim.bin) && p.item && p.item !== 'trash') p.still = 2; // bỏ đồ thừa

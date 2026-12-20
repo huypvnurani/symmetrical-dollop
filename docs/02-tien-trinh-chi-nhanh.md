@@ -15,8 +15,8 @@ Người chơi đứng lên ô để trả tiền dần, đủ tiền thì mở.
 | Phương tiện chở khách | Trạm xe buýt (4 · 1.800, trạm ở phía nam sân sát khu dân cư), Cầu qua đường (5 · 3.200, cần Bãi giữ xe; khách +10%, khách ngoài tiệm đi nhanh hơn 30%), Ga tàu điện (5 · 4.500), Sân bay (6 · 12.000) |
 | Riêng bản đồ Đồi thông | Lò sưởi (1 · 150) |
 | Cấp 7–10 (người) | Dọn bàn 3 (7 · 9.500), Bưng bánh 3 (7 · 11.000), Phục vụ bàn 3 (8 · 14.000), Phụ bếp (8 · 15.000: đầu bếp thứ 2 cùng phủ topping ở bàn topping chính) |
-| Cấp 7–10 (bán & giao) | Xe giao 3 (7 · 13.000, không có ở Phố cổ; đỗ phía bắc xe 1), Quầy bán 4 (10 · 27.000: đoạn quầy ngắn nối tiếp, thêm 1 hàng khách) |
-| Cấp 7–10 (kéo khách) | Biển quảng cáo lớn (9 · 21.000: khách +15%, biển 2 cột bên kia đường in tên tiệm), Phòng VIP (9 · 24.000, cần Mở sân: khách VIP tới nhiều gấp rưỡi, VIP boa thêm 40%; nhà kính mái tím ngoài sân bên trái), Linh vật pizza (10 · 30.000, cần Mở sân: khách +10%, vui +3; linh vật bơm hơi to ở góc sân) |
+| Cấp 7–10 (bán & giao) | Xe giao 3 (7 · 13.000, không có ở Phố cổ; đỗ phía bắc xe 1), Quầy bán 4 (10 · 45.000: đoạn quầy ngắn nối tiếp, thêm 1 hàng khách) |
+| Cấp 7–10 (kéo khách) | Biển quảng cáo lớn (9 · 32.000: khách +15%, biển 2 cột bên kia đường in tên tiệm), Phòng VIP (9 · 38.000, cần Mở sân: khách VIP tới nhiều gấp rưỡi, VIP boa thêm 40%; nhà kính mái tím ngoài sân bên trái), Linh vật pizza (10 · 52.000, cần Mở sân: khách +10%, vui +3; linh vật bơm hơi to ở góc sân) |
 | Riêng bản đồ Phố cổ | Xe đẩy pizza (7 · 12.000: khách +20%, xe đẩy + dù sọc trên phố chỗ bãi xe) |
 
 ## 2.2 Cấp tiệm (1 → 10)
@@ -30,12 +30,12 @@ Muốn lên cấp phải đủ **cùng lúc** 3 điều kiện: số ô/món đ�
 | 3 → 4 | 3,5 | Bán 12 món phụ |
 | 4 → 5 | 4,0 | Giao 8 đơn + thu 12.000 xu ở chi nhánh này |
 | 5 → 6 | 4,5 | Phục vụ 15 khách VIP |
-| 6 → 7 | 4,6 | Làm 2 nhà phê bình hài lòng + thu 60.000 xu (tạm) |
-| 7 → 8 | 4,7 | Phục vụ kịp 4 đoàn khách + thu 110.000 xu (tạm) |
-| 8 → 9 | 4,7 | Giao 30 đơn trong 40 giây + thu 180.000 xu (tạm) |
-| 9 → 10 | 4,8 | Phục vụ 60 khách VIP + thu 260.000 xu (tạm) |
+| 6 → 7 | 4,6 | Làm 2 nhà phê bình hài lòng + thu 60.000 xu |
+| 7 → 8 | 4,7 | Phục vụ kịp 4 đoàn khách + thu 110.000 xu |
+| 8 → 9 | 4,7 | Giao 30 đơn trong 40 giây + thu 250.000 xu |
+| 9 → 10 | 4,8 | Phục vụ 80 khách VIP + thu 400.000 xu |
 
-Số ô/món cần: 3 / 7 / 11 / 16 / 22 / 28 / 34 / 40 / 46 cho cấp 2 → 10. Cấp 7–10 đang mở rộng, xem [12-mo-rong-10-cap.md](12-mo-rong-10-cap.md).
+Số ô/món cần: 3 / 7 / 11 / 16 / 22 / 30 / 38 / 46 / 52 cho cấp 2 → 10. Bot simtest (150 phút, 5 bản đồ): cấp 6 ≈ 31–35', cấp 8 ≈ 52–65', cấp 10 ≈ 83–97'. Mở chi nhánh mới cần tiệm cấp 9. Xem [12-mo-rong-10-cap.md](12-mo-rong-10-cap.md).
 
 Màn hình luôn hiện một dòng **mục tiêu kế tiếp** (còn thiếu gì, cần bao nhiêu xu để mở gì).
 
@@ -82,7 +82,7 @@ Mua máy trong tab Món. Khách ngồi ăn gọi thêm, phải mang tới bàn. 
 | 7,2 | 4–5 · 1.600–2.200 · 7–8 | Gà rán | Bánh mì bơ tỏi | Kem trái cây | Gà rán | Gà rán |
 | 9,3 | 7 · 14.000 · 11–12 | Cà phê sữa đá | Trà sen | Sinh tố xoài | Cà phê sữa đá | Súp bí đỏ (12 xu) |
 | 11,1 | 8 · 24.000 · 15 | Bánh tiramisu | Bánh tiramisu | Bánh tiramisu | Xiên nướng | Bánh tiramisu |
-| 12,9 | 10 · 45.000 · 20 | Bánh socola tan chảy | ← | ← | ← | ← |
+| 12,9 | 10 · 60.000 · 20 | Bánh socola tan chảy | ← | ← | ← | ← |
 
 Nâng cấp Máy tự động, Máy món phụ, Món phụ ngon (và hợp đồng bán món phụ) mở khi có **máy món phụ bất kỳ** (`need: 'sides'`, kiểm tra bằng `needOk`), nên Bãi biển và Đồi thông (không có Nước ngọt) cũng nâng được.
 

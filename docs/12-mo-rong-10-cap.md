@@ -5,7 +5,7 @@ Mục tiêu: tiệm có 10 cấp thay vì 6. Mỗi cấp mới (7–10) phải m
 ## Đã có sẵn trên main (khung)
 
 - `SHOP_LV` có 10 mốc: cấp 7–10 cần 28 / 34 / 40 / 46 ô/món đã mở.
-- `SHOP_REQ` có điều kiện tạm cho cấp 6→7 … 9→10 (sao 4,6–4,8 + 1 mục tiêu phụ + tiền thu ở chi nhánh). Số tạm, cân bằng sau.
+- `SHOP_REQ` có điều kiện cho cấp 6→7 … 9→10 (sao 4,6–4,8 + 1 mục tiêu phụ + tiền thu ở chi nhánh), đã cân bằng ở phần D.
 - `shopNeed(max, k, max0)`: cấp nâng cấp cũ (k ≤ `max0`) giữ nguyên đường chia theo 6 cấp tiệm như trước. Cấp nâng cấp mới (k > `max0`) tự rải đều vào cấp tiệm 7–10. Muốn thêm cấp cho 1 nâng cấp: đặt `max0` = max hiện tại, tăng `max`.
 - `lateGame` (hợp đồng quản lý ca) chuyển từ cấp 5 lên cấp 9.
 
@@ -35,6 +35,13 @@ Mục tiêu: tiệm có 10 cấp thay vì 6. Mỗi cấp mới (7–10) phải m
 ### D. Cân bằng (làm sau khi A, B, C đã lên main)
 - Chỉnh `SHOP_LV`, `SHOP_REQ`, giá ô mới, `branchGoal` bằng `node tools/simtest.mjs 60` trên cả 5 bản đồ.
 - Nhịp mong muốn ở chi nhánh 1: cấp 6 ≈ 30', cấp 8 ≈ 45', cấp 10 ≈ 60'; mỗi 2–4 phút có 1 thứ đáng mua; đủ điều kiện mở chi nhánh khoảng cấp 9–10.
+
+- **Đã xong (12/2026)**:
+  - Bot simtest bị đứng im khi bám đúng mép vùng đi được (x = 13, lệch ra ngoài do làm tròn) → bot bước lệch 0,5 m khi đứng im 2 giây. Lỗi chỉ ở bot, người chơi dùng cần điều khiển vẫn trượt dọc mép.
+  - `SHOP_LV` cấp 7–10 = 30 / 38 / 46 / 52; 8→9 cần thu 250.000 xu, 9→10 cần 80 khách VIP + 400.000 xu.
+  - Ô cấp 9–10 đắt hơn (thu nhập cuối chi nhánh ~300 xu/giây): Biển quảng cáo 32.000, Phòng VIP 38.000, Quầy bán 4 45.000, Linh vật 52.000, Bánh socola tan chảy 60.000.
+  - Mở chi nhánh mới cần thêm tiệm cấp 9 (`branchLv`); trước đó đủ điều kiện từ phút ~40 (cấp 6) nên người chơi có thể bỏ qua cấp 7–10.
+  - Kết quả 150 phút: cấp 6 ≈ 31–35', cấp 7 ≈ 42–52', cấp 8 ≈ 52–65', cấp 9 ≈ 66–82', cấp 10 ≈ 83–97'; mở hết ô ở phút 109–139.
 
 ## Quy tắc chung
 - Đọc `docs/09-ban-do-code.md` trước. Không đổi / xoá id cũ trong `PADS`, `UPGRADES`, `DISHES`; trường mới có mặc định an toàn.
