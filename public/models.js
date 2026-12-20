@@ -66,7 +66,8 @@ export function pizzaGeo(baked, tier = 2) {
   return b.geo();
 }
 export const ITEM_H = { dough: 0.23, raw: 0.115, pizza: 0.115, trash: 0.16, coin: 0.075, drink: 0.36, icecream: 0.36, chicken: 0.24, wheat: 0.2, flour: 0.28,
-  tomato: 0.2, grass: 0.2, milk: 0.34, sauce: 0.3, cheese: 0.2, cold: 0.32, mush: 0.24, egg: 0.22, garlic: 0.16, coconut: 0.38, fruitice: 0.36, cocoa: 0.3 };
+  tomato: 0.2, grass: 0.2, milk: 0.34, sauce: 0.3, cheese: 0.2, cold: 0.32, mush: 0.24, egg: 0.22, garlic: 0.16, coconut: 0.38, fruitice: 0.36, cocoa: 0.3,
+  coffee: 0.34, lotustea: 0.24, smoothie: 0.4, pumpkin: 0.18, tiramisu: 0.2, skewer: 0.16, lava: 0.24 };
 export function itemGeos() {
   const dough = new THREE.SphereGeometry(0.27, 12, 8); dough.scale(1, 0.5, 1);
   return {
@@ -96,6 +97,15 @@ export function itemGeos() {
     coconut: new Build().ball(0.17, 0x8a5a2e, 0, 0.16, 0, 10).cyl(0.13, 0.13, 0.04, 0xfff8ea, 0, 0.28, 0, 10).box(0.025, 0.3, 0.025, 0xff6b8a, 0.05, 0.28, 0, 0, 0.01).geo(),
     fruitice: new Build().cyl(0.15, 0.08, 0.2, C.white, 0, 0, 0, 10).ball(0.13, 0xff8a3d, -0.05, 0.25, 0, 8).ball(0.12, 0x7cc94a, 0.07, 0.26, 0.03, 8).ball(0.04, C.red, 0, 0.36, 0, 6).geo(),
     cocoa: new Build().cyl(0.14, 0.12, 0.24, 0xf4f1ea, 0, 0, 0, 12).cyl(0.12, 0.12, 0.02, 0x5a3420, 0, 0.23, 0, 12).ball(0.05, C.white, 0.02, 0.26, 0, 6).geo(),
+    // Món cấp 7–10
+    coffee: new Build().cyl(0.12, 0.1, 0.18, 0x5a3420, 0, 0, 0, 12).cyl(0.125, 0.12, 0.1, 0xe8cfa8, 0, 0.18, 0, 12).box(0.025, 0.2, 0.025, C.white, 0.05, 0.2, 0, 0, 0.01).geo(),
+    lotustea: new Build().cyl(0.18, 0.18, 0.03, C.white, 0, 0, 0, 12).cyl(0.12, 0.09, 0.15, 0xf4f1ea, 0, 0.03, 0, 12).cyl(0.11, 0.11, 0.01, 0xc8b04a, 0, 0.17, 0, 12).ball(0.04, 0xf28ab2, 0.12, 0.06, 0.1, 6).geo(),
+    smoothie: new Build().cyl(0.13, 0.1, 0.28, 0xffb52e, 0, 0, 0, 12).ball(0.11, 0xfff3d6, 0, 0.29, 0, 10).box(0.025, 0.3, 0.025, 0x7cc94a, 0.05, 0.22, 0, 0, 0.01).ball(0.04, 0xff8a3d, -0.06, 0.37, 0.03, 6).geo(),
+    pumpkin: new Build().cyl(0.19, 0.11, 0.14, 0xf4f1ea, 0, 0, 0, 12).cyl(0.175, 0.175, 0.02, 0xf08a24, 0, 0.12, 0, 12).ball(0.035, 0xfff3d6, 0.03, 0.14, 0.02, 6).box(0.08, 0.01, 0.04, C.basil, -0.06, 0.14, -0.05, 0.5, 0.005).geo(),
+    tiramisu: new Build().box(0.36, 0.05, 0.3, 0xe9d8b4, 0, 0, 0, 0, 0.02).box(0.36, 0.04, 0.3, 0x6b3f22, 0, 0.05, 0, 0, 0.01).box(0.36, 0.06, 0.3, 0xf4ead2, 0, 0.09, 0, 0, 0.02).box(0.36, 0.03, 0.3, 0x5a3420, 0, 0.15, 0, 0, 0.01).geo(),
+    skewer: new Build().box(0.48, 0.03, 0.22, C.white, 0, 0, 0, 0, 0.01).box(0.5, 0.02, 0.02, C.woodL, 0, 0.07, 0, 0, 0.005)
+      .ball(0.05, 0x8a4a2a, -0.15, 0.08, 0, 7).ball(0.045, C.red, -0.05, 0.08, 0, 7).ball(0.05, 0x8a4a2a, 0.05, 0.08, 0, 7).ball(0.045, 0x7cc94a, 0.15, 0.08, 0, 7).geo(),
+    lava: new Build().cyl(0.18, 0.18, 0.03, C.white, 0, 0, 0, 12).cyl(0.1, 0.12, 0.13, 0x4a2a18, 0, 0.03, 0, 12).cyl(0.07, 0.1, 0.02, 0x6b3a1f, 0, 0.16, 0, 10).ball(0.04, C.red, 0.03, 0.2, 0, 6).geo(),
   };
 }
 
@@ -336,7 +346,9 @@ export function fence(len) {
 
 // ---------- máy mới, xe, trang trí ----------
 const DISH_COL = { drink: [0xe8453a, 0x9fe0d8], icecream: [0xf7a8c4, 0xfff3d6], chicken: [0xe0a030, 0x8a5128],
-  garlic: [0xd99a5b, 0x8fb84a], coconut: [0x6fbf5a, 0x8a5a2e], fruitice: [0xff8a3d, 0xfff3d6], cocoa: [0x6b3f2a, 0xf4f1ea] };
+  garlic: [0xd99a5b, 0x8fb84a], coconut: [0x6fbf5a, 0x8a5a2e], fruitice: [0xff8a3d, 0xfff3d6], cocoa: [0x6b3f2a, 0xf4f1ea],
+  coffee: [0x3a2a24, 0xe8cfa8], lotustea: [0x6fa86a, 0xf28ab2], smoothie: [0xffb52e, 0x7cc94a], pumpkin: [0xc9673e, 0xf08a24],
+  tiramisu: [0xe9d8b4, 0x6b3f22], skewer: [0x3a3033, 0xff7a2e], lava: [0x6b3a1f, 0xf4f1ea] };
 export function sideMachine(id) {
   const [a, c] = DISH_COL[id]; const b = new Build();
   b.box(1.2, 0.95, 1.4, a, 0, 0, 0, 0, 0.08).box(0.2, 0.05, 1.3, C.steel, 0.55, 0.95, 0, 0, 0.02);
@@ -346,6 +358,20 @@ export function sideMachine(id) {
   if (id === 'coconut') b.box(0.8, 0.12, 1.2, C.wood, -0.15, 0.95, 0, 0, 0.03).ball(0.22, 0x8a5a2e, -0.2, 1.3, -0.35, 10).ball(0.22, 0x6fbf5a, -0.2, 1.3, 0.05, 10).ball(0.22, 0x8a5a2e, -0.2, 1.3, 0.42, 10);
   if (id === 'fruitice') b.box(0.8, 0.5, 1.3, C.white, -0.15, 0.95, 0, 0, 0.1).ball(0.22, a, -0.2, 1.6, -0.3, 10).ball(0.22, 0x7cc94a, -0.2, 1.6, 0.3, 10);
   if (id === 'cocoa') b.box(0.7, 1.0, 1.0, a, -0.2, 0.95, 0, 0, 0.1).cyl(0.06, 0.06, 0.2, C.steelD, 0.2, 1.45, 0, 8).box(0.06, 0.3, 0.7, c, 0.16, 1.3, 0, 0, 0.03);
+  if (id === 'coffee') b.box(0.7, 0.85, 1.1, a, -0.2, 0.95, 0, 0, 0.1).box(0.06, 0.4, 0.8, c, 0.16, 1.25, 0, 0, 0.03).box(0.35, 0.08, 0.9, C.steelD, 0.05, 1.12, 0, 0, 0.03)
+    .cyl(0.05, 0.05, 0.14, C.steel, 0.15, 0.98, -0.25, 8).cyl(0.05, 0.05, 0.14, C.steel, 0.15, 0.98, 0.25, 8).cyl(0.07, 0.06, 0.12, C.white, -0.25, 1.8, 0.3, 10);
+  if (id === 'lotustea') b.box(0.8, 0.1, 1.2, C.wood, -0.15, 0.95, 0, 0, 0.03).ball(0.2, 0xf4f1ea, -0.2, 1.25, -0.25, 10).box(0.25, 0.04, 0.04, 0xf4f1ea, 0.05, 1.27, -0.25, 0, 0.01)
+    .ball(0.06, 0x6fa86a, -0.2, 1.47, -0.25, 6).cyl(0.22, 0.24, 0.06, a, -0.2, 1.05, 0.3, 12).ball(0.1, c, -0.2, 1.17, 0.3, 8).ball(0.07, 0xffd1e0, -0.12, 1.2, 0.36, 6);
+  if (id === 'smoothie') b.box(0.6, 0.25, 0.6, C.steelD, -0.2, 0.95, -0.25, 0, 0.05).cyl(0.17, 0.13, 0.5, 0xffd58a, -0.2, 1.2, -0.25, 12).cyl(0.18, 0.18, 0.05, C.dark, -0.2, 1.7, -0.25, 12)
+    .ball(0.13, a, -0.25, 1.08, 0.3, 10).ball(0.12, 0xff8a3d, -0.1, 1.06, 0.45, 10).ball(0.05, c, -0.25, 1.22, 0.3, 6);
+  if (id === 'pumpkin') b.cyl(0.4, 0.34, 0.45, C.steelD, -0.15, 0.95, -0.15, 14).cyl(0.37, 0.37, 0.03, c, -0.15, 1.37, -0.15, 14).box(0.05, 0.5, 0.05, C.wood, -0.05, 1.3, -0.1, 0, 0.01)
+    .ball(0.2, c, -0.2, 1.12, 0.45, 10).box(0.05, 0.1, 0.05, 0x5a7a2e, -0.2, 1.28, 0.45, 0, 0.01);
+  if (id === 'tiramisu') b.box(0.8, 0.55, 1.3, C.white, -0.15, 0.95, 0, 0, 0.1).box(0.06, 0.4, 1.1, 0xbfe0f5, 0.26, 1.02, 0, 0, 0.02)
+    .box(0.5, 0.08, 0.45, a, -0.2, 1.5, -0.3, 0, 0.02).box(0.5, 0.05, 0.45, c, -0.2, 1.58, -0.3, 0, 0.01).box(0.5, 0.08, 0.45, a, -0.2, 1.5, 0.3, 0, 0.02).box(0.5, 0.05, 0.45, c, -0.2, 1.58, 0.3, 0, 0.01);
+  if (id === 'skewer') { b.box(0.9, 0.3, 1.2, C.steelD, -0.1, 0.95, 0, 0, 0.05).box(0.7, 0.04, 1.0, c, -0.1, 1.24, 0, 0, 0.01);
+    for (const z of [-0.3, 0, 0.3]) b.box(0.8, 0.03, 0.03, C.woodL, -0.1, 1.32, z, 0, 0.005).ball(0.06, 0x8a4a2a, -0.3, 1.34, z, 7).ball(0.055, C.red, -0.12, 1.34, z, 7).ball(0.06, 0x8a4a2a, 0.06, 1.34, z, 7); }
+  if (id === 'lava') b.box(0.8, 0.5, 1.3, c, -0.15, 0.95, 0, 0, 0.1).box(0.06, 0.4, 1.1, 0xbfe0f5, 0.26, 1.02, 0, 0, 0.02)
+    .cyl(0.14, 0.16, 0.2, a, -0.2, 1.45, -0.3, 12).cyl(0.14, 0.16, 0.2, a, -0.2, 1.45, 0.3, 12).ball(0.05, C.red, -0.2, 1.68, -0.3, 6).ball(0.05, C.red, -0.2, 1.68, 0.3, 6);
   if (id === 'chicken') b.box(0.9, 0.35, 1.2, C.steel, -0.1, 0.95, 0, 0, 0.05).box(0.7, 0.05, 1.0, 0xc4762a, -0.1, 1.28, 0, 0, 0.02).box(0.08, 0.9, 1.3, c, -0.55, 0.95, 0, 0, 0.03);
   return b.mesh();
 }

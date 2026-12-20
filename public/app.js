@@ -184,7 +184,7 @@ $('btnBrand').onclick = () => { unlockSound(); tab = 'branch'; showUpgrades(); }
 function showQuests() { openSheet('quest', 'Nhiệm vụ', questSheet(sim)); }
 $('btnQuest').onclick = () => { unlockSound(); showQuests(); };
 $('btnImport').onclick = () => { unlockSound(); const k = sim.shortIng; if (k && sim.importIng(k)) saveLocal(); };
-// Tiệm vừa lên cấp 2/3/4 mà chưa chọn chuyên môn → hiện bảng chọn (đóng thì 20 giây sau hỏi lại)
+// Tiệm vừa lên cấp có mốc chuyên môn mà chưa chọn chuyên môn → hiện bảng chọn (đóng thì 20 giây sau hỏi lại)
 let forkSnooze = 0;
 function checkFork() {
   const l = sim.forkPending;

@@ -23,11 +23,12 @@ Mục tiêu: tiệm có 10 cấp thay vì 6. Mỗi cấp mới (7–10) phải m
 - Mỗi bản đồ phải có đủ ít nhất 46 ô/món tính tới cấp 10 (Phố cổ hiện chỉ có 45, cần ô riêng cho Phố cổ). Ô mới đặt ở chỗ trống, không đè lối đi (`WALK`) hay ô cũ.
 - Id mới, không đổi id cũ. Tài liệu: bảng ô trong `docs/02`.
 
-### C. Món và mục tiêu cấp 7–10 (`DISHES`, `FORKS`, `CHAPTERS`)
+### C. Món và mục tiêu cấp 7–10 (`DISHES`, `FORKS`, `CHAPTERS`) — **đã xong**
 - Thêm món phụ cấp 7–10 (mỗi bản đồ ít nhất 1 món mới), cần chỗ đặt máy món phụ mới.
 - Thêm 2 mốc chuyên môn hoá ở cấp 6 và 8 (`FORKS`, `forkPending`, `forkBox` đang cứng `[2, 3, 4]`).
 - Thêm chương nhiệm vụ 7–10 cho giai đoạn cuối.
 - Tài liệu: `docs/02`, `docs/06`.
+- Đã làm: 7 món mới (cấp 7 / 8 / 10, mỗi bản đồ 3 món, máy ngoài sân cột trái, xem bảng 2.5 trong `docs/02`), mốc chuyên môn 6 (Món phụ) và 8 (Khách hàng), chương 7–10 (15.000 → 50.000 xu). Giá món là số tạm cho phần D.
 
 ### D. Cân bằng (làm sau khi A, B, C đã lên main)
 - Chỉnh `SHOP_LV`, `SHOP_REQ`, giá ô mới, `branchGoal` bằng `node tools/simtest.mjs 60` trên cả 5 bản đồ.

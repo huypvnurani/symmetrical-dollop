@@ -229,7 +229,7 @@ export class View {
     else if (id === 'oven2') o = this.addOven(sim.ovens[1]);
     else if (id === 'belt1') { o = this.put(M.belt(2.1), -3.9, -6); this.belts.belt1 = o; }
     else if (id === 'belt2') this.makeBelt2();
-    else if (DISHES.some((d) => d.id === id)) { const s = sim.sides.find((q) => q.id === id); o = this.put(M.sideMachine(id), s.box[0], s.box[1]); this.zone(s); }
+    else if (DISHES.some((d) => d.id === id)) { const s = sim.sides.find((q) => q.id === id); o = this.put(M.sideMachine(id), s.box[0], s.box[1]); this.zone(s); if (s.z > 12 && this.yardPlant) this.yardPlant.visible = false; }
     else if (sim.fields.some((q) => q.id === id)) {
       const f = sim.fields.find((q) => q.id === id);
       o = this.drawField(f); this.put(M.cart(), f.box[0], f.box[1]); this.zone(f);
@@ -288,7 +288,9 @@ export class View {
       o = this.put(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z1, FLOOR.yardZ1, 'yard', this.theme), 0, 0);
       if (this.edge) { this.world.remove(this.edge); this.edge = null; }
       this.put(M.fence(22), 1, FLOOR.yardZ1 - 0.1); this.put(M.fence(5.4), -9.9, 11.3, Math.PI / 2); this.put(M.fence(5.4), 11.9, 11.3, Math.PI / 2);
-      this.put(M.plant(1.2), -9.2, 13.3); this.put(M.plant(1.2), 11.2, 13.3);
+      // Cây góc trái sân nhường chỗ cho máy món phụ cuối cột (z 12,9)
+      if (!sim.sides.some((q) => q.z > 12)) this.yardPlant = this.put(M.plant(1.2), -9.2, 13.3);
+      this.put(M.plant(1.2), 11.2, 13.3);
     }
     if (id === 'oven2' && this.belts.belt2) this.makeBelt2();
     if (o && anim) this.pops.push({ o, t: 0 });

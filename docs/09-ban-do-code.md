@@ -27,13 +27,13 @@
 | `CARPARK`, `SQUADS` | Bãi đỗ ô tô (làn, đường nội bộ, 4 chỗ x, chỗ 0 ưu tiên) và xe ưu tiên; `updateCars`, `this.cars.slots` (state free/in/park/out) |
 | `DECOR` | Đồ trang trí (id chỉ thêm vào cuối). Lưu `decor` (mảng id) + `floorStyle`; `decorVui` cộng vào `moodBase` và `tipMult`; `decorCost`, `buyDecor`, `setFloor`, event `decor`. Hình: `M.painting/tablecloth/fishTank/piano/fountain`, `M.FLOOR_STYLES`, `view.layFloor()` |
 | `STAFF_ROLE`, `STAFF_MAX`, `staffName` | Nhân viên có tên (theo id ô thuê, không trùng) và cấp. Agent có `pad` = id ô; cấp lưu trong `up['n.<id ô>']`; `staffLv`, `staffBoost`, `staffCost`, `buyStaff`, `crew`. Bảng tên trên đầu: `tagTex` trong view.js |
-| `DISHES` | Máy món phụ (kể cả món riêng của từng bản đồ) |
+| `DISHES`, `SIDE_Z` | Máy món phụ (kể cả món riêng của từng bản đồ; `need` = ô cần có, món cấp 7+ cần `yard`). `SIDE_Z` = các chỗ đặt máy trong cột trái; món riêng thế chỗ theo `z` gốc (`dishShown` so `s.dish.z`) |
 | `RECIPES`, `SKUS`, `INGS` | Loại bánh, nguyên liệu mỗi loại cần, nguồn nguyên liệu (thêm vào cuối: `egg` từ `coop`, SKU 6 Trứng bacon) |
 | `CROPS` | Cây trồng ở ruộng (lúa mì, cà chua, cỏ, nấm); `maps` = chỉ trồng ở các bản đồ này (`cropOk`) |
 | `SHOP_LV`, `SHOP_REQ` | Điều kiện lên cấp tiệm |
 | `CHAPTERS`, `CONTRACTS`, `ACHIEVEMENTS` | Nhiệm vụ chương, hợp đồng ngắn hạn, thành tích |
 | `BIG_CONTRACTS`, `BADGES` | Hợp đồng quản lý ca cuối chi nhánh (có giờ hạn), huy hiệu chi nhánh (lưu ở `badges`, reset khi mở chi nhánh) |
-| `FORKS` | Chuyên môn hoá ở cấp 2, 3, 4 |
+| `FORKS`, `FORK_LVS` | Chuyên môn hoá ở cấp 2, 3, 4, 6, 8 (`FORK_LVS` = các cấp có mốc, dùng cho `forkPending` và `forkBox`) |
 | `META`, `META_GROUPS` | Cây kỹ năng chuỗi (Điểm Thương Hiệu), chia 4 nhánh; `req` = kỹ năng cần có trước, `branch` = số chi nhánh cần mở. `BOOK_PAD` = ô Sổ tay chi nhánh mở sẵn. Kỹ năng tinh thông `m0`…`m4` có `map`, kiểm tra bằng `mastery(map)`, bản đồ đã xong lưu ở `mapsDone` |
 | `MAPS` | 5 bản đồ chi nhánh |
 | `WEEK_EVENTS`, `weekOf`, `profileOf` | Sự kiện tuần xoay theo giờ thật (`week` trong bản lưu, `setNow` gọi mỗi 30 giây), hồ sơ tiệm dựng từ 1 bản lưu |

@@ -61,5 +61,24 @@ Có **khoá theo dây chuyền**:
 | 2 – Lò nướng | Lò củi: nướng chậm hơn 20%, giá bánh +25%, khách vui +10 | Lò băng chuyền: nướng nhanh +80%, khay chứa thêm 8 |
 | 3 – Mô hình tiệm | Ăn tại chỗ: tiền boa +35%, món phụ ×1,5 | Giao hàng: tối đa 5 đơn, xe nhanh +40%, ít khách ngồi ăn hơn |
 | 4 – Nhân sự | Chuyên môn sâu: làm đúng việc của mình nhanh hơn 50% | Đa năng: thu ngân rảnh thì dọn bàn, nông dân rảnh thì bưng bánh |
+| 6 – Món phụ | Thượng hạng: giá món phụ +40%, khách chờ món phụ lâu hơn 8 giây | Siêu tốc: máy món phụ làm nhanh gấp đôi, khách gọi món phụ nhiều hơn 30% |
+| 8 – Khách hàng | Sang trọng: khách VIP nhiều gấp đôi (cả khách đi bộ lẫn xuống xe), giá bánh +10% | Bình dân: khách tới đông hơn 30% (đi bộ và xuống xe), khách chờ bớt bực 20% |
+
+Bản lưu cũ đã ở cấp 6 trở lên sẽ được hỏi chọn mốc mới khi nạp (mốc nào chưa chọn thì hiện bảng chọn). Mốc chuyên môn lấy từ `FORK_LVS` (khoá của `FORKS`).
+
+## 2.5 Món phụ (DISHES)
+
+Mua máy trong tab Món. Khách ngồi ăn gọi thêm, phải mang tới bàn. Máy xếp 1 cột sát tường trái (x −9,3), mỗi món có chỗ `z` riêng; món riêng bản đồ thế chỗ món thường cùng `z`. Từ cấp 7, máy đặt tiếp ra sân (z 9,3 / 11,1 / 12,9) nên cần **Mở sân**; cây góc trái sân tự ẩn khi có máy ở chỗ cuối.
+
+| Chỗ (z) | Cấp · giá · xu/phần | Phố thường | Phố cổ | Bãi biển | Phố đêm | Đồi thông |
+|---|---|---|---|---|---|---|
+| 3,6 | 2 · 250–320 · 3–4 | Nước ngọt | Nước ngọt | Nước dừa | Nước ngọt | Socola nóng |
+| 5,4 | 3 · 900 · 5 | Kem | Kem | Kem | Kem | Kem |
+| 7,2 | 4–5 · 1.600–2.200 · 7–8 | Gà rán | Bánh mì bơ tỏi | Kem trái cây | Gà rán | Gà rán |
+| 9,3 | 7 · 14.000 · 11–12 | Cà phê sữa đá | Trà sen | Sinh tố xoài | Cà phê sữa đá | Súp bí đỏ (12 xu) |
+| 11,1 | 8 · 24.000 · 15 | Bánh tiramisu | Bánh tiramisu | Bánh tiramisu | Xiên nướng | Bánh tiramisu |
+| 12,9 | 10 · 45.000 · 20 | Bánh socola tan chảy | ← | ← | ← | ← |
+
+Khách thích hơn (gọi nhiều gấp 2,5): Bãi biển — kem, kem trái cây, sinh tố xoài; ban đêm — gà rán, đồ uống, xiên nướng; Đồi thông — súp bí đỏ. Giá là số tạm, cân bằng ở phần D.
 
 ← [Mục lục](README.md)

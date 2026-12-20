@@ -1,6 +1,6 @@
 // Giao diện phần mở rộng: nhiệm vụ, thành tích, chuyên môn hoá, điều kiện lên cấp, chi nhánh + cây kỹ năng chuỗi.
 // Chỉ dựng HTML từ trạng thái Sim; app.js lo mở bảng và bắt sự kiện bấm.
-import { ACHIEVEMENTS, BADGES, FORKS, META, META_GROUPS, WEATHER, forkCost, branchName, MAPS, CROPS, INGS, ING_IDS, PORTION, RACK_MAX, SKUS, RECIPES, IMPORT_ALL_LV } from './sim.js';
+import { ACHIEVEMENTS, BADGES, FORKS, FORK_LVS, META, META_GROUPS, WEATHER, forkCost, branchName, MAPS, CROPS, INGS, ING_IDS, PORTION, RACK_MAX, SKUS, RECIPES, IMPORT_ALL_LV } from './sim.js';
 import { coin } from './icons.js';
 
 export const fmt = (n) => (n < 10000 ? String(n) : n < 1e6 ? (Math.floor(n / 100) / 10).toLocaleString('vi') + 'K' : (Math.floor(n / 1e4) / 100).toLocaleString('vi') + 'M');
@@ -36,7 +36,7 @@ export function levelBox(sim) {
 
 // Chuyên môn hoá: các mốc đã mở và lựa chọn hiện tại (đổi lại tốn xu)
 export function forkBox(sim) {
-  const rows = [2, 3, 4].filter((l) => sim.shopLv >= l).map((l) => {
+  const rows = FORK_LVS.filter((l) => sim.shopLv >= l).map((l) => {
     const F = FORKS[l]; const v = sim.fork(l); const c = Math.round(forkCost(l) * sim.mult);
     const opt = (k) => {
       const on = v === k;
@@ -48,7 +48,7 @@ export function forkBox(sim) {
   return rows.length ? `<div class="mt-3 flex items-center gap-2">${ic('fork', 'w-7 h-7')}<p class="font-bold text-[#3a2018]">Chuyên môn hoá</p></div>${rows.join('')}` : '';
 }
 
-// Bảng chọn chuyên môn hiện ra khi tiệm vừa lên cấp 2, 3, 4
+// Bảng chọn chuyên môn hiện ra khi tiệm vừa lên cấp có mốc (FORK_LVS)
 export function forkSheet(sim, l) {
   const F = FORKS[l];
   const opt = (k, col) => `<button data-fork="${l}:${k}" class="w-full rounded-2xl p-4 text-left text-white active:opacity-80" style="background:${col}">
@@ -61,7 +61,7 @@ export function forkSheet(sim, l) {
 export function questSheet(sim) {
   const c = sim.chapter;
   const chap = c ? `<div class="rounded-xl bg-[#f3e2c6] p-3">
-      <div class="flex items-center gap-2">${ic('quest', 'w-8 h-8')}<p class="flex-1 font-bold text-[#3a2018]">Chương ${c.i + 1}</p><span class="flex items-center gap-1 text-sm font-bold text-[#3a2018]">${coin()}${fmt(c.r)} + 1 nâng cấp miễn phí</span></div>
+      <div class="flex items-center gap-2">${ic('quest', 'w-8 h-8')}<p class="flex-1 whitespace-nowrap font-bold text-[#3a2018]">Chương ${c.i + 1}</p><span class="flex items-center gap-1 text-right text-sm font-bold text-[#3a2018]">${coin()}${fmt(c.r)} + 1 nâng cấp miễn phí</span></div>
       <ul class="mt-1">${c.tasks.map(taskRow).join('')}</ul></div>`
     : `<p class="rounded-xl bg-[#e3f1df] p-3 font-semibold text-[#24572f]">Đã xong mọi chương ở chi nhánh này</p>`;
   const cts = sim.contractList();
