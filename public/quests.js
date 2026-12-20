@@ -214,6 +214,7 @@ export function toastText(e) {
     case 'book': return `Có nhà đặt trước ${e.n} bánh, giao sau khoảng ${e.s} giây. Giao đúng giờ được gấp đôi tiền`;
     case 'bookOk': return `Giao đơn hẹn đúng giờ: +${fmt(e.v)} xu`;
     case 'bookLost': return 'Lỡ giờ đơn hẹn, nhà đó giận rồi';
+    case 'lunch': return 'Giờ trưa ở khu chung cư: đơn to tới dồn dập';
     case 'regular': return 'Có thêm 1 nhà khách quen: đặt thường hơn, boa thêm';
     case 'homeMad': return 'Giao trễ, 1 nhà giận, tạm không đặt bánh';
     case 'freeUp': return 'Thưởng thêm 1 lượt nâng cấp miễn phí (bấm Nâng cấp để dùng)';
@@ -239,6 +240,7 @@ export function toastText(e) {
       : e.id === 'carpark' ? 'Khách đi ô tô tới theo nhóm 2–4 người. Thỉnh thoảng có xe cảnh sát, cứu hỏa, cấp cứu ghé mua'
       : e.id === 'homes1' ? 'Có thêm đơn giao. Xe chạy tới tận cửa nhà khách, ghim đỏ trên nóc là nhà đang chờ pizza'
       : e.id === 'homes2' ? 'Khu dân cư 2 xa hơn: đơn nhiều hơn, mỗi đơn trả thêm 35%'
+      : e.id === 'homes3' ? 'Toà chung cư đặt đơn to 8–10 bánh, trả gần gấp đôi. Giờ trưa đơn tới dồn dập, nhớ để sẵn bánh ở quầy giao'
       : e.id === 'drone' ? 'Drone bay thẳng tới nhà khách, nhanh gấp đôi xe máy'
       : e.id === 'dairy' ? 'Bò giờ cho sữa nhanh hơn. Mang sữa ra sau bếp, máy làm phô mai đưa thẳng vào tủ đệm'
       : e.id === 'cold' ? 'Chuyến hàng lạnh dỡ thùng ra pallet sau tiệm (trả tiền theo thùng). Bưng thùng vào kho lạnh' : null;

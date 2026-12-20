@@ -19,6 +19,7 @@ const THEMES = [ // theo bản đồ: Phố thường, Phố cổ, Bãi biển, 
   { grass: 0x5f7a8f, path: 0x3e4752, tree: 'building', tile: 0x6b5a80, tileB: 0x5a4a6e, yard: 0x7d6f8f, yardB: 0x6f6182, wall: 0x4a3f5e, trim: 0xff5fa2, base: 0x2fd0c8, dusk: true },
   { grass: 0xeef3f5, path: 0xcfd8dc, tree: 'pine', tile: 0xe8d2b0, tileB: 0xd9bf98, yard: 0x9cae7e, yardB: 0x8fa271, wall: 0x9c6b45, trim: 0xf4f8fa, base: 0x6b4a2e, snow: true },
 ];
+const roofY = (h) => (h.d === 3 ? 6.2 : 3.3); // độ cao ghim / tim trên nóc (toà chung cư cao hơn)
 const SKU_COL = ['#e8453a', '#ffcf4d', '#c4553a', '#4d8fd0', '#6f8f3a', '#8a5a2e', '#ff9f1c']; // màu chấm từng loại bánh trên bong bóng
 const PAINT = [null, 0xf7d6e0, 0xd9ecd0, 0xfff1b8];
 const SCOOTER_COLS = [0xe8453a, 0x4d7fd0, 0x46a06b, 0xf2c14e, 0x7a5bb5, 0x50697d];
@@ -264,7 +265,7 @@ export class View {
       for (const b of sim.deliv.bikes) this.addBike(b);
     } else if (id === 'bike2' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.i === 1); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
     else if (id === 'drone' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.drone); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
-    else if (id === 'homes1' || id === 'homes2') this.buildHomes();
+    else if (id === 'homes1' || id === 'homes2' || id === 'homes3') this.buildHomes();
     else if (id === 'parking') { o = this.put(M.booth(), 20.4, -3.9); this.buildLot(); }
     else if (id === 'carpark' && sim.cars) { o = this.put(M.carpark(CARPARK.xs, CARPARK.z, CARPARK.aisle), 0, 0); this.carSlots = sim.cars.slots.map((q) => ({ q, g: null, key: null })); }
     else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -2.6); this.hook2 = o.userData.hook; this.zone(sim.mixer2); } // khay bột quay về phía băng chuyền 3
@@ -371,8 +372,8 @@ export class View {
     grp.add(M.street(x0, STREET.road - 1.3, STREET.z));
     HOUSES.forEach((h, i) => {
       if (h.d > n) { this.homePins.push(null); return; }
-      const o = M.house(i * 3 + h.d); o.position.set(h.x, 0, h.z); o.rotation.y = h.z > STREET.z ? Math.PI : 0; grp.add(o);
-      const p = M.orderPin(); p.position.set(h.x, 3.3, h.z); p.visible = false; grp.add(p); this.homePins.push(p);
+      const o = h.d === 3 ? M.apartment(i) : M.house(i * 3 + h.d); o.position.set(h.x, 0, h.z); o.rotation.y = h.z > STREET.z ? Math.PI : 0; grp.add(o);
+      const p = M.orderPin(); p.position.set(h.x, roofY(h), h.z); p.visible = false; grp.add(p); this.homePins.push(p);
     });
     this.world.add(grp);
   }
@@ -633,7 +634,7 @@ export class View {
     if (this.homePins.length && sim.deliv) {
       const want = new Set([...sim.deliv.orders.map((o) => o.house), ...sim.deliv.bikes.filter((b) => b.state === 'out').map((b) => b.house)]);
       const bk = sim.book; if (bk) want.add(bk.house);
-      this.homePins.forEach((p, i) => { if (p) { p.visible = want.has(i); p.position.y = 3.3 + Math.sin(t * 3 + i) * 0.15; p.rotation.y = t * 1.5; } });
+      this.homePins.forEach((p, i) => { if (p) { p.visible = want.has(i); p.position.y = roofY(HOUSES[i]) + Math.sin(t * 3 + i) * 0.15; p.rotation.y = t * 1.5; } });
       // Tim trên nóc nhà khách quen; nhà đang giận hiện mặt cau
       const hk = HOUSES.map((h, i) => (this.homePins[i] ? (sim.mad[i] > 0 ? 'm' : sim.love[i] >= 3 ? 'h' : '') : '')).join(',');
       if (hk !== this.heartKey) {
@@ -641,7 +642,7 @@ export class View {
         HOUSES.forEach((h, i) => {
           const k = hk.split(',')[i]; if (!k) return;
           const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.heartTex(k), transparent: true, depthTest: false })); s.renderOrder = 8;
-          s.position.set(h.x - 0.9, 2.9, h.z); s.scale.set(0.8, 0.8, 1); this.world.add(s); this.hearts.push(s);
+          s.position.set(h.x - 0.9, roofY(h) - 0.4, h.z); s.scale.set(0.8, 0.8, 1); this.world.add(s); this.hearts.push(s);
         });
       }
       // Đồng hồ đếm ngược trên ghim nhà có đơn hẹn
@@ -659,7 +660,7 @@ export class View {
           this.bookTag.scale.set(1.7, 0.7, 1); this.world.add(this.bookTag);
         }
         this.bookTag.visible = !!bk;
-        if (bk) { const h = HOUSES[bk.house]; this.bookTag.position.set(h.x, 4.1, h.z); this.bookTex.userData.redraw(Math.max(0, Math.ceil(bk.due - sim.time))); }
+        if (bk) { const h = HOUSES[bk.house]; this.bookTag.position.set(h.x, roofY(h) + 0.8, h.z); this.bookTex.userData.redraw(Math.max(0, Math.ceil(bk.due - sim.time))); }
       }
     }
     for (const { g, b } of this.bikes) {

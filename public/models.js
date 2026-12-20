@@ -371,6 +371,15 @@ export function house(seed = 0) {
   b.box(0.8, 0.1, 0.5, 0xd9d2c3, 0.35, 0, 1.15, 0, 0.02).box(0.12, 0.7, 0.12, C.white, 0.95, 0, 1.35, 0, 0.02).box(0.26, 0.22, 0.2, C.red, 0.95, 0.7, 1.35, 0, 0.03);
   return b.mesh();
 }
+// Toà chung cư 4 tầng: tường kem, cửa sổ sáng, sảnh kính, mái phẳng có bồn nước
+export function apartment(seed = 0) {
+  const wall = [0xe9dcc4, 0xcfd8e3][seed % 2]; const b = new Build();
+  b.box(2.8, 5, 2.2, wall, 0, 0, 0, 0, 0.06).box(3, 0.16, 2.4, 0x8a8f96, 0, 5, 0, 0, 0.02);
+  for (let f = 0; f < 4; f++) for (const x of [-0.9, 0, 0.9]) if (f || x) b.box(0.5, 0.6, 0.05, (f + x * 2 + seed) % 3 ? 0xffe39a : 0x9fd8ea, x, 0.55 + f * 1.15, 1.12, 0, 0.02);
+  b.box(0.9, 0.9, 0.06, 0x6fb3cf, 0, 0, 1.12, 0, 0.02).box(1.4, 0.08, 0.6, 0xc4553a, 0, 1.0, 1.35, 0, 0.02);
+  b.cyl(0.32, 0.32, 0.6, 0x5a7d9a, 0.8, 5.16, -0.4, 10).box(0.5, 0.4, 0.5, 0x8a8f96, -0.8, 5.16, -0.3, 0, 0.03);
+  return b.mesh();
+}
 // Đường ngang khu dân cư (vạch giữa) + vỉa hè 2 bên
 export function street(x0, x1, z) {
   const b = new Build(); const w = x1 - x0; const cx = (x0 + x1) / 2;

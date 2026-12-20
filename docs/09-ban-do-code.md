@@ -38,7 +38,7 @@
 | `MAPS` | 5 bản đồ chi nhánh |
 | `WEEK_EVENTS`, `weekOf`, `profileOf` | Sự kiện tuần xoay theo giờ thật (`week` trong bản lưu, `setNow` gọi mỗi 30 giây), hồ sơ tiệm dựng từ 1 bản lưu |
 | `RIDES` | Xe buýt, tàu điện, máy bay (tốc độ, thời gian chờ, số khách, tỉ lệ VIP) |
-| `STREET`, `HOUSES`, `DRONE_DOCK` | Khu dân cư: đường ngang z 22, 14 nhà chia 2 khu (`d` = 1 gần, 2 xa), bãi đỗ drone |
+| `STREET`, `HOUSES`, `DRONE_DOCK`, `LUNCH` | Khu dân cư: đường ngang z 22, 14 nhà chia 2 khu (`d` = 1 gần, 2 xa) + 2 toà chung cư `d` = 3 ở cuối mảng (x −15,5; ô `homes3`, `homePay`, getter `lunch`), bãi đỗ drone |
 | `WALK`, `SIDEWALKS` | Vùng đi được (cột thứ 5 là id ô cần có thì vùng đó mới đi được), vỉa hè |
 | `BUS_STOP`, `BUS_LANE`, `TRAM_STOP`, `RAIL_CROSS`, `AIRPORT`, `TRUCK` | Toạ độ trạm, làn xe |
 

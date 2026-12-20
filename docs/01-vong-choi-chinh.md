@@ -47,7 +47,9 @@ Bột ──► Máy nhào ──► Bàn topping ──► Lò nướng ──�
 - **Khu dân cư** (phía dưới bên trái bản đồ, dọc một đường ngang nối với đường lớn):
   - Mở **Khu dân cư** thì mỗi đơn gắn với một nhà, có ghim đỏ trên nóc nhà đang chờ. Xe chạy theo đường tới tận cửa rồi quay về. Đơn tới dày hơn 35%, mỗi đơn thêm 1 bánh, trả thêm 25%.
   - **Khu dân cư 2** xa hơn: thêm nhà, đơn tới dày hơn nữa, đơn ở khu xa trả thêm 60% nhưng xe đi lâu hơn.
-  - **Drone giao hàng**: bay thẳng từ bãi đỗ cạnh tiệm tới nhà, nhanh gấp 2,2 xe máy, nhận thêm 2 đơn chờ cùng lúc.
+  - **Drone giao hàng**: bay thẳng từ bãi đỗ cạnh tiệm tới nhà, nhanh gấp 2,2 xe máy, nhận thêm 2 đơn chờ cùng lúc. Drone không chở đơn từ 8 bánh.
+  - **Khu chung cư** (mở sau Drone): 2 toà cao tầng cuối đường ngang phía tây. Mỗi đơn 8–10 bánh, trả ×1,9 (khu 1 ×1,25, khu 2 ×1,6). Quầy giao chứa được 20 bánh thay vì 14.
+  - **Giờ trưa**: 50 giây trong mỗi 4 phút, đơn tới nhanh gấp 2,2 và phần lớn là đơn chung cư (có thông báo khi bắt đầu).
   - **Nhà khách quen**: mỗi nhà có 0–5 tim (lưu trong bản lưu ở trường `homes`, chuỗi 14 chữ số). Giao nhanh (dưới 40 giây) thì +1 tim; từ 3 tim là khách quen, có tim đỏ trên nóc. Nhà nhiều tim đặt thường hơn, mỗi tim boa thêm 6%, mỗi nhà khách quen làm đơn tới dày thêm 8%. Giao trễ (đơn chờ quá 60 giây) hoặc để đơn quá hạn thì −2 tim và nhà đó giận 90 giây (mặt cau trên nóc, tạm không đặt).
   - **Đơn hẹn giờ**: khoảng 100–160 giây một lần, một nhà đặt trước 4–6 bánh, nhận sau 75–105 giây (đồng hồ đếm ngược trên ghim). Xe tự đi khi tới lúc nếu quầy giao đủ bánh; tới đúng giờ (trễ tối đa 10 giây) được gấp đôi tiền. Lỡ giờ thì nhà đó −2 tim, tiệm −1 điểm đánh giá. Sắp tới giờ, quầy giao giữ lại số bánh của đơn hẹn.
   - Đo thử (5 phút, nâng cấp cấp 5): không có khu dân cư ~13.800 xu, khu 1 ~15.500, khu 2 ~16.900, thêm drone ~17.900.
