@@ -143,7 +143,7 @@ export class View {
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(this.tableKind(sim.tables[0])), sim.tables[0].x, sim.tables[0].z);
     this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
-    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.blades = null; this.board = null; this.lotMesh = null; this.carSlots = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null;
+    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.blades = null; this.board = null; this.lotMesh = null; this.carSlots = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null; this.bigMascot = null; this.adMesh = null;
     this.decor = new THREE.Group(); w.add(this.decor);
     this.fieldMeshes = {}; this.cows = []; this.fires = []; this.truckMesh = null; this.trays = null; this.trayKey = null; this.rackMesh = null; this.rackKey = null; this.yachtMesh = null; this.lightBase = null; this.nightK = 0;
     this.mapDecor();
@@ -277,6 +277,19 @@ export class View {
     else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
     else if (id === 'bridge') o = this.put(M.footBridge(BRIDGE, BUS_LANE), 0, 0);
     else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
+    else if (id === 'bike3' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.i === -1); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
+    else if (id === 'cashier4') o = this.put(M.counterEnd(), 6.75, 0.3);
+    else if (id === 'stall' && sim.map === 1) { o = this.put(M.pushcart(), 22.6, 3.2); this.put(M.person('cashier', 0.4), 21.4, 3.2, Math.PI / 4); }
+    else if (id === 'billboard') { o = this.put(M.billboard(), 24, -11, Math.PI / 4); this.adMesh = o.userData.face; this.adFace(); }
+    else if (id === 'vip') {
+      o = this.put(M.vipLounge(), -13.2, 11.3);
+      const tex = canvasTex(256, 100, (ctx) => {
+        ctx.fillStyle = '#5b2a7a'; ctx.beginPath(); ctx.roundRect(4, 4, 248, 92, 22); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#ffc22e'; ctx.stroke();
+        ctx.fillStyle = '#ffc22e'; font(ctx, 62); ctx.fillText('VIP', 128, 54);
+      }); tex.userData.redraw(); o.userData.sign.material.map = tex;
+    } else if (id === 'mascot') { // linh vật pizza bơm hơi ở góc sân, ngoài hàng rào
+      o = new THREE.Group(); const p = M.person('mascot', 0.55); p.scale.setScalar(1.8); o.add(p); this.put(o, 12.2, 15.9, Math.PI / 4); this.bigMascot = p;
+    }
     if (id === 'tram' || id === 'airport') { this.world.remove(this.walkMesh); this.walkMesh = this.put(M.sidewalk(SIDEWALKS.filter((w) => sim.has(w[4]))), 0, 0); }
     if (id === 'airport') {
       if (this.railMesh) { this.world.remove(this.railMesh); this.railMesh = this.put(M.rails(140, RAIL_CROSS), TRAM_STOP.road, 0); }
@@ -297,6 +310,21 @@ export class View {
     }
     if (id === 'oven2' && this.belts.belt2) this.makeBelt2();
     if (o && anim) this.pops.push({ o, t: 0 });
+  }
+  // Mặt biển quảng cáo lớn: bánh pizza + tên tiệm
+  adFace() {
+    const sim = this.sim; const face = this.adMesh; if (!face) return;
+    if (face.material.map) face.material.map.dispose();
+    const tex = canvasTex(1024, 440, (ctx) => {
+      ctx.fillStyle = '#d9432f'; ctx.fillRect(0, 0, 1024, 440); ctx.fillStyle = '#ffc22e'; ctx.fillRect(0, 380, 1024, 60);
+      ctx.fillStyle = '#d9963f'; ctx.beginPath(); ctx.arc(210, 200, 160, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffcf4d'; ctx.beginPath(); ctx.arc(210, 200, 130, 0, 7); ctx.fill();
+      ctx.fillStyle = '#a8281c'; for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.3; const r = i % 2 ? 80 : 40; ctx.beginPath(); ctx.arc(210 + Math.cos(a) * r, 200 + Math.sin(a) * r, 20, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#3f9142'; for (let i = 0; i < 4; i++) { const a = i * 1.6 + 1; ctx.beginPath(); ctx.ellipse(210 + Math.cos(a) * 62, 200 + Math.sin(a) * 62, 14, 8, a, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#fff'; fitText(ctx, sim.title, 118, 560); ctx.fillText(sim.title, 690, 160);
+      font(ctx, 58); ctx.fillStyle = '#ffe9a0'; ctx.fillText('Nóng giòn mỗi ngày', 690, 280);
+      font(ctx, 40); ctx.fillStyle = '#3a2018'; ctx.fillText(branchName(sim.branch, sim.map), 512, 411);
+    }); tex.userData.redraw(); face.material.map = tex; face.material.needsUpdate = true;
   }
   heartTex(k) { // tim đỏ (khách quen) hoặc mặt giận
     this.heartTexs = this.heartTexs || {};
@@ -418,6 +446,7 @@ export class View {
     }); nameTex.userData.redraw();
     const nameBoard = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.2), new THREE.MeshBasicMaterial({ map: nameTex, transparent: true }));
     nameBoard.position.set(1, 3.05, -9.05 + this.wz); d.add(nameBoard); this.nameBoard = nameBoard;
+    this.adFace(); // biển quảng cáo lớn cũng in tên tiệm
     // Đèn treo
     if (lv('lamp')) for (const t of sim.tables) add(M.lamp(), t.x, t.z).position.y = 0.4;
     if (lv('lamp') >= 2) for (const [x, z] of [[1, -1.6], [-1.5, -3], [6, -3]]) add(M.lamp(), x, z).position.y = 0.4;
@@ -634,6 +663,7 @@ export class View {
     for (const { m, st } of this.zones) { const on = sim.here.has(st); const near = !on && sim.inZone(sim.player, st); m.material.color.setHex(on ? 0xffc22e : near ? 0xfff0b8 : 0xffffff); if (on) m.rotation.y += dt; }
     (this.fishes || []).forEach((f, i) => { const a = t * (0.6 + i * 0.25) + i * 2; f.position.z = Math.sin(a) * 0.55; f.position.x = Math.cos(a * 1.3) * 0.12; f.rotation.y = Math.cos(a) > 0 ? 0 : Math.PI; });
     if (this.jet) { this.jet.scale.y = 0.85 + Math.sin(t * 9) * 0.15; this.jet.material.opacity = 0.55 + Math.sin(t * 5) * 0.15; }
+    if (this.bigMascot) { const u = this.bigMascot.userData; u.arms[1].rotation.x = -2.4 + Math.sin(t * 4) * 0.6; u.arms[0].rotation.x = -2.4 + Math.sin(t * 4 + 3) * 0.6; this.bigMascot.rotation.z = Math.sin(t * 2) * 0.06; }
     this.mascots.forEach((g, i) => { const u = g.userData; u.arms[1].rotation.x = -2.4 + Math.sin(t * 6 + i) * 0.5; u.arms[0].rotation.x = Math.sin(t * 3 + i) * 0.3; g.position.y = Math.abs(Math.sin(t * 3 + i)) * 0.08; });
 
     // Xe giao hàng: chạy ra đường rồi quay về. Đi (−z) làn ngoài, về (+z) làn sát tiệm – cùng chiều xe buýt

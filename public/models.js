@@ -809,3 +809,55 @@ export function sidewalk(rects) { // vỉa hè lát gạch + bó vỉa
   }
   return b.mesh(false);
 }
+
+// ---------- ô cấp tiệm 7–10 ----------
+export function counterEnd() { // quầy bán 4: đoạn quầy ngắn nối tiếp quầy nối dài, có máy tính tiền riêng
+  const b = new Build();
+  b.box(1.5, 0.9, 0.95, C.red, 0, 0, 0).box(1.7, 0.13, 1.15, C.woodL, 0, 0.9, 0);
+  for (let i = 0; i < 3; i++) b.box(0.26, 0.6, 0.04, C.cream, -0.52 + i * 0.52, 0.15, 0.48, 0, 0.015);
+  b.box(0.55, 0.3, 0.45, C.dark, 0.35, 1.03, -0.1, 0, 0.06).box(0.46, 0.32, 0.07, 0x9fe0d8, 0.35, 1.3, 0.05, 0, 0.03);
+  return b.mesh();
+}
+// Biển quảng cáo lớn: 2 cột thép, khung, sàn thao tác + đèn rọi; mặt biển (userData.face) để view dán hình
+export function billboard() {
+  const g = new THREE.Group(); const b = new Build();
+  for (const x of [-2.2, 2.2]) b.cyl(0.14, 0.18, 4.2, C.steelD, x, 0, 0, 10).box(0.6, 0.2, 0.6, 0x8d8a84, x, 0, 0, 0, 0.03);
+  b.box(6.6, 3.0, 0.3, C.dark, 0, 4.0, -0.05, 0, 0.06).box(6.4, 0.08, 0.7, C.steelD, 0, 3.9, 0.35, 0, 0.02);
+  for (const x of [-2.4, 0, 2.4]) b.cyl(0.03, 0.03, 0.5, C.dark, x, 3.95, 0.6, 6).box(0.34, 0.16, 0.24, C.dark, x, 4.4, 0.62, 0, 0.03).box(0.26, 0.04, 0.04, 0xfff1b0, x, 4.42, 0.75, 0, 0.01);
+  g.add(b.mesh());
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(6.3, 2.7), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  face.position.set(0, 5.5, 0.11); g.add(face); g.userData.face = face;
+  return g;
+}
+// Phòng VIP: nhà kính nhỏ có mái tím viền vàng, sofa đỏ, thảm đỏ + cột dây nhung trước cửa (cửa quay về phía +x)
+export function vipLounge() {
+  const g = new THREE.Group(); const b = new Build();
+  const W = 3.4; const D = 3.6; const H = 2.3;
+  b.box(W + 0.4, 0.2, D + 0.4, 0xe8e0d0, 0, 0, 0, 0, 0.04).box(W, 0.03, D, 0x7a2f52, 0, 0.2, 0, 0, 0.01);
+  for (const [x, z] of [[-W / 2, -D / 2], [W / 2, -D / 2], [-W / 2, D / 2], [W / 2, D / 2]]) b.box(0.18, H, 0.18, C.gold, x, 0.2, z, 0, 0.03);
+  b.box(0.06, H - 0.1, D - 0.2, 0xbfe6f2, -W / 2, 0.25, 0, 0, 0.01).box(W - 0.2, H - 0.1, 0.06, 0xbfe6f2, 0, 0.25, -D / 2, 0, 0.01).box(W - 0.2, H - 0.1, 0.06, 0xbfe6f2, 0, 0.25, D / 2, 0, 0.01);
+  b.box(0.06, H - 0.1, 0.9, 0xbfe6f2, W / 2, 0.25, -1.25, 0, 0.01).box(0.06, H - 0.1, 0.9, 0xbfe6f2, W / 2, 0.25, 1.25, 0, 0.01); // mặt trước có cửa ở giữa
+  b.box(W + 0.5, 0.22, D + 0.5, C.goldD, 0, H + 0.2, 0, 0, 0.05).add(new THREE.ConeGeometry(2.7, 1.1, 4), 0x5b2a7a, 0, H + 0.95, 0, 0, Math.PI / 4, 0).ball(0.2, C.gold, 0, H + 1.55, 0, 10);
+  b.box(0.9, 0.42, 2.2, 0xc0283a, -1.05, 0.2, 0, 0, 0.1).box(0.3, 0.5, 2.2, 0xc0283a, -1.4, 0.6, 0, 0, 0.1); // sofa
+  b.cyl(0.42, 0.42, 0.05, C.white, 0.15, 0.62, 0, 16).cyl(0.06, 0.06, 0.42, C.gold, 0.15, 0.2, 0, 8).cyl(0.07, 0.06, 0.22, 0xf0f0f0, 0.15, 0.67, 0.15, 8).ball(0.08, 0xff8fb0, 0.15, 0.95, 0.15, 8); // bàn + bình hoa
+  b.box(1.6, 0.03, 1.0, C.red, W / 2 + 0.8, 0.01, 0, 0, 0.01); // thảm đỏ ra cửa
+  for (const z of [-0.75, 0.75]) for (const x of [W / 2 + 0.4, W / 2 + 1.3]) b.cyl(0.05, 0.08, 0.8, C.gold, x, 0, z, 8).ball(0.08, C.gold, x, 0.85, z, 8);
+  for (const z of [-0.75, 0.75]) b.box(0.9, 0.05, 0.05, 0xb0122a, W / 2 + 0.85, 0.7, z, 0, 0.02);
+  g.add(b.mesh());
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }));
+  sign.position.set(W / 2 + 0.27, H + 0.05, 0); sign.rotation.y = Math.PI / 2; g.add(sign); g.userData.sign = sign;
+  return g;
+}
+// Xe đẩy pizza Phố cổ: thân xe gỗ, lò nhỏ, dù sọc đỏ trắng, 2 bánh (dài theo trục x)
+export function pushcart() {
+  const b = new Build();
+  b.box(1.7, 0.75, 0.9, C.red, 0, 0.35, 0, 0, 0.05).box(1.8, 0.08, 1.0, C.woodL, 0, 1.1, 0, 0, 0.02);
+  for (let i = 0; i < 4; i++) b.box(0.3, 0.45, 0.03, C.cream, -0.6 + i * 0.4, 0.5, 0.46, 0, 0.01);
+  b.add(new THREE.CylinderGeometry(0.38, 0.38, 0.1, 14).rotateX(Math.PI / 2), C.dark, -0.45, 0.38, 0.5).add(new THREE.CylinderGeometry(0.38, 0.38, 0.1, 14).rotateX(Math.PI / 2), C.dark, -0.45, 0.38, -0.5);
+  b.box(0.08, 0.5, 0.08, C.dark, 0.75, 0, 0.3).box(0.08, 0.5, 0.08, C.dark, 0.75, 0, -0.3);
+  b.box(0.55, 0.45, 0.6, C.brick, 0.45, 1.18, 0, 0, 0.08).box(0.3, 0.18, 0.04, 0x3a1a12, 0.45, 1.25, 0.31, 0, 0.02).cyl(0.06, 0.06, 0.5, C.dark, 0.6, 1.6, -0.15, 8);
+  b.cyl(0.33, 0.32, 0.05, C.crust, -0.35, 1.18, 0, 16).cyl(0.29, 0.29, 0.02, C.cheese, -0.35, 1.22, 0, 16);
+  b.cyl(0.03, 0.03, 1.6, C.steelD, -0.75, 1.15, 0, 6);
+  for (let i = 0; i < 8; i++) b.add(new THREE.ConeGeometry(1.2, 0.45, 3, 1, true, i * Math.PI / 4, Math.PI / 4), i % 2 ? C.white : C.red, -0.75, 2.75, 0);
+  return b.mesh();
+}

@@ -22,7 +22,7 @@
 
 | Hằng | Nội dung |
 |---|---|
-| `PADS` | Ô mở khoá trên sàn: `id`, `lv` (cấp tiệm cần), `cost`, `at` (toạ độ ô), `need` / `needAny`, `maps` / `noMaps` |
+| `PADS` | Ô mở khoá trên sàn: `id`, `lv` (cấp tiệm cần), `cost`, `at` (toạ độ ô), `need` / `needAny`, `maps` / `noMaps`. Ô cấp 7–10 ở cuối mảng; tác dụng kéo khách ở getter `padAttract`, phòng VIP ở `vipMult`. Hình: `M.counterEnd/billboard/vipLounge/pushcart`, linh vật to `view.bigMascot` |
 | `UPGRADES`, `TABS` | Nâng cấp theo cấp, chia tab |
 | `CARPARK`, `SQUADS` | Bãi đỗ ô tô (làn, đường nội bộ, 4 chỗ x, chỗ 0 ưu tiên) và xe ưu tiên; `updateCars`, `this.cars.slots` (state free/in/park/out) |
 | `DECOR` | Đồ trang trí (id chỉ thêm vào cuối). Lưu `decor` (mảng id) + `floorStyle`; `decorVui` cộng vào `moodBase` và `tipMult`; `decorCost`, `buyDecor`, `setFloor`, event `decor`. Hình: `M.painting/tablecloth/fishTank/piano/fountain`, `M.FLOOR_STYLES`, `view.layFloor()` |
