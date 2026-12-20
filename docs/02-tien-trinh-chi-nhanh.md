@@ -52,6 +52,7 @@ Giá mỗi cấp tăng theo cấp số nhân, hệ số 1,6–3 tuỳ món.
 
 Có **khoá theo dây chuyền**:
 - Máy nhào chỉ nâng được tới cấp 2 nếu dùng bột mua sẵn. Muốn nhanh hơn phải có cối xay bột tự làm.
+- Máy nhào lúc đầu 1,25 giây/bột, mỗi cấp nhanh thêm ~17% (cấp 8 còn ~0,27 giây). Khay 2 bên lò nướng luôn chứa hơn số bánh người chơi bưng được 2 cái (khay lớn hơn 14 thì xếp 2 cột).
 - Từ loại bánh Xúc xích trở lên phải có cối xay; từ loại Hải sản trở lên phải có ruộng thứ 2.
 
 ## 2.4 Chuyên môn hoá (chọn 1 trong 2, đổi lại thì tốn xu)

@@ -347,7 +347,8 @@ export function profileOf(s) {
 const STAT0 = () => ({ contract: 0, sold: 0, side: 0, deliv: 0, fast: 0, vip: 0, made: 0, cleaned: 0, milled: 0, fix: 0, party: 0, critic: 0 });
 
 const FIELD_T = 4.2; // giây ruộng ra 1 bó (1 ruộng chỉ đủ cho tiệm vừa, tiệm lớn cần thêm ruộng hoặc Phân bón)
-const MIX_T = 1.0;  // giây nhào ra 1 phần bột
+const MIX_T = 1.25; // giây nhào ra 1 phần bột lúc chưa nâng cấp (trước 1,0 – đầu game nhanh quá)
+const MIX_K = 0.827; // mỗi cấp Máy nhào nhanh thêm: dốc hơn trước (0,85) để cấp cao nhất vẫn nhanh như cũ
 const MIX_CAP = 2; // bột mua sẵn chỉ nâng máy nhào tới cấp này
 const ovenT = (l) => 1.5 * 0.88 ** l;
 const BELT_V = 1.8; // m/giây, mỗi món cách nhau 0,95 m → ~1,9 món/giây; nâng Tốc độ băng chuyền +30% mỗi cấp
@@ -377,7 +378,7 @@ const dong = (id) => (l) => (l ? `khách +${Math.round(l * OUTSIDE[id] * 100)}%`
 // max0 = số cấp trước khi mở rộng 10 cấp tiệm (12/2026): cấp ≤ max0 giữ mốc cấp tiệm cũ, cấp mới mở ở cấp tiệm 7–10 (shopNeed).
 // Nội thất (sơn, đèn, cây, loa) không thêm cấp: hết cấp đã vui 110 > 100; Bãi đỗ không thêm: hết chỗ cho hàng xe thứ 5.
 export const UPGRADES = [
-  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào', max: 8, max0: 6, base: 80, k: 1.85, show: (l, s) => `${(MIX_T * (s && s.mill ? 0.8 : 1) * 0.85 ** l / (s ? s.autoMix : 1)).toFixed(2)}s/bột${s && s.autoMix < 1 ? ' (bột mua sẵn, tự nhào chậm)' : ''}` },
+  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào', max: 8, max0: 6, base: 80, k: 1.85, show: (l, s) => `${(MIX_T * (s && s.mill ? 0.8 : 1) * MIX_K ** l / (s ? s.autoMix : 1)).toFixed(2)}s/bột${s && s.autoMix < 1 ? ' (bột mua sẵn, tự nhào chậm)' : ''}` },
   { id: 'prepSpd', tab: 'kitchen', name: 'Bàn topping', max: 8, max0: 6, base: 100, k: 1.85, show: (l) => `+${l * 18}%` },
   { id: 'beltSpd', tab: 'kitchen', name: 'Tốc độ băng chuyền', max: 7, max0: 5, base: 500, k: 2, need: 'belt1', show: (l) => `${(BELT_V * (1 + 0.3 * l) / 0.95).toFixed(1)} bánh/giây` },
   { id: 'oven', tab: 'kitchen', name: 'Lò nướng', max: 10, max0: 8, base: 120, k: 1.8, show: (l, s) => `${(s ? s.ovenAt(l) : ovenT(l)).toFixed(1)}s/bánh` },
@@ -649,7 +650,7 @@ export class Sim {
   // Máy nhào tự chạy với bột mua sẵn (chưa có cối xay): cấp tiệm 1–2 nhanh như người đứng, cấp 3 còn 60%, cấp 4+ còn 40%.
   // Người đứng ở máy luôn nhào đủ tốc độ; có cối xay (bột tự xay) thì hết bị chậm.
   get autoMix() { return this.mill ? 1 : this.shopLv <= 2 ? 1 : this.shopLv === 3 ? 0.6 : 0.4; }
-  get mixT() { return this.mill ? MIX_T * 0.8 * 0.85 ** this.lv('mixer') : MIX_T * 0.85 ** Math.min(MIX_CAP, this.lv('mixer')); }
+  get mixT() { return this.mill ? MIX_T * 0.8 * MIX_K ** this.lv('mixer') : MIX_T * MIX_K ** Math.min(MIX_CAP, this.lv('mixer')); }
   oldShopLv() { let l = 1; while (l < SHOP_LV.length && this.unlocked.size >= SHOP_LV[l]) l++; return l; }
   get shopLv() { return this.slv; }
   get shopNext() { return this.shopLv < SHOP_LV.length ? Math.max(0, SHOP_LV[this.shopLv] - this.unlocked.size) : 0; } // còn mấy ô nữa
@@ -1407,7 +1408,11 @@ export class Sim {
     topping(prep, (this.here.has(prep) ? this.handWork : 0) + chefAt(false));
     if (this.prep2) topping(this.prep2, (this.here.has(this.prep2) ? this.handWork : 0) + chefAt(true));
     // Nướng
+    // Khay lò luôn chứa hơn số bánh người chơi bưng được 2 cái (nâng Tay bưng nhiều thì khay to theo)
+    const trayMin = this.capOf(this.player) + 2;
     for (const o of this.ovens) {
+      o.in.max = Math.max(10, trayMin); o.out.max = Math.max(this.fork(2) === 'B' ? 20 : 12, trayMin);
+      o.out.cols = o.out.max > 14 ? 2 : 1; o.in.cols = o.in.max > 14 ? 2 : 1; // khay lớn: xếp 2 cột cho đỡ cao
       o.on = o.in.n > 0 && o.out.n < o.out.max && !(o === this.ovens[0] && this.isFault('oven'));
       if (o.on && (o.t += dt) >= this.ovenTime) { o.t = 0; o.in.n--; o.out.n++; this.stat.made++; this.count('made'); this.emit('made', { item: 'pizza', at: o.out }); }
     }
