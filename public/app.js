@@ -101,7 +101,7 @@ $('shade').onclick = (e) => { if (e.target === $('shade')) closeSheet(); };
 // Sao nhấp nháy: khuyên mở chi nhánh mới khi tiệm đã nâng hết
 const STAR = '<svg viewBox="0 0 24 24" class="blink absolute -top-2 -right-2 w-6 h-6 drop-shadow" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="#ffc22e" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const BTN = 'w-full rounded-xl py-3 font-semibold active:opacity-80';
-const NEED = { ...Object.fromEntries(PADS.map((p) => [p.id, p.name])), ...Object.fromEntries(DISHES.map((d) => [d.id, d.name])), mill: 'Cối xay bột', farm2: 'Ruộng lúa mì thứ 2' };
+const NEED = { ...Object.fromEntries(PADS.map((p) => [p.id, p.name])), ...Object.fromEntries(DISHES.map((d) => [d.id, d.name])), mill: 'Cối xay bột', farm2: 'Ruộng lúa mì thứ 2', sides: 'Máy món phụ' };
 let tab = 'kitchen';
 const buyBtn = (attr, c, name, ok = true) => `<button ${attr} data-cost="${c}" ${!ok || sim.money < c ? 'disabled' : ''} class="w-24 h-12 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-[#2f8a45] text-white font-bold tabular-nums active:opacity-80 disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="Mua ${esc(name)}, ${c ? c + ' xu' : 'miễn phí'}">${c ? coin() + fmt(c) : 'Miễn phí'}</button>`;
 // Vạch cấp: ô đặc = đã nâng

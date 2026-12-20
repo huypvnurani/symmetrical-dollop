@@ -272,7 +272,7 @@ export const CHAPTERS = [
 // Hợp đồng ngắn hạn: luôn có 2 cái, xong thì tự nhận thưởng và đổi cái khác
 const CONTRACTS = [
   { k: 'sold', n: 25 }, { k: 'sold', n: 40 }, { k: 'cleaned', n: 15 }, { k: 'made', n: 40 },
-  { k: 'sku', n: 20 }, { k: 'side', n: 8, need: 'drink' }, { k: 'fast', n: 5, need: 'delivery' }, { k: 'deliv', n: 6, need: 'delivery' }, { k: 'vip', n: 3 },
+  { k: 'sku', n: 20 }, { k: 'side', n: 8, need: 'sides' }, { k: 'fast', n: 5, need: 'delivery' }, { k: 'deliv', n: 6, need: 'delivery' }, { k: 'vip', n: 3 },
 ];
 // Hợp đồng quản lý ca: chỉ có ở cuối chi nhánh (`lateGame`), thế chỗ 1 hợp đồng thường, có giờ hạn.
 // Loại đếm (n): đạt n lần trong `ttl` giây. Loại giữ (hold): giữ điều kiện liên tục `hold` giây, đứt thì đếm lại.
@@ -395,10 +395,10 @@ export const UPGRADES = [
   { id: 'beltSpd', tab: 'kitchen', name: 'Tốc độ băng chuyền', max: 7, max0: 5, base: 500, k: 2, need: 'belt1', show: (l) => `${(BELT_V * (1 + 0.3 * l) / 0.95).toFixed(1)} bánh/giây` },
   { id: 'oven', tab: 'kitchen', name: 'Lò nướng', max: 10, max0: 8, base: 120, k: 1.8, show: (l, s) => `${(s ? s.ovenAt(l) : ovenT(l)).toFixed(1)}s/bánh` },
   { id: 'farmSpd', tab: 'kitchen', name: 'Phân bón', need: 'farm', max: 7, max0: 5, base: 300, k: 1.9, show: (l) => `+${l * 25}%` },
-  { id: 'sideAuto', tab: 'kitchen', name: 'Máy tự động', need: 'drink', max: 1, base: 1200, k: 1, show: (l) => (l ? 'tự làm' : 'cần người đứng') },
-  { id: 'machine', tab: 'kitchen', name: 'Máy món phụ', need: 'drink', max: 7, max0: 5, base: 250, k: 1.9, show: (l) => `+${l * 25}%` },
+  { id: 'sideAuto', tab: 'kitchen', name: 'Máy tự động', need: 'sides', max: 1, base: 1200, k: 1, show: (l) => (l ? 'tự làm' : 'cần người đứng') },
+  { id: 'machine', tab: 'kitchen', name: 'Máy món phụ', need: 'sides', max: 7, max0: 5, base: 250, k: 1.9, show: (l) => `+${l * 25}%` },
   { id: 'price', tab: 'menu', name: 'Công thức pizza', max: 18, max0: 15, base: 90, k: 1.6, show: (l, s) => `${RECIPES[tierOf(l)].replace('Pizza c', 'C').replace('Pizza p', 'P').replace('Pizza x', 'X').replace('Pizza h', 'H').replace('Pizza t', 'T')} ${s.priceAt(l)}` },
-  { id: 'side', tab: 'menu', name: 'Món phụ ngon', need: 'drink', max: 8, max0: 6, base: 300, k: 1.9, show: (l) => `giá +${l * 25}%` },
+  { id: 'side', tab: 'menu', name: 'Món phụ ngon', need: 'sides', max: 8, max0: 6, base: 300, k: 1.9, show: (l) => `giá +${l * 25}%` },
   { id: 'cap', tab: 'staff', name: 'Bưng nhiều', max: 10, max0: 8, base: 60, k: 1.8, show: (l) => `${4 + 2 * l} món` },
   { id: 'speed', tab: 'staff', name: 'Chạy nhanh', max: 8, max0: 6, base: 80, k: 1.9, show: (l) => `+${l * 8}%` },
   { id: 'staff', tab: 'staff', name: 'Đào tạo', max: 10, max0: 8, base: 160, k: 1.8, show: (l) => `${3 + l} món, +${l * 8}%` },
@@ -698,12 +698,13 @@ export class Sim {
     if (this.upHidden(id)) return 'map';
     const u = UP[id]; const k = this.lv(id) + 1;
     const n = id === 'price' ? RECIPE_NEED[tierOf(k)] : id === 'mixer' && k > MIX_CAP ? 'mill' : u.need;
-    if (n && !this.has(n)) return n;
+    if (n && !this.needOk(n)) return n;
     const lvNeed = id === 'sideAuto' ? 3 : shopNeed(u.max, k, u.max0);
     return k <= u.max && this.shopLv < lvNeed ? 'shop:' + lvNeed : null;
   }
   // Món riêng bản đồ thế chỗ món thường; tiệm cũ đã có món ở chỗ đó thì giữ món cũ
   dishShown(d) { return this.has(d.id) || (inMap(d, this.map) && !this.sides.some((s) => s.dish.z === d.z)); }
+  needOk(n) { return n === 'sides' ? this.sides.length > 0 : this.has(n); } // 'sides' = có máy món phụ bất kỳ (Bãi biển, Đồi thông không có Nước ngọt)
   upHidden(id) { return (this.map === 1 && (id === 'scooter' || id === 'lot')) || (id === 'neon' && this.map !== 3); } // Phố cổ không có xe giao, bãi xe; neon chỉ ở Phố đêm
   dishLocked(id) { const d = DISH[id]; return !this.has('table2') ? 'table2' : d.lv > this.shopLv ? 'shop:' + d.lv : (d.need || []).find((n) => !this.has(n)) || null; }
   capOf(a) { return a.kind === 'player' ? 4 + 2 * this.lv('cap') + 2 * this.metaLv('arm') + (this.hasAch('farm') ? 1 : 0) : 3 + this.lv('staff') + this.staffLv(a); }
@@ -806,7 +807,7 @@ export class Sim {
   contractList() { return this.contracts.map((c) => ({ ...this.task(c, { [c.k]: c.base }), r: c.r })); }
   newContract() {
     const used = new Set(this.contracts.map((c) => (c.k.startsWith('sku') ? 'sku' : c.k)));
-    const pool = CONTRACTS.filter((c) => !used.has(c.k) && (!c.need || this.has(c.need)) && (c.k !== 'vip' || this.tut >= 7) && (c.k !== 'sku' || this.menu.length > 1));
+    const pool = CONTRACTS.filter((c) => !used.has(c.k) && (!c.need || this.needOk(c.need)) && (c.k !== 'vip' || this.tut >= 7) && (c.k !== 'sku' || this.menu.length > 1));
     let t = pool[Math.floor(Math.random() * pool.length)];
     if (!t) return;
     // Hợp đồng bán 1 loại bánh cụ thể (VD Bán 25 pizza xúc xích)

@@ -84,6 +84,8 @@ Mua máy trong tab Món. Khách ngồi ăn gọi thêm, phải mang tới bàn. 
 | 11,1 | 8 · 24.000 · 15 | Bánh tiramisu | Bánh tiramisu | Bánh tiramisu | Xiên nướng | Bánh tiramisu |
 | 12,9 | 10 · 45.000 · 20 | Bánh socola tan chảy | ← | ← | ← | ← |
 
+Nâng cấp Máy tự động, Máy món phụ, Món phụ ngon (và hợp đồng bán món phụ) mở khi có **máy món phụ bất kỳ** (`need: 'sides'`, kiểm tra bằng `needOk`), nên Bãi biển và Đồi thông (không có Nước ngọt) cũng nâng được.
+
 Khách thích hơn (gọi nhiều gấp 2,5): Bãi biển — kem, kem trái cây, sinh tố xoài; ban đêm — gà rán, đồ uống, xiên nướng; Đồi thông — súp bí đỏ. Giá là số tạm, cân bằng ở phần D.
 
 ← [Mục lục](README.md)
