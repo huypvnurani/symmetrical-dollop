@@ -17,7 +17,7 @@ Người chơi đứng lên ô để trả tiền dần, đủ tiền thì mở.
 | Cấp 7–10 (người) | Dọn bàn 3 (7 · 9.500), Bưng bánh 3 (7 · 11.000), Phục vụ bàn 3 (8 · 14.000), Phụ bếp (8 · 15.000: đầu bếp thứ 2 cùng phủ topping ở bàn topping chính) |
 | Cấp 7–10 (bán & giao) | Xe giao 3 (7 · 13.000, không có ở Phố cổ; đỗ phía bắc xe 1), Quầy bán 4 (10 · 45.000: đoạn quầy ngắn nối tiếp, thêm 1 hàng khách) |
 | Cấp 7–10 (kéo khách) | Biển quảng cáo lớn (9 · 32.000: khách +15%, biển 2 cột bên kia đường in tên tiệm), Phòng VIP (9 · 38.000, cần Mở sân: khách VIP tới nhiều gấp rưỡi, VIP boa thêm 40%; nhà kính mái tím ngoài sân bên trái), Linh vật pizza (10 · 52.000, cần Mở sân: khách +10%, vui +3; linh vật bơm hơi to ở góc sân) |
-| Riêng bản đồ Phố cổ | Xe đẩy pizza (7 · 12.000: khách +20%, xe đẩy + dù sọc trên phố chỗ bãi xe) |
+| Riêng bản đồ Phố cổ | Xe đạp giao (4 · 1.500, cần Giao hàng), Xe đạp giao 2 (6 · 6.000): chậm hơn xe máy 20%, có xe đạp thì khoảng 55% đơn chở tận nơi (trả ×1,5), còn lại khách tự tới quầy mang đi (×1,2); đơn chờ xe quá 45 giây thì khách tự tới lấy; mỗi xe đạp thêm 25% đơn; mở nâng cấp Xe giao. Xe đẩy pizza (7 · 12.000: khách +20%, xe đẩy + dù sọc trên phố chỗ bãi xe) |
 
 ## 2.2 Cấp tiệm (1 → 10)
 

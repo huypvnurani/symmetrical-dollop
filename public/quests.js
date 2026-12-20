@@ -257,6 +257,7 @@ export function toastText(e) {
     case 'unlock': return e.id === 'press' ? 'Đứng ở biển báo đầu ruộng để trồng cà chua cho máy ép sốt' : e.id === 'barn' ? 'Bò ăn cỏ hoặc lúa mì, làm ra phô mai. Trồng cỏ ở biển báo đầu ruộng' : e.id === 'coop' ? 'Gà tự đẻ trứng chậm, cho ăn lúa mì thì đẻ nhanh. Có trứng thì bán được pizza trứng bacon'
       : e.crop && e.id !== 'farm' ? `Ruộng mới trồng sẵn ${CROPS[e.crop].name.toLowerCase()}. Muốn đổi cây thì đứng ở biển báo đầu ruộng`
       : e.id === 'kitchenXL' ? 'Bếp rộng thêm: tường sau lùi ra, giữa bếp thoáng cho nhân viên đi lại. Giờ mua được lò nướng 2'
+      : e.id === 'bicycle' ? 'Có xe đạp giao trong phố cổ: khoảng nửa số đơn chở tận nơi, trả cao hơn đơn khách tự tới lấy'
       : e.id === 'carpark' ? 'Khách đi ô tô tới theo nhóm 2–4 người. Thỉnh thoảng có xe cảnh sát, cứu hỏa, cấp cứu ghé mua'
       : e.id === 'homes1' ? 'Có thêm đơn giao. Xe chạy tới tận cửa nhà khách, ghim đỏ trên nóc là nhà đang chờ pizza'
       : e.id === 'homes2' ? 'Khu dân cư 2 xa hơn: đơn nhiều hơn, mỗi đơn trả thêm 35%'

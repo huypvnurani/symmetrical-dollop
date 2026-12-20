@@ -277,6 +277,7 @@ export class View {
     else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
     else if (id === 'bridge') o = this.put(M.footBridge(BRIDGE, BUS_LANE), 0, 0);
     else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
+    else if ((id === 'bicycle' || id === 'bicycle2') && sim.deliv) { const i = id === 'bicycle' ? 0 : 1; const b = sim.deliv.bikes.find((q) => q.cycle && q.i === i); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
     else if (id === 'bike3' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.i === -1); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
     else if (id === 'cashier4') o = this.put(M.counterEnd(), 6.75, 0.3);
     else if (id === 'stall' && sim.map === 1) { o = this.put(M.pushcart(), 22.6, 3.2); this.put(M.person('cashier', 0.4), 21.4, 3.2, Math.PI / 4); }
@@ -395,7 +396,7 @@ export class View {
   }
   addBike(b) {
     if (b.drone) { this.put(M.dronePad(), DRONE_DOCK.x, DRONE_DOCK.z); const g = this.put(M.drone(), DRONE_DOCK.x, DRONE_DOCK.z); g.scale.setScalar(1.7); this.bikes.push({ g, b }); return; }
-    const g = this.put(M.deliveryBike(), 13.6, -6.3 + b.i * 1.7); this.bikes.push({ g, b });
+    const g = this.put(b.cycle ? M.deliveryBicycle() : M.deliveryBike(), 13.6, -6.3 + b.i * 1.7); this.bikes.push({ g, b });
   }
   // Khu dân cư: đường ngang + nhà của các khu đã mở (vẽ lại khi mở thêm khu)
   buildHomes() {
@@ -714,6 +715,7 @@ export class View {
       if (b.drone) { g.position.set(px, 0.3, pz); continue; }
       const p = sim.bikePos(b); // vị trí theo luật làn trong sim.js
       g.position.set(p.x, Math.abs(Math.sin(t * 20)) * 0.02, p.z); g.rotation.y = Math.atan2(p.hx, p.hz);
+      if (g.userData.legs) g.userData.legs.forEach((l, i) => { l.rotation.x = -0.95 + Math.sin(t * 9 + i * Math.PI) * 0.4; }); // đạp xe
     }
     this.renderFarm(dt, t);
     if (this.board) {

@@ -437,6 +437,17 @@ export function deliveryBike() { // xe giao: thùng hàng phía sau + người g
   const u = rider.userData; u.legs.forEach((l) => { l.rotation.x = -1.35; }); u.arms.forEach((a) => { a.rotation.x = -1.15; });
   const g = new THREE.Group(); g.add(m, box, rider); return g;
 }
+export function deliveryBicycle() { // xe đạp giao Phố cổ: 2 bánh mảnh, giỏ trước, thùng sau, người đạp
+  const b = new Build(); const T = (z) => b.add(new THREE.TorusGeometry(0.3, 0.04, 6, 16), C.dark, 0, 0.34, z, 0, Math.PI / 2);
+  T(-0.5); T(0.5);
+  b.box(0.06, 0.06, 0.95, 0x2f8a6a, 0, 0.5, 0, 0, 0.02).box(0.06, 0.45, 0.06, 0x2f8a6a, 0, 0.34, -0.12, 0, 0.02).box(0.06, 0.5, 0.06, 0x2f8a6a, 0, 0.34, 0.42, 0, 0.02);
+  b.box(0.26, 0.06, 0.3, C.dark, 0, 0.8, -0.14, 0, 0.03).box(0.6, 0.05, 0.05, C.dark, 0, 0.88, 0.46, 0, 0.02);
+  b.box(0.36, 0.22, 0.3, 0xc99a5a, 0, 0.66, 0.66, 0, 0.04); // giỏ mây phía trước
+  b.box(0.48, 0.4, 0.46, C.white, 0, 0.62, -0.58, 0, 0.06).box(0.5, 0.1, 0.48, 0x2f8a6a, 0, 1.0, -0.58, 0, 0.03); // thùng pizza phía sau
+  const rider = person('shipper', 0.4); rider.position.set(0, 0.42, -0.12);
+  const u = rider.userData; u.legs.forEach((l, i) => { l.rotation.x = i ? -0.6 : -1.3; }); u.arms.forEach((a) => { a.rotation.x = -1.05; });
+  const g = new THREE.Group(); g.add(b.mesh(), rider); g.userData.legs = u.legs; return g;
+}
 export function mill() {
   const g = new THREE.Group(); const b = new Build();
   b.cyl(0.85, 1.05, 2.4, 0xf1e4cc, 0, 0, 0, 10).add(new THREE.ConeGeometry(1.05, 1, 10), C.brick, 0, 2.9, 0).box(0.6, 0.9, 0.1, C.woodD, 0, 0, 1.0, 0, 0.04);

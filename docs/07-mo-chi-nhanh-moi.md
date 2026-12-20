@@ -43,7 +43,7 @@
 | Bản đồ | Luật riêng |
 |---|---|
 | Phố thường | Tiệm tiêu chuẩn |
-| Phố cổ | Không có bãi xe và xe giao hàng, khách tới quầy mang đi. Khách đông hơn 30%, đoàn khách du lịch tới dày hơn, giờ cao điểm 50 giây. Món riêng: bánh mì bơ tỏi, trà sen (cấp 7) |
+| Phố cổ | Không có bãi xe và xe máy giao hàng, khách tới quầy mang đi; mua Xe đạp giao (cấp 4) thì có thêm đơn chở bằng xe đạp. Khách đông hơn 30%, đoàn khách du lịch tới dày hơn, giờ cao điểm 50 giây. Món riêng: bánh mì bơ tỏi, trà sen (cấp 7) |
 | Bãi biển | Đồ lạnh rẻ một nửa, khách gọi pizza hải sản và kem nhiều hơn, du thuyền chở khách VIP, tàu hàng cập cầu cảng chở hải sản (6 thùng/chuyến). Bàn ngoài sân là bàn ghế dù. Không có gà rán; món riêng: nước dừa, kem trái cây, sinh tố xoài (cấp 7) |
 | Phố đêm | Ban đêm chiếm 70% thời gian; ban đêm khách ngồi lâu nhưng boa đậm (×1,5), đơn giao nhiều hơn, khách thích gà rán + đồ uống; ban đêm gà rán / đồ uống bán kèm thành **Combo đêm** (giá ×1,4). Mục Ngoại thất có **Đèn neon** (3 cấp: khách +15%, boa đêm +10% mỗi cấp). Món riêng: xiên nướng (cấp 8, thế chỗ tiramisu; ban đêm khách thích) |
 | Đồi thông | Trời lạnh, phải có lò sưởi khách mới vui. Sân ngoài là khu cắm trại (bàn gỗ, ghế gốc cây). Chọn Lò củi (chuyên môn cấp 2 hướng A) được thêm +5 độ vui. Món riêng: pizza nấm rừng, socola nóng, súp bí đỏ (cấp 7) |
