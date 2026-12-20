@@ -39,12 +39,14 @@ Màn hình luôn hiện một dòng **mục tiêu kế tiếp** (còn thiếu g�
 
 | Tab | Nâng cấp |
 |---|---|
-| Bếp | Máy nhào (6 cấp), Bàn topping (6), Tốc độ băng chuyền (5, cần Băng chuyền 1: mỗi cấp +30%, từ ~1,9 lên ~4,7 bánh/giây), Lò nướng (8), Phân bón (5), Máy món phụ tự động (1), Tốc độ máy món phụ (5) |
-| Món | Công thức pizza (15 cấp, cứ 3 cấp mở loại bánh mới), Món phụ ngon (6) |
-| Người | Bưng nhiều (8), Chạy nhanh (6), Đào tạo nhân viên (8), Xe giao (6). Bên dưới là danh sách **Nhân viên**: mỗi người thuê có tên riêng và cấp riêng (Cấp 1 → 5), mỗi cấp đi/làm nhanh thêm 12% và bưng thêm 1 món. Đầu bếp cấp cao phủ topping nhanh hơn, thu ngân cấp cao bán nhanh hơn. Giá tăng ×2,1 mỗi cấp, ô thuê ở cấp tiệm cao thì đắt hơn. Trên đầu mỗi nhân viên có bảng tên + cấp. Còn nhân viên chưa max thì tiệm chưa tính là "đã nâng hết" |
+| Bếp | Máy nhào (8 cấp), Bàn topping (8), Tốc độ băng chuyền (7, cần Băng chuyền 1: mỗi cấp +30%, từ ~1,9 lên ~5,9 bánh/giây), Lò nướng (10), Phân bón (7), Máy món phụ tự động (1), Tốc độ máy món phụ (7) |
+| Món | Công thức pizza (18 cấp, cứ 3 cấp mở loại bánh mới; từ cấp 12 là Pizza thập cẩm, 3 cấp cuối chỉ tăng giá), Món phụ ngon (8) |
+| Người | Bưng nhiều (10), Chạy nhanh (8), Đào tạo nhân viên (10), Xe giao (8). Bên dưới là danh sách **Nhân viên**: mỗi người thuê có tên riêng và cấp riêng (Cấp 1 → 5), mỗi cấp đi/làm nhanh thêm 12% và bưng thêm 1 món. Đầu bếp cấp cao phủ topping nhanh hơn, thu ngân cấp cao bán nhanh hơn. Giá tăng ×2,1 mỗi cấp, ô thuê ở cấp tiệm cao thì đắt hơn. Trên đầu mỗi nhân viên có bảng tên + cấp. Còn nhân viên chưa max thì tiệm chưa tính là "đã nâng hết" |
 | Trong | Sơn tường, Đèn treo, Cây cảnh, Loa nhạc: mỗi món 3 cấp, tăng độ vui. Bên dưới là mục **Trang trí**: mua 1 lần, mỗi món vui +N và boa +N% (vẫn có ích khi khách đã vui tối đa), giá nhân theo chi nhánh: Tranh treo tường (600, +3), Khăn trải bàn (900, +3), Sàn gỗ (1.000, +2), Bể cá (1.500, +4), Sàn đá hoa (1.800, +2), Đàn piano (2.600, +5), Sàn gạch bông (2.600, +2), Đài phun nước (3.800, +5, cần Mở sân trước). Sàn đã mua đổi qua lại miễn phí ("Lát sàn"), có cả sàn ca-rô ban đầu. Còn đồ trang trí chưa mua thì tiệm chưa tính là "đã nâng hết" |
-| Ngoài | Biển hiệu, Bồn hoa, Đèn đường, Tờ rơi, Bãi đỗ, Quảng cáo ở trạm: tăng lượng khách |
+| Ngoài | Biển hiệu (4), Bồn hoa (4), Đèn đường (4), Tờ rơi (5), Bãi đỗ (3), Quảng cáo ở trạm (5), Đèn neon (4, chỉ Phố đêm): tăng lượng khách |
 | Chi nhánh | Mở chi nhánh mới và cây kỹ năng chuỗi |
+
+Cấp nâng cấp và cấp tiệm: các cấp có từ trước (số cũ ở bảng `max0` trong `UPGRADES`) chia đều theo cấp tiệm 1–6 như cũ; các cấp thêm từ 12/2026 mở ở cấp tiệm 7–10 (thêm 2 cấp → cấp tiệm 7 và 9; thêm 1 cấp → cấp tiệm 7; Công thức 16–18 → cấp tiệm 7, 8, 9). Nội thất trong tiệm (Sơn, Đèn treo, Cây cảnh, Loa) vẫn 3 cấp vì hết cấp khách đã vui 110 (vượt mức tối đa 100); Bãi đỗ vẫn 3 cấp vì không còn chỗ cho hàng xe thứ 5.
 
 Giá mỗi cấp tăng theo cấp số nhân, hệ số 1,6–3 tuỳ món.
 

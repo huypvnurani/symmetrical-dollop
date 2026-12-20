@@ -11,7 +11,9 @@ Mục tiêu: tiệm có 10 cấp thay vì 6. Mỗi cấp mới (7–10) phải m
 
 ## Chia việc (mỗi phần chỉ sửa phần của mình trong `sim.js`)
 
-### A. Nâng cấp thêm cấp (`UPGRADES`)
+### A. Nâng cấp thêm cấp (`UPGRADES`) — ĐÃ LÀM
+- Đã làm: +2 cấp cho Máy nhào (8), Bàn topping (8), Tốc độ băng chuyền (7), Lò nướng (10), Phân bón (7), Máy món phụ (7), Món phụ ngon (8), Bưng nhiều (10), Chạy nhanh (8), Đào tạo (10), Xe giao (8); Công thức pizza 15 → 18; +1 cấp cho Biển hiệu, Bồn hoa, Đèn đường (4), Tờ rơi (5), Quảng cáo ở trạm (5), Đèn neon (4). Không thêm: nội thất trong tiệm (hết cấp đã vui 110 > 100, đồ trang trí `DECOR` mua 1 lần lo phần cuối game) và Bãi đỗ (hết chỗ cho hàng xe thứ 5). Thanh cấp trong bảng co lại cho vừa 18 vạch trên điện thoại.
+- Ghi chú cho D: với khung `shopNeed` hiện tại, 2 cấp mới rơi vào cấp tiệm 7 và 9; cấp 8 và 10 chỉ có Công thức 17/18 → ô/món phần B, C nên bù vào cấp 8 và 10.
 - Thêm 2 cấp cho các nâng cấp chính: máy nhào, bàn topping, tốc độ băng chuyền, lò nướng, phân bón, máy món phụ, món phụ ngon, bưng nhiều, chạy nhanh, đào tạo, xe giao. Công thức pizza 15 → 18 (giá tăng tiếp, `tierOf` vẫn dừng ở 5 loại). Trang trí trong/ngoài, tờ rơi, bãi đỗ, quảng cáo ở trạm, đèn neon thêm 1 cấp nếu hợp với cách tính hiện tại (đọc chú thích "Trang trí" trong `sim.js` trước).
 - Mỗi nâng cấp mở rộng: `max0` = max cũ. Kiểm tra `show()`, công thức tốc độ / giá và icon vẫn đúng ở cấp mới.
 - Tài liệu: bảng nâng cấp trong `docs/02`.

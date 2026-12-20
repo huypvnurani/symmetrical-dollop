@@ -346,31 +346,33 @@ const LOT_BASE = 0.25; // có bãi giữ xe: thêm 25% khách
 export const TABS = [['kitchen', 'Bếp'], ['menu', 'Món'], ['staff', 'Người'], ['inside', 'Trong'], ['outside', 'Ngoài'], ['branch', 'Chi nhánh']];
 const vui = (id) => (l) => (l ? `vui +${l * INSIDE[id]}` : '—');
 const dong = (id) => (l) => (l ? `khách +${Math.round(l * OUTSIDE[id] * 100)}%` : '—');
+// max0 = số cấp trước khi mở rộng 10 cấp tiệm (12/2026): cấp ≤ max0 giữ mốc cấp tiệm cũ, cấp mới mở ở cấp tiệm 7–10 (shopNeed).
+// Nội thất (sơn, đèn, cây, loa) không thêm cấp: hết cấp đã vui 110 > 100; Bãi đỗ không thêm: hết chỗ cho hàng xe thứ 5.
 export const UPGRADES = [
-  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào', max: 6, base: 80, k: 1.85, show: (l, s) => `${(MIX_T * (s && s.mill ? 0.8 : 1) * 0.85 ** l / (s ? s.autoMix : 1)).toFixed(2)}s/bột${s && s.autoMix < 1 ? ' (bột mua sẵn, tự nhào chậm)' : ''}` },
-  { id: 'prepSpd', tab: 'kitchen', name: 'Bàn topping', max: 6, base: 100, k: 1.85, show: (l) => `+${l * 18}%` },
-  { id: 'beltSpd', tab: 'kitchen', name: 'Tốc độ băng chuyền', max: 5, base: 500, k: 2, need: 'belt1', show: (l) => `${(BELT_V * (1 + 0.3 * l) / 0.95).toFixed(1)} bánh/giây` },
-  { id: 'oven', tab: 'kitchen', name: 'Lò nướng', max: 8, base: 120, k: 1.8, show: (l, s) => `${(s ? s.ovenAt(l) : ovenT(l)).toFixed(1)}s/bánh` },
-  { id: 'farmSpd', tab: 'kitchen', name: 'Phân bón', need: 'farm', max: 5, base: 300, k: 1.9, show: (l) => `+${l * 25}%` },
+  { id: 'mixer', tab: 'kitchen', name: 'Máy nhào', max: 8, max0: 6, base: 80, k: 1.85, show: (l, s) => `${(MIX_T * (s && s.mill ? 0.8 : 1) * 0.85 ** l / (s ? s.autoMix : 1)).toFixed(2)}s/bột${s && s.autoMix < 1 ? ' (bột mua sẵn, tự nhào chậm)' : ''}` },
+  { id: 'prepSpd', tab: 'kitchen', name: 'Bàn topping', max: 8, max0: 6, base: 100, k: 1.85, show: (l) => `+${l * 18}%` },
+  { id: 'beltSpd', tab: 'kitchen', name: 'Tốc độ băng chuyền', max: 7, max0: 5, base: 500, k: 2, need: 'belt1', show: (l) => `${(BELT_V * (1 + 0.3 * l) / 0.95).toFixed(1)} bánh/giây` },
+  { id: 'oven', tab: 'kitchen', name: 'Lò nướng', max: 10, max0: 8, base: 120, k: 1.8, show: (l, s) => `${(s ? s.ovenAt(l) : ovenT(l)).toFixed(1)}s/bánh` },
+  { id: 'farmSpd', tab: 'kitchen', name: 'Phân bón', need: 'farm', max: 7, max0: 5, base: 300, k: 1.9, show: (l) => `+${l * 25}%` },
   { id: 'sideAuto', tab: 'kitchen', name: 'Máy tự động', need: 'drink', max: 1, base: 1200, k: 1, show: (l) => (l ? 'tự làm' : 'cần người đứng') },
-  { id: 'machine', tab: 'kitchen', name: 'Máy món phụ', need: 'drink', max: 5, base: 250, k: 1.9, show: (l) => `+${l * 25}%` },
-  { id: 'price', tab: 'menu', name: 'Công thức pizza', max: 15, base: 90, k: 1.6, show: (l, s) => `${RECIPES[tierOf(l)].replace('Pizza c', 'C').replace('Pizza p', 'P').replace('Pizza x', 'X').replace('Pizza h', 'H').replace('Pizza t', 'T')} ${s.priceAt(l)}` },
-  { id: 'side', tab: 'menu', name: 'Món phụ ngon', need: 'drink', max: 6, base: 300, k: 1.9, show: (l) => `giá +${l * 25}%` },
-  { id: 'cap', tab: 'staff', name: 'Bưng nhiều', max: 8, base: 60, k: 1.8, show: (l) => `${4 + 2 * l} món` },
-  { id: 'speed', tab: 'staff', name: 'Chạy nhanh', max: 6, base: 80, k: 1.9, show: (l) => `+${l * 8}%` },
-  { id: 'staff', tab: 'staff', name: 'Đào tạo', max: 8, base: 160, k: 1.8, show: (l) => `${3 + l} món, +${l * 8}%` },
-  { id: 'scooter', tab: 'staff', name: 'Xe giao', need: 'delivery', max: 6, base: 400, k: 1.8, show: (l, s) => `${Math.round(s ? s.tripAt(l) : tripT(l))}s/chuyến` },
+  { id: 'machine', tab: 'kitchen', name: 'Máy món phụ', need: 'drink', max: 7, max0: 5, base: 250, k: 1.9, show: (l) => `+${l * 25}%` },
+  { id: 'price', tab: 'menu', name: 'Công thức pizza', max: 18, max0: 15, base: 90, k: 1.6, show: (l, s) => `${RECIPES[tierOf(l)].replace('Pizza c', 'C').replace('Pizza p', 'P').replace('Pizza x', 'X').replace('Pizza h', 'H').replace('Pizza t', 'T')} ${s.priceAt(l)}` },
+  { id: 'side', tab: 'menu', name: 'Món phụ ngon', need: 'drink', max: 8, max0: 6, base: 300, k: 1.9, show: (l) => `giá +${l * 25}%` },
+  { id: 'cap', tab: 'staff', name: 'Bưng nhiều', max: 10, max0: 8, base: 60, k: 1.8, show: (l) => `${4 + 2 * l} món` },
+  { id: 'speed', tab: 'staff', name: 'Chạy nhanh', max: 8, max0: 6, base: 80, k: 1.9, show: (l) => `+${l * 8}%` },
+  { id: 'staff', tab: 'staff', name: 'Đào tạo', max: 10, max0: 8, base: 160, k: 1.8, show: (l) => `${3 + l} món, +${l * 8}%` },
+  { id: 'scooter', tab: 'staff', name: 'Xe giao', need: 'delivery', max: 8, max0: 6, base: 400, k: 1.8, show: (l, s) => `${Math.round(s ? s.tripAt(l) : tripT(l))}s/chuyến` },
   { id: 'paint', tab: 'inside', name: 'Sơn tường', max: 3, base: 150, k: 3, show: vui('paint') },
   { id: 'lamp', tab: 'inside', name: 'Đèn treo', max: 3, base: 250, k: 3, show: vui('lamp') },
   { id: 'plants', tab: 'inside', name: 'Cây cảnh', max: 3, base: 120, k: 3, show: vui('plants') },
   { id: 'music', tab: 'inside', name: 'Loa nhạc', max: 3, base: 400, k: 3, show: vui('music') },
-  { id: 'sign', tab: 'outside', name: 'Biển hiệu', max: 3, base: 200, k: 3, show: dong('sign') },
-  { id: 'flowers', tab: 'outside', name: 'Bồn hoa', max: 3, base: 150, k: 3, show: dong('flowers') },
-  { id: 'lights', tab: 'outside', name: 'Đèn đường', max: 3, base: 350, k: 3, show: dong('lights') },
-  { id: 'flyer', tab: 'outside', name: 'Tờ rơi', max: 4, base: 300, k: 2.6, show: dong('flyer') },
-  { id: 'neon', tab: 'outside', name: 'Đèn neon', max: 3, base: 450, k: 2.4, show: (l) => (l ? `khách +${l * 15}%, đêm boa +${l * 10}%` : '—') }, // chỉ ở Phố đêm
+  { id: 'sign', tab: 'outside', name: 'Biển hiệu', max: 4, max0: 3, base: 200, k: 3, show: dong('sign') },
+  { id: 'flowers', tab: 'outside', name: 'Bồn hoa', max: 4, max0: 3, base: 150, k: 3, show: dong('flowers') },
+  { id: 'lights', tab: 'outside', name: 'Đèn đường', max: 4, max0: 3, base: 350, k: 3, show: dong('lights') },
+  { id: 'flyer', tab: 'outside', name: 'Tờ rơi', max: 5, max0: 4, base: 300, k: 2.6, show: dong('flyer') },
+  { id: 'neon', tab: 'outside', name: 'Đèn neon', max: 4, max0: 3, base: 450, k: 2.4, show: (l) => (l ? `khách +${l * 15}%, đêm boa +${l * 10}%` : '—') }, // chỉ ở Phố đêm
   { id: 'lot', tab: 'outside', name: 'Bãi đỗ', need: 'parking', max: 3, base: 800, k: 2.5, show: (l) => `${6 + 6 * l} chỗ` },
-  { id: 'stopAd', tab: 'outside', name: 'Quảng cáo ở trạm', need: 'busstop', max: 4, base: 900, k: 2.2, show: (l) => (l ? `mức ${l}, khách xuống xe dễ ghé hơn` : '—') },
+  { id: 'stopAd', tab: 'outside', name: 'Quảng cáo ở trạm', need: 'busstop', max: 5, max0: 4, base: 900, k: 2.2, show: (l) => (l ? `mức ${l}, khách xuống xe dễ ghé hơn` : '—') },
 ];
 const UP = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
 // Nhân viên có tên (theo ô thuê) và cấp riêng, nâng trong tab Nhân viên. Cấp lưu trong `up` với khóa 'n.<id ô>'.

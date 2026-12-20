@@ -107,7 +107,7 @@ const buyBtn = (attr, c, name, ok = true) => `<button ${attr} data-cost="${c}" $
 // Vạch cấp: ô đặc = đã nâng
 // Thanh cấp: đã MAX thì các ô chia đều hết chiều ngang (w-full + flex-1), chưa max thì ô nhỏ cố định
 const pips = (l, max) => { if (max <= 1) return ''; const full = l >= max;
-  return `<span class="${full ? 'w-full ' : ''}flex gap-0.5" aria-label="cấp ${l}/${max}">${Array.from({ length: max }, (_, i) => `<span class="h-1.5 ${full ? 'flex-1' : 'w-2.5'} rounded-full ${i < l ? 'bg-[#2f8a45]' : 'bg-[#e6d5bd]'}"></span>`).join('')}</span>`; };
+  return `<span class="w-full flex gap-0.5" aria-label="cấp ${l}/${max}">${Array.from({ length: max }, (_, i) => `<span class="h-1.5 flex-1 ${full ? '' : 'max-w-2.5 '}rounded-full ${i < l ? 'bg-[#2f8a45]' : 'bg-[#e6d5bd]'}"></span>`).join('')}</span>`; };
 const row = (ic, title, sub, right, extra = '') => `<li class="flex items-center gap-3 py-2.5 border-b border-[#ecd9bc] last:border-0">${icon(ic)}<div class="flex-1 min-w-0"><p class="font-bold text-[#3a2018] leading-tight">${title}</p>${extra}<p class="text-sm text-[#7a5f4c]">${sub}</p></div>${right}</li>`;
 const lockNote = (n) => `<span class="w-24 shrink-0 flex items-center justify-center gap-1 text-sm font-semibold text-[#8a6a55]">${icon('lock', 'w-5 h-5')}${n.startsWith('shop:') ? `Cấp ${n.slice(5)}` : esc(NEED[n] || n)}</span>`;
 // Nhận xét nhanh, ngắn gọn: đang thiếu gì
