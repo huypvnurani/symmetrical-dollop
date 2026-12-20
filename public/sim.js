@@ -7,6 +7,10 @@ export const BASE_PRICE = 5;
 export const IMPORT_ALL_LV = 5; // cấp tiệm mở nút Nhập đều tất cả nguyên liệu
 export const FLOOR = { x0: -10, x1: 12, z0: -9, z1: 8.4, yardZ1: 14 };
 const DOOR = { x: 15, inZ: 1.7, outZ: 3.1 };
+// Mở rộng bếp: tường sau lùi WZ, hàng máy phía sau (máy nhào, bàn topping, lò, tủ đệm, quầy giao, băng chuyền) lùi KZ.
+// Ô mở rộng bếp phải có trước các ô trong XL_AFTER; bản cũ đã có chúng thì tự được mở rộng.
+export const KZ = -2.5; export const WZ = -3;
+const XL_AFTER = ['oven2', 'belt2', 'delivery', 'dairy', 'cold', 'cashier3'];
 const QUEUE_MAX = 5;
 const HAND_CD = 0.09;         // giây giữa 2 lần chuyền đồ
 const SWITCH_T = 0.6;         // giây nghỉ khi đổi từ bỏ xuống sang lấy lên (hoặc ngược lại) ở cùng 1 ô
@@ -18,6 +22,7 @@ const MOOD0 = 50;             // độ vui lúc khách mới vào (0–100)
 // Vùng đi được [x0, x1, z0, z1]; z1 = null → mép sàn trong tiệm (tuỳ đã mở sân chưa)
 const WALK = [
   [-9.6, 11.6, -8.6, null], // trong tiệm
+  [-9.6, 11.6, -11.6, -8.6, 'kitchenXL'], // phần bếp mở rộng (tường sau lùi 3 m)
   [11.4, 13.2, 1.1, 3.9],   // cửa chính bên phải
   [13, 25.6, -8.6, 13.6],   // đường + bãi giữ xe
   [25.6, 29.4, -6.6, 7.6],   // lối ra ga tàu điện
@@ -25,10 +30,10 @@ const WALK = [
   [37.6, 41.6, 3.4, 9.8, 'airport'], // sảnh nhà ga sân bay
   [-10.6, -9.4, -2.1, -0.7], // cửa sau bên trái
   [-25.6, -10.4, -8.6, 8],  // nông trại
-  [-12, 3, -12.6, -9.4, 'barn'],    // lối sau bếp tới máy làm phô mai
-  [-12, -10.4, -9.6, -8.4, 'barn'], // nối nông trại với lối sau bếp
-  [3, 12.9, -12.6, -9.4, 'cold'],   // sân sau tiệm: kho lạnh + pallet xe tải
-  [12.2, 13.4, -9.6, -8.4],         // lối từ lề phải ra sân sau
+  [-12, 3, -15.6, -12.4, 'barn'],   // lối sau bếp (đã mở rộng) tới máy làm phô mai
+  [-12, -10.4, -12.6, -8.4, 'barn'], // nối nông trại với lối sau bếp
+  [3, 12.9, -15.6, -12.4, 'cold'],  // sân sau tiệm: kho lạnh + pallet xe tải
+  [12.2, 13.4, -12.6, -8.4],        // lối từ lề phải ra sân sau
   [13, 15.1, 13.6, 18.8, 'busstop'], // vỉa hè xuống trạm xe buýt
   [13, 15.1, 13.6, 20.3, 'homes1'], // vỉa hè dọc đường lớn xuống khu dân cư
   [2.4, 15.1, 20.3, 23.7, 'homes1'], // phố dân cư (dãy nhà 1)
@@ -80,10 +85,10 @@ export const SKUS = [
 ];
 // Xe tải chở đồ lạnh theo đường đất phía nam nông trại tới kho lạnh, trả tiền theo thùng
 // Xe tải tiếp tế: chạy làn trong bên phải từ phía bắc xuống, đỗ sau tiệm, dỡ thùng ra pallet; người chơi / nhân viên kho bưng vào kho lạnh
-export const TRUCK = { x: 13.9, stopZ: -13, fromZ: -60, toZ: 60, crates: 4, every: 40, speed: 8 };
+export const TRUCK = { x: 13.9, stopZ: -16, fromZ: -60, toZ: 60, crates: 4, every: 40, speed: 8 };
 // Làn đường dọc: x 16,2 chạy về phía nam (z tăng: xe buýt, xe tải, xe máy về), x 18,2 chạy về phía bắc (xe máy đi giao)
 export const LANE_S = 16.2; export const LANE_N = 18.2;
-export const PALLET = { x: 12.35, z: -11.2 };
+export const PALLET = { x: 12.35, z: -14.2 };
 
 // Món phụ: mua máy trong mục Thực đơn, khách ngồi ăn sẽ gọi thêm, phải mang tới tận bàn
 export const DISHES = [
@@ -122,14 +127,15 @@ export const PADS = [
   { id: 'farm', lv: 3, name: 'Ruộng lúa mì', cost: 400, at: [-18, -5.6] },
   { id: 'waiter', lv: 2, name: 'Phục vụ bàn', cost: 400, at: [-6.6, 3], needAny: ['drink', 'coconut', 'cocoa'] },
   { id: 'waiter2', lv: 4, name: 'Phục vụ bàn', cost: 1800, at: [-6.2, 7.6], need: ['waiter'] },
-  { id: 'belt2', lv: 3, name: 'Băng chuyền', cost: 480, at: [1.2, -5.9] },
+  { id: 'belt2', lv: 3, name: 'Băng chuyền', cost: 480, at: [1.2, -8.4], need: ['kitchenXL'] },
   { id: 'parking', lv: 4, name: 'Bãi giữ xe', cost: 500, at: [22.8, 2.6], need: ['yard'], noMaps: [1] },
   { id: 'carpark', lv: 5, name: 'Bãi đỗ ô tô', cost: 3200, at: [22.6, 12.2], need: ['parking'], noMaps: [1] },
   { id: 'farmer', lv: 4, name: 'Nông dân', cost: 500, at: [-14.4, -1.4], need: ['mill'] },
   { id: 'farmer2', lv: 5, name: 'Nông dân', cost: 2200, at: [-11.6, 6.4], need: ['farmer', 'farm2'] },
   { id: 'mill', lv: 4, name: 'Cối xay bột', cost: 600, at: [-12.2, -6.6], need: ['farm'] },
-  { id: 'oven2', lv: 3, name: 'Lò nướng', cost: 700, at: [8, -5.4] },
-  { id: 'delivery', lv: 4, name: 'Giao hàng', cost: 1200, at: [10.9, -6.3] },
+  { id: 'kitchenXL', lv: 3, name: 'Mở rộng bếp', cost: 450, at: [6.4, -3.4] }, // tường sau lùi 3 m, hàng máy phía sau lùi theo
+  { id: 'oven2', lv: 3, name: 'Lò nướng', cost: 700, at: [8, -6.9], need: ['kitchenXL'] },
+  { id: 'delivery', lv: 4, name: 'Giao hàng', cost: 1200, at: [10.9, -7.1], need: ['kitchenXL'] },
   { id: 'yard', lv: 4, name: 'Mở sân', cost: 2000, at: [-1.5, 7.4], need: ['table3'] },
   { id: 'table4', lv: 4, name: 'Bàn ăn', cost: 1500, at: [-4, 11], need: ['yard'] },
   { id: 'farm2', lv: 5, name: 'Ruộng 2', cost: 3500, at: [-18, 2], need: ['farm'] },
@@ -151,15 +157,15 @@ export const PADS = [
   { id: 'homes2', lv: 5, name: 'Khu dân cư 2', cost: 5000, at: [14.2, 12.4], need: ['homes1'], noMaps: [1] },
   { id: 'drone', lv: 6, name: 'Drone giao hàng', cost: 7000, at: [14.2, 12.4], need: ['homes2'], noMaps: [1] },
   { id: 'homes3', lv: 6, name: 'Khu chung cư', cost: 9000, at: [14.2, 12.4], need: ['drone'], noMaps: [1] }, // toà cao tầng: đơn 8–10 bánh, cao điểm trưa
-  { id: 'cashier3', lv: 5, name: 'Quầy bán 3', cost: 2000, at: [5, -2.4], need: ['cashier2'] },
+  { id: 'cashier3', lv: 5, name: 'Quầy bán 3', cost: 2000, at: [5, -2.4], need: ['cashier2', 'kitchenXL'] },
   // Nguyên liệu: máy ép sốt (cà chua), chuồng bò (phô mai), kho lạnh + xe tải (đồ lạnh), thêm ruộng, nhân viên kho
   { id: 'press', lv: 2, name: 'Máy ép sốt', cost: 800, at: [-11.6, 3.3], need: ['farm'] },
   { id: 'barn', lv: 3, name: 'Chuồng bò sữa', cost: 2600, at: [-23.6, -4], need: ['farm'] },
   { id: 'coop', lv: 4, name: 'Chuồng gà', cost: 3000, at: [-23.8, 3.6], need: ['farm'] },
   // Máy làm phô mai sau tường bếp: có máy thì bò cho sữa (nhanh hơn), sữa vào máy, phô mai chạy theo ống thẳng vào tủ đệm
-  { id: 'dairy', lv: 4, name: 'Máy làm phô mai', cost: 3200, at: [1, -10.3], need: ['barn'] },
+  { id: 'dairy', lv: 4, name: 'Máy làm phô mai', cost: 3200, at: [1, -12.8], need: ['barn', 'kitchenXL'] },
   { id: 'farm3', lv: 5, name: 'Ruộng 3', cost: 5000, at: [-17, 5.8], need: ['farm2'] },
-  { id: 'cold', lv: 4, name: 'Kho lạnh', cost: 4200, at: [12.8, -9] },
+  { id: 'cold', lv: 4, name: 'Kho lạnh', cost: 4200, at: [12.8, -12], need: ['kitchenXL'] },
   { id: 'stocker', lv: 4, name: 'Nhân viên kho', cost: 3500, at: [-11.8, -0.1], need: ['press'] },
   { id: 'farm4', lv: 6, name: 'Ruộng 4', cost: 8000, at: [-17, -1.8], need: ['farm3'] },
   { id: 'heater', lv: 1, name: 'Lò sưởi', cost: 150, at: [-7.6, -0.5], maps: [4] },
@@ -434,6 +440,9 @@ export class Sim {
     this.earnedHere = save && save.earnedHere != null ? s.earnedHere : s.earned; // bản cũ: cả tiệm là chi nhánh đầu
     this.rate = s.rate; this.tut = s.tut; this.rating = s.rating; this.branch = s.branch; this.name = cleanName(s.name);
     this.unlocked = new Set(s.unlocked.filter((id) => PAD[id] || DISH[id]));
+    // Bản cũ đã có lò 2 / băng chuyền 2 / giao hàng / máy phô mai / kho lạnh / quầy 3 thì coi như đã mở rộng bếp (miễn phí)
+    if (!this.unlocked.has('kitchenXL') && XL_AFTER.some((id) => this.unlocked.has(id))) this.unlocked.add('kitchenXL');
+    this.kz = this.unlocked.has('kitchenXL') ? KZ : 0; // hàng máy phía sau bếp lùi theo tường
     this.paid = { ...s.paid }; this.up = { ...s.up };
     // Cấp tiệm: bản cũ chưa lưu thì lấy theo luật cũ (đủ số ô) để không bị hạ cấp
     this.slv = s.shopLv != null ? clamp(s.shopLv | 0, 1, SHOP_LV.length) : this.oldShopLv();
@@ -465,8 +474,9 @@ export class Sim {
     this.stat = { made: 0, sold: 0, makeRate: 0, sellRate: 0, lost: 0 };
     this.rush = 0; this.rushT = 150;
 
-    this.mixer = { id: 'mixer', zone: { x: -6.4, z: -4.2, r: 1.35 }, box: [-6.4, -6, 3, 1.9], out: pile('dough', 12, -5.5, 0.75, -6, 2), in: pile('flour', 6, -7.45, 0.95, -6.55), t: 0, use: 0 };
-    this.prep = { id: 'prep', zone: { x: -1.5, z: -4.2, r: 1.35 }, box: [-1.5, -6, 2.9, 1.7], in: pile('dough', 10, -2.4, 0.95, -6), out: pile('raw', 10, -0.6, 0.95, -6), t: 0 };
+    const K = this.kz;
+    this.mixer = { id: 'mixer', zone: { x: -6.4, z: -4.2 + K, r: 1.35 }, box: [-6.4, -6 + K, 3, 1.9], out: pile('dough', 12, -5.5, 0.75, -6 + K, 2), in: pile('flour', 6, -7.45, 0.95, -6.55 + K), t: 0, use: 0 };
+    this.prep = { id: 'prep', zone: { x: -1.5, z: -4.2 + K, r: 1.35 }, box: [-1.5, -6 + K, 2.9, 1.7], in: pile('dough', 10, -2.4, 0.95, -6 + K), out: pile('raw', 10, -0.6, 0.95, -6 + K), t: 0 };
     this.ovens = [];
     this.counter = { id: 'counter', zone: { x: 1, z: -1, r: 1.25 }, box: [1, 0.3, 3.2, 1], in: pile('pizza', 20, 0.2, 1.05, 0.3, 2), serveT: 0, lanes: [] };
     this.counter.lanes[0] = this.counter.in;
@@ -877,8 +887,9 @@ export class Sim {
     return { id: this.nextId++, kind, x, z, dir: 0, moving: false, item: null, n: 0, cd: 0, path: null, goal: null, seed: Math.random() };
   }
   addOven(x) {
-    this.ovens.push({ id: 'oven' + (this.ovens.length + 1), x, zone: { x, z: -4.2, r: 1.5 }, box: [x, -6, 3.7, 1.9],
-      in: pile('raw', 10, x - 1.4, 0.95, -6), out: pile('pizza', this.fork(2) === 'B' ? 20 : 12, x + 1.4, 0.95, -6), t: 0 });
+    const K = this.kz;
+    this.ovens.push({ id: 'oven' + (this.ovens.length + 1), x, zone: { x, z: -4.2 + K, r: 1.5 }, box: [x, -6 + K, 3.7, 1.9],
+      in: pile('raw', 10, x - 1.4, 0.95, -6 + K), out: pile('pizza', this.fork(2) === 'B' ? 20 : 12, x + 1.4, 0.95, -6 + K), t: 0 });
   }
   addTable(i) {
     const [x, z] = TABLES[i];
@@ -903,8 +914,9 @@ export class Sim {
   }
   ensureRack() {
     if (this.rack) return;
-    this.rack = { id: 'rack', zone: { x: 1.05, z: -4.7, r: 0.95 }, box: [1.05, -6.3, 1.5, 1],
-      ins: ING_IDS.map((k, i) => pile(k, RACK_MAX, 0.45 + i * 0.3, 1.02, -6.3)), used: { sauce: 0, cheese: 0, cold: 0, mush: 0, egg: 0 } };
+    const K = this.kz;
+    this.rack = { id: 'rack', zone: { x: 1.05, z: -4.7 + K, r: 0.95 }, box: [1.05, -6.3 + K, 1.5, 1],
+      ins: ING_IDS.map((k, i) => pile(k, RACK_MAX, 0.45 + i * 0.3, 1.02, -6.3 + K)), used: { sauce: 0, cheese: 0, cold: 0, mush: 0, egg: 0 } };
   }
   rackPile(k) { return this.rack ? this.rack.ins[ING_IDS.indexOf(k)] : null; }
   // Nhân viên kho chở món này tới đâu: sữa → máy làm phô mai, nguyên liệu → tủ đệm
@@ -934,7 +946,7 @@ export class Sim {
       let z = d.z; if (this.sides.some((s) => s.z === z)) z = SIDE_Z.find((v) => !this.sides.some((s) => s.z === v)) ?? z;
       this.sides.push({ id, dish: d, z, zone: { x: -7.9, z, r: 1.1 }, box: [-9.3, z, 1.2, 1.4], out: pile(id, 6, -8.75, 1.02, z), t: 0 });
     } else if (id === 'delivery') {
-      this.deliv = { id: 'deliv', zone: { x: 10.9, z: -4.5, r: 1.2 }, box: [10.9, -6.3, 1.3, 1.9], in: pile('pizza', 14, 10.9, 1.0, -6.1),
+      this.deliv = { id: 'deliv', zone: { x: 10.9, z: -4.5 + this.kz, r: 1.2 }, box: [10.9, -6.3 + this.kz, 1.3, 1.9], in: pile('pizza', 14, 10.9, 1.0, -6.1 + this.kz),
         orders: [], orderT: 4, bikes: [], cash: { id: 'cashD', x: 9.4, z: -3.1, n: 0 } };
       if (this.map !== 1) this.deliv.bikes.push({ i: 0, state: 'park', t: 0, T: 1, n: 0, pay: 0 }); // Phố cổ: quầy mang đi, không có xe
       if (this.has('bike2') && this.map !== 1) this.deliv.bikes.push({ i: 1, state: 'park', t: 0, T: 1, n: 0, pay: 0 });
@@ -947,10 +959,10 @@ export class Sim {
     else if (id === 'press') { this.ensureRack(); this.sauceM = { id, zone: { x: -11.6, z: 3.3, r: 0.95 }, box: [-11.6, 1.8, 1.5, 1.3], in: pile('tomato', 8, -12, 1.02, 1.8), out: pile('sauce', 8, -11.15, 1.02, 1.8), t: 0 }; }
     else if (id === 'barn') { this.ensureRack(); this.barn = { id, zone: { x: -23.6, z: -4, r: 1.1 }, box: [-23.6, -6.4, 3.4, 2.4], ins: [pile('grass', 10, -24.6, 0.02, -4.85), pile('wheat', 10, -23.6, 0.02, -4.85)], out: pile(this.has('dairy') ? 'milk' : 'cheese', 8, -22.6, 0.02, -4.85), t: 0 }; }
     else if (id === 'coop') { this.ensureRack(); this.coop = { id, zone: { x: -23.8, z: 3.6, r: 1.1 }, box: [-23.8, 5.6, 2.6, 1.8], in: pile('wheat', 10, -24.9, 0.02, 3.9), out: pile('egg', 10, -22.7, 0.02, 3.9), t: 0 }; }
-    else if (id === 'dairy') { this.dairy = { id, zone: { x: 1, z: -10.3, r: 1.1 }, box: [1, -11.6, 2.4, 1.2], in: pile('milk', 8, -0.3, 1.05, -11.6), t: 0 }; if (this.barn) this.barn.out.item = 'milk'; }
+    else if (id === 'dairy') { this.dairy = { id, zone: { x: 1, z: -12.8, r: 1.1 }, box: [1, -14.1, 2.4, 1.2], in: pile('milk', 8, -0.3, 1.05, -14.1), t: 0 }; if (this.barn) this.barn.out.item = 'milk'; }
     else if (id === 'cold') {
       this.ensureRack();
-      this.store = { id, zone: { x: 10.4, z: -9.75, r: 0.95 }, box: [10.4, -10.8, 2.2, 1.6], in: pile('cold', 4, 10.4, 1.3, -10.8), out: pile('cold', COLD_MAX, 8.6, 0.02, -10.7, 2) };
+      this.store = { id, zone: { x: 10.4, z: -12.75, r: 0.95 }, box: [10.4, -13.8, 2.2, 1.6], in: pile('cold', 4, 10.4, 1.3, -13.8), out: pile('cold', COLD_MAX, 8.6, 0.02, -13.7, 2) };
       this.pallet = { id: 'pallet', zone: { x: PALLET.x, z: PALLET.z, r: 0.8 }, out: pile('cold', 8, PALLET.x, 0.14, PALLET.z, 2) };
       this.truck = { state: 'away', t: 6, z: TRUCK.fromZ, x: LANE_S, hx: 0, hz: 1, k: 0 };
     }
@@ -971,13 +983,18 @@ export class Sim {
     else if (id === 'busstop') this.bus = this.newRide('bus');
     else if (id === 'tram') this.tram = this.newRide('tram');
     else if (id === 'airport') this.plane = this.newRide('plane');
-    else if (id === 'chef') this.staff.push(Object.assign(this.agent('chef', -3.9, -2.6), { home: [-1.5, -4.6] }));
+    else if (id === 'chef') this.staff.push(Object.assign(this.agent('chef', -3.9, -2.6), { home: [-1.5, -4.6 + this.kz] }));
     else if (id === 'guard') this.staff.push(Object.assign(this.agent('guard', 20.4, -2.6), { home: [20.4, -2.4] }));
     else if (id.startsWith('runner')) this.staff.push(this.agent('runner', PAD[id].at[0], PAD[id].at[1]));
     else if (id.startsWith('cleaner')) this.staff.push(this.agent('cleaner', PAD[id].at[0], PAD[id].at[1]));
     else if (id === 'waiter' || id === 'farmer') this.staff.push(this.agent(id, PAD[id].at[0], PAD[id].at[1]));
     else if (id === 'farmer2') this.staff.push(this.agent('farmer', PAD[id].at[0], PAD[id].at[1]));
     else if (id === 'waiter2') this.staff.push(this.agent('waiter', PAD[id].at[0], PAD[id].at[1]));
+    else if (id === 'kitchenXL' && !this.kz) { // mở giữa chừng: dời hàng máy phía sau lùi vào phần bếp mới
+      const K = this.kz = KZ; const mv = (st) => { if (!st) return; st.zone.z += K; st.box[1] += K; for (const p of [st.in, st.out, ...(st.ins || [])]) if (p) p.z += K; };
+      [this.mixer, this.prep, this.rack, this.deliv, ...this.ovens].forEach(mv);
+      for (const a of this.staff) if (a.home && a.kind === 'chef' && !a.second) a.home[1] += K;
+    }
     for (const a of this.staff) if (!a.pad) a.pad = id; // nhân viên vừa thuê mang id ô (tên + cấp)
   }
   unlock(id) {
@@ -1012,7 +1029,7 @@ export class Sim {
     for (const st of [this.sauceM, this.barn, this.coop, this.store, this.rack, this.dairy]) if (st) b.push(st.box);
     if (this.has('heater')) b.push([-7.6, -0.5, 0.9, 0.9]);
     if (this.has('parking')) b.push([20.4, -3.9, 1.6, 1.2]); // chòi giữ xe
-    if (this.has('belt1')) b.push([-3.9, -6.2, 2.2, 1]);
+    if (this.has('belt1')) b.push([-3.9, -6.2 + this.kz, 2.2, 1]);
     if (this.has('mixer2')) b.push([-6.4, -2.6, 2.9, 1.8]);
     if (this.has('belt3')) b.push([-3.9, -2.6, 2.2, 1]);
     if (this.has('prep2')) b.push([-1.5, -2.6, 2.9, 1.7]);
@@ -1020,7 +1037,7 @@ export class Sim {
     if (this.has('busstop')) b.push([BUS_STOP.x + 0.4, BUS_STOP.z, 0.9, 2.4]); // mái chờ xe buýt
     if (this.has('tram')) b.push([TRAM_STOP.x + 0.7, TRAM_STOP.z, 1.2, 6]); // sân ga
     if (this.has('airport')) b.push([AIRPORT.x + 3.4, AIRPORT.z, 3.6, 7]); // nhà ga sân bay
-    b.push([1, -7.7, 22, 1.6]); // dải sau bếp (băng chuyền 2 chạy ở đây)
+    b.push([1, -7.7 + this.kz, 22, 1.6]); // dải sau bếp (băng chuyền 2 chạy ở đây)
     return b;
   }
 
@@ -1032,7 +1049,7 @@ export class Sim {
   }
   onBridge(a) { return this.bridgeY(a.x, a.z) > 1; }
   rebuildGrid() {
-    const g = this.grid = { x0: -26, z0: -13, w: 136, h: 74 }; // x -26..42 (tới sân bay), z -13..24 (lối sau bếp tới phố dân cư, trạm xe buýt)
+    const g = this.grid = { x0: -26, z0: -16.5, w: 136, h: 81 }; // x -26..42 (tới sân bay), z -16.5..24 (lối sau bếp đã lùi tới phố dân cư, trạm xe buýt)
     g.block = new Uint8Array(g.w * g.h); g.slow = new Uint8Array(g.w * g.h);
     this.solid = this.boxes();
     for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) {
@@ -1359,7 +1376,7 @@ export class Sim {
     if (D) {
       const q = this.rackPile('cheese');
       D.on = D.in.n > 0 && q.n < q.max;
-      if (D.on && (D.t += dt) >= 1.0) { D.t = 0; D.in.n--; q.n++; this.emit('move', { item: 'cheese', from: { x: 1, y: 2.7, z: -9.2 }, to: q }); }
+      if (D.on && (D.t += dt) >= 1.0) { D.t = 0; D.in.n--; q.n++; this.emit('move', { item: 'cheese', from: { x: 1, y: 2.7, z: -9.2 + WZ }, to: q }); }
     }
     this.updateTruck(dt);
     // Nhào bột (có cối xay thì cần bột xay: 1 bao ra 3 phần bột, máy nhào 2 lấy chung bột từ ống)
@@ -1873,7 +1890,7 @@ export class Sim {
         if (!a.target || (a.target.out.n === 0 && !a.n)) {
           a.target = this.ovens.filter((o) => o.out.n > 0).sort((x, y) => others.includes(x) - others.includes(y) || y.out.n - x.out.n)[0] || a.target || this.ovens[0];
         }
-        if (this.walk(a, a.target.x + (a.id % 2 ? 0.5 : -0.5), -4.5, dt)) {
+        if (this.walk(a, a.target.x + (a.id % 2 ? 0.5 : -0.5), -4.5 + this.kz, dt)) {
           a.dir = Math.PI; this.take(a, a.target.out);
           if (a.n >= this.capOf(a) || (a.n && a.target.out.n === 0)) {
             a.state = 'deliver'; a.target = null;
@@ -1886,7 +1903,7 @@ export class Sim {
           }
         }
       } else if (a.dest === 'deliv' && this.deliv) {
-        if (this.walk(a, 10.9, -4.6, dt)) {
+        if (this.walk(a, 10.9, -4.6 + this.kz, dt)) {
           a.dir = Math.PI; if (this.delivNeed() > 0) this.give(a, this.deliv.in);
           if (a.n && (this.deliv.in.n >= this.deliv.in.max || this.delivNeed() <= 0)) a.dest = 'counter'; // đủ đơn → phần dư mang về quầy bán
           if (!a.n) { a.state = 'fetch'; a.dest = null; }
@@ -2129,7 +2146,7 @@ export class Sim {
       const load = (o) => o.in.n + this.belts.belt2.filter((b) => b.to === o.in).length;
       const o = a.oven && a.oven.in.n < a.oven.in.max ? a.oven : (a.oven = this.ovens.filter((q) => q.in.n < q.in.max).sort((x, y) => load(x) - load(y))[0]);
       if (!o) { if (this.walk(a, a.home[0], a.home[1], dt)) a.dir = Math.PI; return; } // lò nào cũng đầy: đứng chờ ở bàn
-      if (this.walk(a, o.x - 1.4, -4.2, dt)) { a.dir = Math.PI; this.give(a, o.in); }
+      if (this.walk(a, o.x - 1.4, -4.2 + this.kz, dt)) { a.dir = Math.PI; this.give(a, o.in); }
       return;
     }
     a.oven = null;

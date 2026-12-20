@@ -311,11 +311,11 @@ export function floor(x0, x1, z0, z1, split, T = {}) {
   }
   return b.mesh(false);
 }
-export function walls(wall = C.wall, trim = C.red, base = C.teal) {
+export function walls(wall = C.wall, trim = C.red, base = C.teal, dz = 0) { // dz: tường sau lùi khi mở rộng bếp
   const b = new Build();
-  b.box(22.4, 2.3, 0.3, wall, 1, 0, -9.15, 0, 0.04).box(22.5, 0.16, 0.42, trim, 1, 2.3, -9.15, 0, 0.05).box(22.3, 0.5, 0.06, base, 1, 0, -8.98, 0, 0.02);
+  b.box(22.4, 2.3, 0.3, wall, 1, 0, -9.15 + dz, 0, 0.04).box(22.5, 0.16, 0.42, trim, 1, 2.3, -9.15 + dz, 0, 0.05).box(22.3, 0.5, 0.06, base, 1, 0, -8.98 + dz, 0, 0.02);
   // tường trái có cửa sau (z -2.2…-0.6) ra nông trại
-  for (const [z0, z1] of [[-9.3, -2.2], [-0.6, 8.6]]) {
+  for (const [z0, z1] of [[-9.3 + dz, -2.2], [-0.6, 8.6]]) {
     const L = z1 - z0; const zc = (z0 + z1) / 2;
     b.box(0.3, 2.3, L, wall, -10.15, 0, zc, 0, 0.04).box(0.42, 0.16, L, trim, -10.15, 2.3, zc, 0, 0.05).box(0.06, 0.5, L - 0.2, base, -9.98, 0, zc, 0, 0.02);
   }
@@ -323,8 +323,8 @@ export function walls(wall = C.wall, trim = C.red, base = C.teal) {
   // cửa sổ + tranh trên tường trái, kệ trên tường bếp
   for (const z of [-5.6, 3.4, 6.6]) b.box(0.08, 1.1, 1.7, C.white, -9.98, 0.85, z, 0, 0.03).box(0.1, 0.9, 0.7, 0x9fd8ea, -9.96, 0.95, z - 0.38, 0, 0.02).box(0.1, 0.9, 0.7, 0x9fd8ea, -9.96, 0.95, z + 0.38, 0, 0.02);
   for (const x of [-7.5, -3.5, 4]) {
-    b.box(2.4, 0.08, 0.4, C.wood, x, 1.5, -8.82, 0, 0.03);
-    [C.sauce, C.basil, C.cheese, C.white].forEach((c, i) => b.cyl(0.13, 0.13, 0.32, c, x - 0.85 + i * 0.55, 1.58, -8.8, 10).cyl(0.1, 0.1, 0.06, C.dark, x - 0.85 + i * 0.55, 1.9, -8.8, 10));
+    b.box(2.4, 0.08, 0.4, C.wood, x, 1.5, -8.82 + dz, 0, 0.03);
+    [C.sauce, C.basil, C.cheese, C.white].forEach((c, i) => b.cyl(0.13, 0.13, 0.32, c, x - 0.85 + i * 0.55, 1.58, -8.8 + dz, 10).cyl(0.1, 0.1, 0.06, C.dark, x - 0.85 + i * 0.55, 1.9, -8.8 + dz, 10));
   }
   return b.mesh();
 }
