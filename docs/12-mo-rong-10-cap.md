@@ -19,7 +19,7 @@ Mục tiêu: tiệm có 10 cấp thay vì 6. Mỗi cấp mới (7–10) phải m
 - Tài liệu: bảng nâng cấp trong `docs/02`.
 
 ### B. Ô mới cấp 7–10 (`PADS`, `build`, nhân viên mới, `view.js`, `models.js`)
-- **Đã xong (12/2026)**: 11 ô (xem bảng trong `docs/02`): cấp 7 Dọn bàn 3, Bưng bánh 3, Xe giao 3, Xe đẩy pizza (Phố cổ); cấp 8 Phục vụ bàn 3, Phụ bếp, Nhân viên kho 2; cấp 9 Biển quảng cáo lớn, Phòng VIP; cấp 10 Quầy bán 4, Linh vật pizza. Tới cấp 10 (tính cả món phần C): Phố thường / Bãi biển / Phố đêm 67, Phố cổ 59, Đồi thông 68 ô/món. Giá tạm 9.500–30.000, phần D chỉnh.
+- **Đã xong (12/2026)**: 11 ô (xem bảng trong `docs/02`): cấp 7 Dọn bàn 3, Bưng bánh 3, Xe giao 3, Xe đẩy pizza (Phố cổ); cấp 8 Phục vụ bàn 3, Phụ bếp (Nhân viên kho 2 đã dời xuống cấp 5); cấp 9 Biển quảng cáo lớn, Phòng VIP; cấp 10 Quầy bán 4, Linh vật pizza. Tới cấp 10 (tính cả món phần C): Phố thường / Bãi biển / Phố đêm 67, Phố cổ 59, Đồi thông 68 ô/món. Giá tạm 9.500–30.000, phần D chỉnh.
 - Ghi chú kỹ thuật: `LANE_X` có 4 quầy; xe giao 3 dùng `i = −1` (đỗ z −8, chỗ `i = 3` vướng biển hiệu); kéo khách gom ở `padAttract`, VIP ở `vipMult`; hết 20 tên nhân viên thì lấy `STAFF_NAMES2` (không đổi tên cũ).
 - Thêm khoảng 10–12 ô ở cấp 7–10, có cả ô riêng bản đồ. Gợi ý: lò nướng 3, đầu bếp 2, quầy bán 4, bưng bánh 3, dọn bàn 3, nhân viên kho 2, xe giao 3, phòng VIP (khách VIP boa đậm hơn), biển quảng cáo lớn, khu bàn mới (sân thượng / sân mở rộng).
 - Mỗi bản đồ phải có đủ ít nhất 46 ô/món tính tới cấp 10 (Phố cổ hiện chỉ có 45, cần ô riêng cho Phố cổ). Ô mới đặt ở chỗ trống, không đè lối đi (`WALK`) hay ô cũ.

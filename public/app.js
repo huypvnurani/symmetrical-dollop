@@ -191,10 +191,21 @@ function crewBody() {
     const right = c == null ? '<span class="w-24 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>' : buyBtn(`data-staff="${a.pad}"`, c, nm);
     const eff = (k) => (k ? `nhanh +${k * 12}%, bưng +${k}` : 'mới vào nghề');
     return row('staff', `${esc(nm)} <span class="text-sm font-semibold text-[#7a5f4c]">· ${STAFF_ROLE[a.kind] || ''} · Cấp ${l + 1}</span>`, `${fxText('crew', eff(l))}${c == null ? '' : ` <span aria-hidden="true">→</span> ${fxText('crew', eff(l + 1), true)}`}`, right, pips(l, STAFF_MAX));
-  }).join('')}</ul>`;
+  }).join('')}</ul>${hireBody()}`;
 }
-const crewKey = () => sim.crew.map((a) => a.pad + ':' + sim.staffLv(a)).join(',');
-const crewAfford = () => sim.crew.some((a) => { const c = sim.staffCost(a); return c != null && c <= sim.money; });
+// Thuê thêm ngay trong bảng (không cần đứng trên ô ngoài sàn); chưa đủ cấp / thiếu điều kiện thì hiện khoá
+const HIRE = [['stocker2', 'Chở nguyên liệu vào tủ đệm cùng người kia, mỗi người lo một món']];
+function hireBody() {
+  const rows = HIRE.filter(([id]) => sim.hireLock(id) !== 'gone').map(([id, desc]) => {
+    const lk = sim.hireLock(id); const c = sim.hireCost(id); const p = PADS.find((q) => q.id === id);
+    const right = !lk ? buyBtn(`data-hire="${id}"`, c, `Thuê ${p.name}`) : lk.startsWith('shop:') ? lockNote(lk)
+      : `<span class="w-24 shrink-0 text-center text-xs font-semibold text-[#8a6a55]">Cần ${esc(PADS.find((q) => q.id === lk.slice(4))?.name || '')}</span>`;
+    return row('staff', `Thuê thêm ${esc(p.name.toLowerCase())}`, desc, right);
+  });
+  return rows.length ? `<p class="mt-4 mb-1 font-extrabold text-[#3a2018]">Thuê thêm</p><ul>${rows.join('')}</ul>` : '';
+}
+const crewKey = () => sim.crew.map((a) => a.pad + ':' + sim.staffLv(a)).join(',') + '|' + sim.shopLv + '|' + HIRE.map(([id]) => sim.hireLock(id)).join(',');
+const crewAfford = () => sim.crew.some((a) => { const c = sim.staffCost(a); return c != null && c <= sim.money; }) || HIRE.some(([id]) => !sim.hireLock(id) && sim.hireCost(id) <= sim.money);
 function showCrew() { openSheet('crew', 'Nhân viên', crewBody()); }
 $('btnCrew').onclick = () => { unlockSound(); showCrew(); };
 function showStock() { openSheet('stock', 'Nguyên liệu', stockBox(sim)); }
@@ -254,6 +265,7 @@ $('sheetBody').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.up) { if (sim.buyUpgrade(b.dataset.up)) { saveLocal(); showUpgrades(); } return; }
   if (b.dataset.decor || b.dataset.floor) { const y = $('sheetBody').scrollTop; if (b.dataset.decor ? sim.buyDecor(b.dataset.decor) : sim.setFloor(+b.dataset.floor)) { saveLocal(); showUpgrades(); $('sheetBody').scrollTop = y; } return; }
+  if (b.dataset.hire) { const y = $('sheetBody').scrollTop; if (sim.hire(b.dataset.hire)) { saveLocal(); showCrew(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.staff) { const y = $('sheetBody').scrollTop; if (sim.buyStaff(b.dataset.staff)) { saveLocal(); if (sheetKind === 'crew') showCrew(); else showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.dish) { if (sim.buyDish(b.dataset.dish)) { saveLocal(); showUpgrades(); } return; }
   if (b.dataset.fork) {

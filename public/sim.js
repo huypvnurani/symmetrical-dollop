@@ -176,7 +176,7 @@ export const PADS = [
   { id: 'stall', lv: 7, name: 'Xe đẩy pizza', cost: 12000, at: [21, 5.4], maps: [1] }, // Phố cổ: xe đẩy bán dạo trên phố, khách +20%
   { id: 'waiter3', lv: 8, name: 'Phục vụ bàn', cost: 14000, at: [3.5, 8], need: ['waiter2'] },
   { id: 'sous', lv: 8, name: 'Phụ bếp', cost: 15000, at: [-8.8, -5.2], need: ['chef'] }, // đầu bếp thứ 2 ở bàn topping chính
-  { id: 'stocker2', lv: 8, name: 'Nhân viên kho', cost: 16000, at: [-12.4, -3.2], need: ['stocker'] },
+  { id: 'stocker2', lv: 5, name: 'Nhân viên kho', cost: 6000, at: [-12.4, -3.2], need: ['stocker'] }, // thuê được cả ở bảng Nhân viên (HIRE)
   { id: 'billboard', lv: 9, name: 'Biển quảng cáo lớn', cost: 21000, at: [23, -6.6] }, // khách +15%
   { id: 'vip', lv: 9, name: 'Phòng VIP', cost: 24000, at: [-1.5, 13], need: ['yard'] }, // khách VIP tới nhiều gấp rưỡi, boa thêm 40%
   { id: 'cashier4', lv: 10, name: 'Quầy bán 4', cost: 27000, at: [9.8, 1.2], need: ['cashier3'] },
@@ -1018,6 +1018,13 @@ export class Sim {
       for (const a of this.staff) if (a.home && a.kind === 'chef' && !a.second) a.home[1] += K;
     }
     for (const a of this.staff) if (!a.pad) a.pad = id; // nhân viên vừa thuê mang id ô (tên + cấp)
+  }
+  // Thuê nhân viên ngay ở bảng Nhân viên (không cần đứng trên ô): trả phần còn lại của ô, cần đủ cấp tiệm + điều kiện như ô
+  hireLock(id) { const p = PAD[id]; if (!p || this.has(id) || !inMap(p, this.map)) return 'gone'; if (p.lv > this.shopLv) return 'shop:' + p.lv; const n = (p.need || []).find((k) => !this.has(k)); return n ? 'pad:' + n : null; }
+  hireCost(id) { const p = PAD[id]; return p ? p.cost - (this.paid[id] || 0) : 0; }
+  hire(id) {
+    if (this.hireLock(id) || this.money < this.hireCost(id)) return false;
+    this.money -= this.hireCost(id); this.unlock(id); return true;
   }
   unlock(id) {
     this.unlocked.add(id); delete this.paid[id];
