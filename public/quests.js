@@ -214,7 +214,7 @@ export function stockBox(sim) {
   const lock = '<svg viewBox="0 0 24 24" class="w-4 h-4" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>';
   const ks = sim.importAllKeys; const ac = sim.importAllCost; const open = sim.shopLv >= IMPORT_ALL_LV;
   const all = `<li class="flex items-center gap-3 py-2 border-t border-[#f3e2c6]"><div class="flex-1"><p class="font-semibold text-[#3a2018]">Nhập đều tất cả</p>
-      <p class="text-sm text-[#7a5f4c]">${open ? (ks.length ? `Mỗi loại thêm ${4 * PORTION} bánh, rẻ hơn 10%` : 'Tủ đệm đã đầy') : `Mở khi tiệm lên cấp ${IMPORT_ALL_LV}`}</p></div>
+      <p class="text-sm text-[#7a5f4c]">${open ? (ks.length ? `Mỗi loại còn chỗ thêm ${4 * PORTION} bánh, giá bằng bấm từng món` : 'Tủ đệm đã đầy') : `Mở khi tiệm lên cấp ${IMPORT_ALL_LV}`}</p></div>
       ${open ? `<button data-import-all="1" ${!ks.length || sim.money < ac ? 'disabled' : ''} class="w-24 h-11 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-brand text-white text-sm font-bold disabled:bg-[#e6d5bd] disabled:text-[#7a5f4c]" aria-label="${ks.length ? `Nhập đều tất cả nguyên liệu, ${ac} xu` : 'Tủ đệm đã đầy'}">${ks.length ? `Nhập ${coin()}${fmt(ac)}` : 'Đầy'}</button>`
         : `<span class="w-24 h-11 shrink-0 flex items-center justify-center gap-1 rounded-xl bg-[#e6d5bd] text-[#7a5f4c] text-sm font-bold" aria-label="Khoá, mở ở cấp ${IMPORT_ALL_LV}">${lock}Cấp ${IMPORT_ALL_LV}</span>`}</li>`;
   return `<div class="rounded-xl bg-[#fff8ec] p-3"><p class="text-sm text-[#7a5f4c]">Mức tủ đệm cạnh bàn topping. Hết loại nào thì bánh dùng loại đó hết hàng.</p><ul>${rows}${rows ? all : ''}</ul>

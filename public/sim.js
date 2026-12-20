@@ -611,9 +611,9 @@ export class Sim {
     if (++this.rack.used[k] >= PORTION) { this.rack.used[k] = 0; this.rackPile(k).n--; }
     return true;
   }
-  // Nhập đều: mỗi nguyên liệu tự làm còn chỗ thì nhập 4 phần, gộp 1 lần trả, rẻ hơn 10%. Mở ở cấp tiệm IMPORT_ALL_LV
+  // Nhập đều: mỗi nguyên liệu tự làm còn chỗ thì nhập 4 phần, gộp 1 lần trả (giá = tổng bấm từng món). Mở ở cấp tiệm IMPORT_ALL_LV
   get importAllKeys() { return ING_IDS.filter((k) => this.ingOwn(k) && this.rackPile(k) && this.rackPile(k).n <= RACK_MAX - 4); }
-  get importAllCost() { return Math.round(this.importAllKeys.reduce((s, k) => s + this.importCost(k), 0) * 0.9); }
+  get importAllCost() { return this.importAllKeys.reduce((s, k) => s + this.importCost(k), 0); }
   importAll() {
     const ks = this.importAllKeys; const c = this.importAllCost;
     if (this.shopLv < IMPORT_ALL_LV || !ks.length || this.money < c) return false;
