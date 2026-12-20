@@ -139,13 +139,6 @@ function showUpgrades() {
       ? row(d.id, esc(d.name), `${sim.sidePrice(d.id)} xu/phần`, '<span class="w-24 shrink-0 text-center font-semibold text-[#2f7a3f]">Đã có</span>')
       : row(d.id, esc(d.name) + ' <span class="ml-1 rounded-full bg-brand px-2 py-0.5 text-[10px] text-white align-middle">MỚI</span>', `${Math.round(d.price * sim.mult)} xu/phần`, sim.dishLocked(d.id) ? lockNote(sim.dishLocked(d.id)) : buyBtn(`data-dish="${d.id}"`, d.cost, d.name))));
     body = `<ul>${rows.join('')}</ul>`;
-    // Từng nhân viên: tên, việc, cấp; mỗi cấp nhanh thêm 12% và bưng thêm 1 món
-    if (tab === 'staff' && sim.crew.length) body += `<p class="mt-4 mb-1 font-extrabold text-[#3a2018]">Nhân viên</p><ul>${sim.crew.map((a) => {
-      const l = sim.staffLv(a); const c = sim.staffPrice(a); const nm = staffName(a.pad);
-      const right = c == null ? '<span class="w-24 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>' : buyBtn(`data-staff="${a.pad}"`, c, nm);
-      const eff = (k) => (k ? `nhanh +${k * 12}%, bưng +${k}` : 'mới vào nghề');
-      return row('staff', `${esc(nm)} <span class="text-sm font-semibold text-[#7a5f4c]">· ${STAFF_ROLE[a.kind] || ''} · Cấp ${l + 1}</span>`, `${eff(l)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${eff(l + 1)}</b>`}`, right, pips(l, STAFF_MAX));
-    }).join('')}</ul>`;
     // Trang trí: mua 1 lần, khách vui hơn; sàn đã mua thì chọn kiểu đang lát
     if (tab === 'inside') {
       const ds = DECOR.filter((d) => sim.decorShown(d));
@@ -171,6 +164,20 @@ function showUpgrades() {
 }
 $('btnUp').onclick = () => { unlockSound(); showUpgrades(); };
 // Bảng nguyên liệu riêng (tủ đệm): mức từng loại, nút nhập gấp, loại bánh đang hết hàng
+// Bảng Nhân viên (nút riêng cạnh Nâng cấp): từng người – tên, việc, cấp; mỗi cấp nhanh thêm 12% và bưng thêm 1 món
+function crewBody() {
+  if (!sim.crew.length) return '<p class="text-sm text-[#7a5f4c]">Chưa có nhân viên. Thuê ở các ô trên sàn.</p>';
+  return `<p class="mb-1 text-sm text-[#7a5f4c]">Nâng từng người: mỗi cấp làm nhanh hơn 12% và bưng thêm 1 món.</p><ul>${sim.crew.map((a) => {
+    const l = sim.staffLv(a); const c = sim.staffPrice(a); const nm = staffName(a.pad);
+    const right = c == null ? '<span class="w-24 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>' : buyBtn(`data-staff="${a.pad}"`, c, nm);
+    const eff = (k) => (k ? `nhanh +${k * 12}%, bưng +${k}` : 'mới vào nghề');
+    return row('staff', `${esc(nm)} <span class="text-sm font-semibold text-[#7a5f4c]">· ${STAFF_ROLE[a.kind] || ''} · Cấp ${l + 1}</span>`, `${eff(l)}${c == null ? '' : ` <span aria-hidden="true">→</span> <b class="text-[#2f7a3f]">${eff(l + 1)}</b>`}`, right, pips(l, STAFF_MAX));
+  }).join('')}</ul>`;
+}
+const crewKey = () => sim.crew.map((a) => a.pad + ':' + sim.staffLv(a)).join(',');
+const crewAfford = () => sim.crew.some((a) => { const c = sim.staffCost(a); return c != null && c <= sim.money; });
+function showCrew() { openSheet('crew', 'Nhân viên', crewBody()); }
+$('btnCrew').onclick = () => { unlockSound(); showCrew(); };
 function showStock() { openSheet('stock', 'Nguyên liệu', stockBox(sim)); }
 $('btnStock').onclick = () => { unlockSound(); showStock(); };
 $('btnBrand').onclick = () => { unlockSound(); tab = 'branch'; showUpgrades(); };
@@ -228,7 +235,7 @@ $('sheetBody').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.up) { if (sim.buyUpgrade(b.dataset.up)) { saveLocal(); showUpgrades(); } return; }
   if (b.dataset.decor || b.dataset.floor) { const y = $('sheetBody').scrollTop; if (b.dataset.decor ? sim.buyDecor(b.dataset.decor) : sim.setFloor(+b.dataset.floor)) { saveLocal(); showUpgrades(); $('sheetBody').scrollTop = y; } return; }
-  if (b.dataset.staff) { const y = $('sheetBody').scrollTop; if (sim.buyStaff(b.dataset.staff)) { saveLocal(); showUpgrades(); $('sheetBody').scrollTop = y; } return; }
+  if (b.dataset.staff) { const y = $('sheetBody').scrollTop; if (sim.buyStaff(b.dataset.staff)) { saveLocal(); if (sheetKind === 'crew') showCrew(); else showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.dish) { if (sim.buyDish(b.dataset.dish)) { saveLocal(); showUpgrades(); } return; }
   if (b.dataset.fork) {
     const [l, v] = b.dataset.fork.split(':');
@@ -289,13 +296,18 @@ function hud() {
   // Bảng nguyên liệu đang mở: vẽ lại mỗi khi mức tủ đệm / tiền / hàng hết thay đổi
   if (sheetKind === 'stock') set('stockView', ING_IDS.map((k) => sim.ingOwn(k) ? sim.stock(k) : '').join(',') + '|' + sim.money + '|' + sim.soldOut.join(',') + '|' + sim.shopLv, () => { const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = stockBox(sim); $('sheetBody').scrollTop = y; });
   else shown.stockView = null;
+  // Bảng nhân viên đang mở: vẽ lại khi tiền / cấp / số người đổi
+  if (sheetKind === 'crew') set('crewView', crewKey() + '|' + sim.money, () => { const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = crewBody(); $('sheetBody').scrollTop = y; });
+  else shown.crewView = null;
+  set('crewBtn', sim.crew.length > 0, (v) => $('btnCrew').classList.toggle('hidden', !v));
+  set('crewDot', crewAfford(), (v) => $('crewDot').classList.toggle('hidden', !v));
   set('stockBtn', !!sim.rack, (v) => $('btnStock').classList.toggle('hidden', !v));
   set('stockDot', sim.soldOut.length > 0, (v) => $('stockDot').classList.toggle('hidden', !v));
   if (sheetKind === 'up') set('upMoney', sim.money, (m) => { for (const b of $('sheetBody').querySelectorAll('[data-cost]')) b.disabled = m < +b.dataset.cost || b.hasAttribute('data-full'); }); // tủ đệm đầy thì nút Nhập vẫn tắt
   set('money', fmt(sim.money), (v) => { $('money').textContent = v; });
   set('hint', sim.hint()?.text || '', (v) => { $('hint').textContent = v; $('hint').classList.toggle('hidden', !v); });
   set('star', sim.maxedOut, (v) => { $('upStar').classList.toggle('hidden', !v); $('btnUp').setAttribute('aria-label', v ? 'Nâng cấp, nên mở chi nhánh mới' : 'Nâng cấp'); });
-  set('dot', !sim.maxedOut && (sim.freeUp > 0 || UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }) || sim.crew.some((a) => { const c = sim.staffCost(a); return c != null && c <= sim.money; }) || DECOR.some((d) => { const c = sim.decorCost(d.id); return c != null && c <= sim.money && sim.decorShown(d); })), (v) => $('upDot').classList.toggle('hidden', !v));
+  set('dot', !sim.maxedOut && (sim.freeUp > 0 || UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }) || DECOR.some((d) => { const c = sim.decorCost(d.id); return c != null && c <= sim.money && sim.decorShown(d); })), (v) => $('upDot').classList.toggle('hidden', !v));
   set('stars', sim.stars.toFixed(1), (v) => { $('stars').textContent = v; });
   // Điểm Thương Hiệu sẽ nhận ở chi nhánh này / tối đa
   set('brand', `${sim.brandGain}/${sim.brandCap}`, () => {
