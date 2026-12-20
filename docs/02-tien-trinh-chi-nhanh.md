@@ -12,7 +12,7 @@ Người chơi đứng lên ô để trả tiền dần, đủ tiền thì mở.
 | Giao hàng & xe | Giao hàng (4 · 1.200), Xe giao 2 (5 · 5.500), Bãi giữ xe (3 · 500), Người giữ xe (3 · 350), Bãi đỗ ô tô (5 · 3.200, cần Bãi giữ xe, không có ở Phố cổ) |
 | Khu dân cư (giao hàng) | Khu dân cư (4 · 2.500), Khu dân cư 2 (5 · 5.000), Drone giao hàng (6 · 7.000), Khu chung cư (6 · 9.000, cần Drone). Không có ở Phố cổ |
 | Nông trại & nguyên liệu | Ruộng 1–4 (3–6 · 400–8.000), Cối xay bột (4 · 600), Nông dân (4 · 500), Nông dân 2 (5 · 2.200, cần Ruộng 2; 2 người chia ruộng, không gặt chung), Máy ép sốt (2 · 800), Chuồng bò sữa (3 · 2.600), Chuồng gà (4 · 3.000), Máy làm phô mai (4 · 3.200), Kho lạnh + xe tải (4 · 4.200), Nhân viên kho (4 · 3.500) |
-| Phương tiện chở khách | Trạm xe buýt (4 · 1.800, trạm ở phía nam sân sát khu dân cư), Cầu qua đường (5 · 3.200, cần Bãi giữ xe), Ga tàu điện (5 · 4.500), Sân bay (6 · 12.000) |
+| Phương tiện chở khách | Trạm xe buýt (4 · 1.800, trạm ở phía nam sân sát khu dân cư), Cầu qua đường (5 · 3.200, cần Bãi giữ xe; khách +10%, khách ngoài tiệm đi nhanh hơn 30%), Ga tàu điện (5 · 4.500), Sân bay (6 · 12.000) |
 | Riêng bản đồ Đồi thông | Lò sưởi (1 · 150) |
 
 ## 2.2 Cấp tiệm (1 → 10)

@@ -362,6 +362,7 @@ export const DECOR = [
 ];
 const DECO = Object.fromEntries(DECOR.map((d) => [d.id, d]));
 export const OUTSIDE = { sign: 0.15, flowers: 0.1, lights: 0.1, flyer: 0.15, lot: 0.12, neon: 0.15 };
+const BRIDGE_BASE = 0.1; // có cầu qua đường: thêm 10% khách
 const LOT_BASE = 0.25; // có bãi giữ xe: thêm 25% khách
 
 export const TABS = [['kitchen', 'Bếp'], ['menu', 'Món'], ['staff', 'Người'], ['inside', 'Trong'], ['outside', 'Ngoài'], ['branch', 'Chi nhánh']];
@@ -555,6 +556,7 @@ export class Sim {
   get attract() { // hệ số lượng khách
     let out = Object.entries(OUTSIDE).reduce((s, [id, v]) => s + this.lv(id) * v, 0);
     if (this.lot) out += LOT_BASE;
+    if (this.has('bridge')) out += BRIDGE_BASE; // cầu qua đường: khách bên kia đường sang tiệm dễ hơn
     return (0.5 + 0.15 * this.stars) * (1 + out) * (this.map === 1 ? 1.3 : 1) * (this.rush > 0 ? 2.2 : 1) * (this.weather === 'sun' ? 1.25 : 1) * (this.press > 0 ? 1.5 : 1) * (this.fork(8) === 'B' ? 1.3 : 1);
   }
   get dineMult() { return (this.weather === 'rain' ? 0.6 : 1) * (this.fork(3) === 'B' ? 0.75 : 1) * (this.chilly ? 0.75 : 1); } // khách tới ngồi ăn
@@ -693,7 +695,7 @@ export class Sim {
   }
   speedOf(a) {
     if (a.kind === 'player') return 4.8 * (1 + 0.08 * this.lv('speed'));
-    if (a.kind === 'customer') return 3.2;
+    if (a.kind === 'customer') return 3.2 * (this.has('bridge') && a.x > 11.9 ? 1.3 : 1); // có cầu qua đường: khách ngoài tiệm đi nhanh hơn 30%
     return 3.4 * (1 + 0.08 * this.lv('staff')) * this.staffBoost(a) * (this.hasAch('clean') ? 1.05 : 1) * (this.fork(4) === 'A' && !a.helping ? 1.3 : 1);
   }
   padReady(p) { return !this.has(p.id) && inMap(p, this.map) && (p.id === 'table2' || this.has('table2')) && (p.need || []).every((n) => this.has(n)) && (!p.needAny || p.needAny.some((n) => this.has(n))); }
@@ -1699,7 +1701,9 @@ export class Sim {
     }
     // Thời tiết: trời đẹp ↔ nắng / mưa
     if ((this.weatherT -= dt) <= 0) {
-      if (this.weather === 'normal' && lvOk) { this.weather = Math.random() < 0.5 ? 'sun' : 'rain'; this.weatherT = 60 + Math.random() * 40; }
+      // Hết trời thường: 20% mưa (ngắn hơn), 40% nắng, còn lại vẫn trời thường (trước 50% mưa → mưa quá nhiều)
+      const r = Math.random();
+      if (this.weather === 'normal' && lvOk && r < 0.6) { this.weather = r < 0.2 ? 'rain' : 'sun'; this.weatherT = this.weather === 'rain' ? 40 + Math.random() * 30 : 60 + Math.random() * 40; }
       else { this.weather = 'normal'; this.weatherT = 100 + Math.random() * 50; }
       this.emit('weather', { w: this.weather });
     }
