@@ -4,6 +4,7 @@
 // Bản lưu cũ (v1) vẫn nạp được: chỉ thêm trường mới, không đổi id ô/nâng cấp đã có.
 
 export const BASE_PRICE = 5;
+export const IMPORT_ALL_LV = 5; // cấp tiệm mở nút Nhập đều tất cả nguyên liệu
 export const FLOOR = { x0: -10, x1: 12, z0: -9, z1: 8.4, yardZ1: 14 };
 const DOOR = { x: 15, inZ: 1.7, outZ: 3.1 };
 const QUEUE_MAX = 5;
@@ -549,6 +550,16 @@ export class Sim {
     if (!(this.stock(k) > 0)) return false;
     if (this.stock(k) === Infinity) return true;
     if (++this.rack.used[k] >= PORTION) { this.rack.used[k] = 0; this.rackPile(k).n--; }
+    return true;
+  }
+  // Nhập đều: mỗi nguyên liệu tự làm còn chỗ thì nhập 4 phần, gộp 1 lần trả, rẻ hơn 10%. Mở ở cấp tiệm IMPORT_ALL_LV
+  get importAllKeys() { return ING_IDS.filter((k) => this.ingOwn(k) && this.rackPile(k) && this.rackPile(k).n <= RACK_MAX - 4); }
+  get importAllCost() { return Math.round(this.importAllKeys.reduce((s, k) => s + this.importCost(k), 0) * 0.9); }
+  importAll() {
+    const ks = this.importAllKeys; const c = this.importAllCost;
+    if (this.shopLv < IMPORT_ALL_LV || !ks.length || this.money < c) return false;
+    this.money -= c; for (const k of ks) this.rackPile(k).n += 4;
+    this.emit('import', { k: 'all', v: c, ks });
     return true;
   }
   importIng(k) {

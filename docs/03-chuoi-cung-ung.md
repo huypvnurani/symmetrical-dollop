@@ -19,6 +19,7 @@ Xe tải (đỗ sau tiệm, trả tiền theo thùng) ──► Pallet ──(b�
   - Loại bánh nào cần nguyên liệu đã hết thì **tạm hết hàng** (khay của loại đó trên bàn topping trống). Khách gọi trúng món hết hàng bị trừ 10 độ vui và được đổi sang loại khác.
   - Hết nguyên liệu cho **mọi** loại bánh thì **chỉ bàn topping dừng** (bột nằm chờ trên bàn). Bánh đã phủ topping, đang nướng hay đã ra quầy vẫn nướng và bán đủ giá như thường, tới khi hết bánh.
   - Có nút **Nhập gấp**: trả xu để lấy ngay 4 phần.
+  - Từ **cấp tiệm 5** (`IMPORT_ALL_LV`), bảng Nguyên liệu có thêm **Nhập đều tất cả**: mỗi nguyên liệu tự làm còn chỗ được nhập 4 phần, gộp 1 lần trả, rẻ hơn 10%. Dưới cấp 5 dòng này hiện khoá.
 - Chưa mua nguồn riêng (máy ép, chuồng bò, kho lạnh, ruộng nấm; trứng chỉ có khi có chuồng gà) thì nguyên liệu coi như mua sẵn, không giới hạn.
 - **Nấm (Đồi thông)**: đổi 1 ruộng sang nấm thì tủ đệm có sẵn 4 rổ; nấm chín ở ruộng được bưng thẳng vào tủ đệm (nhân viên kho tự chở, nông dân không chở). Pizza nấm rừng có nấm tự trồng thì giá cao hơn như các nguyên liệu tự làm khác; tủ đệm thiếu nấm thì có Nhập gấp. Bỏ hết ruộng nấm thì nấm lại coi như mua sẵn.
 - **Nông dân** chở nông sản tới máy đang thiếu nhất. **Nhân viên kho** chở nguyên liệu tới tủ đệm, chở sữa tới máy làm phô mai, ưu tiên thứ sắp hết.

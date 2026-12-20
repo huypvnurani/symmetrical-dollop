@@ -237,6 +237,7 @@ $('sheetBody').addEventListener('click', async (e) => {
     return;
   }
   if (b.dataset.crop) { const [id, c] = b.dataset.crop.split(':'); if (sim.setCrop(id, c)) saveLocal(); closeSheet(); return; }
+  if (b.dataset.importAll) { const s0 = Object.fromEntries(sim.importAllKeys.map((k) => [k, sim.stock(k)])); if (sim.importAll()) { for (const k in s0) markImport(k, s0[k]); saveLocal(); const y = $('sheetBody').scrollTop; showStock(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.import) { const k = b.dataset.import; const s0 = sim.stock(k); if (sim.importIng(k)) { markImport(k, s0); saveLocal(); const y = $('sheetBody').scrollTop; showStock(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.meta) { if (sim.buyMeta(b.dataset.meta)) { saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.tab) { tab = b.dataset.tab; const y = $('sheetBody').scrollTop; showUpgrades(); const at = $('upTabsAt'); $('sheetBody').scrollTop = at ? Math.min(y, at.offsetTop) : y; return; } // đổi tab: danh sách mới hiện từ đầu, tab vẫn ghim trên cùng
@@ -287,7 +288,7 @@ function hud() {
   // Bảng nâng cấp đang mở: tiền thay đổi thì bật/tắt nút mua cho đúng
   if (sheetKind === 'up') set('upRate', rateText(), (v) => { const el = $('upRate'); if (!el) return; el.classList.toggle('hidden', !v); el.lastElementChild.textContent = v; });
   // Bảng nguyên liệu đang mở: vẽ lại mỗi khi mức tủ đệm / tiền / hàng hết thay đổi
-  if (sheetKind === 'stock') set('stockView', ING_IDS.map((k) => sim.ingOwn(k) ? sim.stock(k) : '').join(',') + '|' + sim.money + '|' + sim.soldOut.join(','), () => { const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = stockBox(sim); $('sheetBody').scrollTop = y; });
+  if (sheetKind === 'stock') set('stockView', ING_IDS.map((k) => sim.ingOwn(k) ? sim.stock(k) : '').join(',') + '|' + sim.money + '|' + sim.soldOut.join(',') + '|' + sim.shopLv, () => { const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = stockBox(sim); $('sheetBody').scrollTop = y; });
   else shown.stockView = null;
   set('stockBtn', !!sim.rack, (v) => $('btnStock').classList.toggle('hidden', !v));
   set('stockDot', sim.soldOut.length > 0, (v) => $('stockDot').classList.toggle('hidden', !v));
