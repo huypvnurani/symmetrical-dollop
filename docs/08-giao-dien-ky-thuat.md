@@ -4,6 +4,7 @@
 - Mở bảng nâng cấp thì game vẫn chạy; mở menu thì game tạm dừng.
 - Icon đều là hình SVG vẽ tay, không dùng emoji. Mỗi mục nâng cấp có icon riêng, chữ ngắn.
 - Nhân vật đi ra sau bếp thì tường tự mờ đi.
+- Thông tin trên màn hình (nhiệm vụ, giờ cao điểm, nhập gấp, sự kiện / thời tiết, gợi ý) xếp thành 1 cột gọn ở góc trên bên trái, rộng tối đa 24rem (80% màn điện thoại), không che giữa màn hình.
 - **Lưu tiến trình**: lưu trên máy và lưu trên mây (Firebase) theo **mã tiệm**, nhập mã là chơi tiếp được trên máy khác. Bản lưu cũ luôn nạp được.
 - **Hồ sơ tiệm** (menu → Hồ sơ tiệm): khách đã phục vụ, tổng doanh thu, bánh đã bán, chi nhánh đang chơi, thành tích, số sự kiện tuần đã xong, bản đồ đã tới. Ô **Xem tiệm bạn**: nhập mã tiệm của bạn bè để xem hồ sơ (chỉ đọc bản lưu trên mây, không mở tiệm đó). Vì mã tiệm cũng là chìa khoá mở tiệm, màn hình nhắc chỉ đưa mã cho người tin cậy; muốn chia sẻ an toàn hơn cần thêm hồ sơ công khai riêng (chưa làm).
 - **Công nghệ**: web tĩnh (PWA), Three.js để vẽ 3D, không cần bước build.
