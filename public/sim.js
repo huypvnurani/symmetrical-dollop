@@ -559,6 +559,8 @@ export class Sim {
   // Bán 1 đơn nhiều loại: trừ nguyên liệu; loại đã hết thì đổi sang loại khác còn hàng (khách hơi tiếc), hết sạch thì bán rẻ
   sellSkus(skus, c = null) {
     let v = 0; let swap = 0;
+    // Hết sạch nguyên liệu: bánh đang bán là bánh đã phủ topping từ trước → bán đủ giá, không trừ thêm nguyên liệu
+    if (!this.menu.some((i) => this.skuOk(i))) { for (const i of skus) { v += this.skuPrice(i); this.count('sku' + i); } return Math.round(v); }
     for (let i of skus) {
       if (!this.skuOk(i)) { const alt = this.menu.filter((j) => this.skuOk(j)).pop(); if (alt != null) { i = alt; swap++; } }
       const ok = this.skuOk(i);
@@ -1309,8 +1311,10 @@ export class Sim {
     // Mỗi bàn topping có đầu bếp riêng (đầu bếp cấp cao làm nhanh hơn); người chơi đứng ở bàn nào thì phụ bàn đó
     const chefMul = (1 + 0.08 * this.lv('staff')) * (this.fork(4) === 'A' ? 1.5 : 1);
     const chefAt = (second) => this.staff.filter((a) => a.kind === 'chef' && a.ready && !!a.second === second).reduce((t, a) => t + this.staffBoost(a), 0) * chefMul;
+    // Hết nguyên liệu cho mọi loại bánh thì chỉ bàn topping dừng; bánh đã phủ vẫn nướng và bán bình thường
+    const canTop = this.menu.some((i) => this.skuOk(i));
     const topping = (st, cook) => {
-      st.on = cook > 0 && st.in.n > 0 && st.out.n < st.out.max;
+      st.on = canTop && cook > 0 && st.in.n > 0 && st.out.n < st.out.max;
       if (st.on && (st.t += dt * cook * (1 + 0.18 * this.lv('prepSpd'))) >= 0.7) { st.t = 0; st.in.n--; st.out.n++; this.emit('made', { item: 'raw', at: st.out }); }
     };
     topping(prep, (this.here.has(prep) ? this.handWork : 0) + chefAt(false));
@@ -1400,11 +1404,9 @@ export class Sim {
       ct.serveT[k] -= dt;
       if (!head || !head.ready) continue;
       if (head.got < head.want) {
-        // Món khách gọi đã hết mà không còn loại nào khác: khách đứng chờ có hàng, chờ lâu quá thì bỏ đi.
-        // Khách đã nhận dở vài bánh thì bán nốt (bánh thiếu nguyên liệu tính rẻ trong sellSkus), không để đứng chặn quầy
-        head.oos = !head.got && !!head.skus && head.skus.some((i) => !this.skuOk(i)) && !this.menu.some((i) => this.skuOk(i));
+        // Hết nguyên liệu không chặn quầy: bánh đã nướng xong vẫn bán (bàn topping mới là chỗ dừng)
         const lp = this.lanePile(k);
-        if (manned && lp.n > 0 && ct.serveT[k] <= 0 && !head.oos) {
+        if (manned && lp.n > 0 && ct.serveT[k] <= 0) {
           lp.n--; head.got++; head.n++; head.item = 'pizza'; ct.serveT[k] = 0.28 * 0.93 ** this.lv('staff') / (k === 0 && this.here.has(ct) ? 1 : this.staffBoost(this.staff.find((a) => a.kind === 'cashier' && a.lane === k))) / (this.fork(4) === 'A' && !(k === 0 && this.here.has(ct)) ? 1.5 : 1);
           this.emit('move', { item: 'pizza', from: lp, to: head, who: head });
           if (head.got === head.want) {

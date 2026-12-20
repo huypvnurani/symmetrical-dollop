@@ -16,7 +16,8 @@ Xe tải (đỗ sau tiệm, trả tiền theo thùng) ──► Pallet ──(b�
 - Máy ép có sẵn **luống cà chua nhỏ** (1 quả / 10 giây), chuồng bò có **bãi cỏ** (1 bó / 12 giây), nên lúc mới có 1 ruộng vẫn không bị hết sạch sốt / phô mai. Muốn đủ cho tiệm đông thì phải trồng thêm ở ruộng.
 - **Chuồng gà** (cấp 4, 3.000 xu, góc trái dưới nông trại): gà tự đẻ 1 rổ trứng / 12 giây; nông dân chở lúa mì tới thì đẻ 1 rổ / 2 giây (mỗi rổ ăn 1 bao). Có chuồng gà thì menu thêm **pizza trứng bacon** (giá ×1,25, cần sốt, phô mai, trứng).
 - **Tủ đệm** cạnh bàn topping chứa 5 loại nguyên liệu (nấm chỉ có ở Đồi thông). Mỗi hũ, khối hoặc thùng đủ cho 10 bánh.
-  - Loại bánh nào cần nguyên liệu đã hết thì **tạm hết hàng** (khay của loại đó trên bàn topping trống). Khách gọi trúng món hết hàng bị trừ 10 độ vui và được đổi sang loại khác; không còn loại nào thì khách đứng chờ có hàng, chờ lâu quá thì bỏ đi.
+  - Loại bánh nào cần nguyên liệu đã hết thì **tạm hết hàng** (khay của loại đó trên bàn topping trống). Khách gọi trúng món hết hàng bị trừ 10 độ vui và được đổi sang loại khác.
+  - Hết nguyên liệu cho **mọi** loại bánh thì **chỉ bàn topping dừng** (bột nằm chờ trên bàn). Bánh đã phủ topping, đang nướng hay đã ra quầy vẫn nướng và bán đủ giá như thường, tới khi hết bánh.
   - Có nút **Nhập gấp**: trả xu để lấy ngay 4 phần.
 - Chưa mua nguồn riêng (máy ép, chuồng bò, kho lạnh, ruộng nấm; trứng chỉ có khi có chuồng gà) thì nguyên liệu coi như mua sẵn, không giới hạn.
 - **Nấm (Đồi thông)**: đổi 1 ruộng sang nấm thì tủ đệm có sẵn 4 rổ; nấm chín ở ruộng được bưng thẳng vào tủ đệm (nhân viên kho tự chở, nông dân không chở). Pizza nấm rừng có nấm tự trồng thì giá cao hơn như các nguyên liệu tự làm khác; tủ đệm thiếu nấm thì có Nhập gấp. Bỏ hết ruộng nấm thì nấm lại coi như mua sẵn.
