@@ -10,7 +10,7 @@
 | `view.js` | Vẽ 3D bằng Three.js: dựng cảnh, thêm mô hình khi mở ô (`addUnlocked`), vòng vẽ mỗi khung hình (`render`), trang trí (`buildDecor`), zoom |
 | `models.js` | Mô hình 3D dựng bằng code (class `Build` ghép khối): máy móc, nhân vật, xe, đồ vật (`itemGeos`, `ITEM_H`) |
 | `app.js` | Điều khiển và giao diện: cần gạt, bảng nâng cấp, thanh trên cùng, lưu trên máy, vòng game |
-| `quests.js` | Giao diện phần mở rộng: nhiệm vụ, thành tích, chuyên môn hoá, điều kiện lên cấp, tab Chi nhánh và cây kỹ năng chuỗi, câu thông báo sự kiện |
+| `quests.js` | Giao diện phần mở rộng: nhiệm vụ, thành tích, chuyên môn hoá, điều kiện lên cấp, bảng Chi nhánh và cây kỹ năng chuỗi, câu thông báo sự kiện |
 | `icons.js` | Icon SVG cho nâng cấp và tab (`icon(id)`, `coin()`). Không dùng emoji |
 | `cloud.js` | Lưu lên Firestore `saves/{mã tiệm}`. Tab thử ở `localhost` không đẩy lên mây |
 | `sound.js` | Âm thanh |

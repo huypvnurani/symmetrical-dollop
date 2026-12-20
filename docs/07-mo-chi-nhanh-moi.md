@@ -12,7 +12,8 @@
 | Điểm tối đa | 11 | 14 | 19 | 25 |
 
 - Màn hình chính hiện "điểm sẽ nhận / trần". Đạt trần thì ô điểm nhấp nháy.
-- Khi tiệm đã nâng hết, nút nâng cấp và tab Chi nhánh có ngôi sao nhấp nháy, nhắc mở chi nhánh mới.
+- Chi nhánh là bảng riêng (`showBranch` trong app.js), mở bằng nút Chi nhánh (hình ghim, cạnh nút Nhân viên, hiện từ cấp 3) hoặc nút điểm thương hiệu trên cùng; không còn là tab trong bảng Nâng cấp.
+- Khi tiệm đã nâng hết, nút Chi nhánh có ngôi sao nhấp nháy, nhắc mở chi nhánh mới.
 
 **Cây kỹ năng chuỗi** (mua bằng Điểm Thương Hiệu), chia 4 nhánh nhỏ (`META_GROUPS`, trường `grp` trong `META`). Chỉ Hậu cần tốt cần mua kỹ năng khác trước (`req`):
 

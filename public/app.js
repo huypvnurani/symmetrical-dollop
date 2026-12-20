@@ -142,12 +142,10 @@ function rateText() {
   return m >= 120 ? `~${fmt(Math.round(m))} xu/phút` : `~${Math.round(m)} xu/phút (~${(m / 60).toFixed(1)} xu/giây)`;
 }
 function showUpgrades() {
-  const star = (id) => (id === 'branch' && sim.maxedOut ? STAR : '');
-  const tabs = TABS.map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="relative min-w-0 flex flex-col items-center justify-center gap-0.5 h-16 rounded-xl text-[11px] leading-tight font-bold text-center ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}">${star(id)}<span class="rounded-lg ${tab === id ? 'bg-white' : ''}">${icon(id, 'w-7 h-7')}</span><span class="w-full px-0.5 break-words">${name}</span></button>`).join('');
+  if (tab === 'branch') tab = 'kitchen'; // Chi nhánh giờ là bảng riêng (nút cạnh Nâng cấp)
+  const tabs = TABS.filter(([id]) => id !== 'branch').map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="relative min-w-0 flex flex-col items-center justify-center gap-0.5 h-16 rounded-xl text-[11px] leading-tight font-bold text-center ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}"><span class="rounded-lg ${tab === id ? 'bg-white' : ''}">${icon(id, 'w-7 h-7')}</span><span class="w-full px-0.5 break-words">${name}</span></button>`).join('');
   let body = '';
-  if (tab === 'branch') {
-    body = (sim.maxedOut ? `<p class="mb-3 flex items-center gap-2 rounded-xl bg-[#fff3c4] px-3 py-2 text-sm font-semibold text-[#3a2018]">${STAR.replace('absolute -top-2 -right-2 ', 'shrink-0 ')}${sim.branchReady ? 'Tiệm này đã nâng hết. Mở chi nhánh mới để chơi tiếp!' : 'Tiệm này đã nâng hết. Đạt đủ điều kiện bên dưới để mở chi nhánh mới.'}</p>` : '') + branchBody(sim);
-  } else {
+  {
     let rows = UPGRADES.filter((u) => u.tab === tab && !sim.upHidden(u.id)).map((u) => {
       const l = sim.lv(u.id); const c = sim.upPrice(u.id); const lock = sim.upLocked(u.id);
       const right = c == null ? '<span class="w-24 shrink-0 text-center font-extrabold text-[#2f7a3f]">MAX</span>' : lock ? lockNote(lock) : buyBtn(`data-up="${u.id}"`, c, u.name);
@@ -178,7 +176,7 @@ function showUpgrades() {
     ${sim.freeUp > 0 ? `<p class="mt-2 rounded-xl bg-[#dff1d8] px-3 py-1.5 text-sm font-bold text-[#2f7a3f]">Còn ${sim.freeUp} lượt nâng cấp miễn phí: nâng mục nào cũng không mất xu</p>` : ''}
     ${adv ? `<button data-tab="${adv[0]}" class="mt-2 w-full flex items-center gap-2 rounded-xl bg-[#f3e2c6] px-3 py-1.5 text-sm font-semibold text-[#3a2018]">${icon(adv[0], 'w-6 h-6')}${adv[1]}</button>` : ''}
     <div id="upTabsAt"></div>
-    <div class="sticky top-0 z-10 -mx-5 px-5 pt-3 pb-2 bg-[#fff7ea]"><div role="tablist" class="grid grid-cols-6 gap-1.5 rounded-2xl border border-[#ead4b2] bg-white p-1.5 shadow-sm">${tabs}</div></div>
+    <div class="sticky top-0 z-10 -mx-5 px-5 pt-3 pb-2 bg-[#fff7ea]"><div role="tablist" class="grid grid-cols-5 gap-1.5 rounded-2xl border border-[#ead4b2] bg-white p-1.5 shadow-sm">${tabs}</div></div>
     <div class="rounded-2xl border border-[#ead4b2] bg-white px-3 py-1 shadow-sm">${body}</div>`);
 }
 $('btnUp').onclick = () => { unlockSound(); showUpgrades(); };
@@ -210,7 +208,12 @@ function showCrew() { openSheet('crew', 'Nhân viên', crewBody()); }
 $('btnCrew').onclick = () => { unlockSound(); showCrew(); };
 function showStock() { openSheet('stock', 'Nguyên liệu', stockBox(sim)); }
 $('btnStock').onclick = () => { unlockSound(); showStock(); };
-$('btnBrand').onclick = () => { unlockSound(); tab = 'branch'; showUpgrades(); };
+// Bảng Chi nhánh riêng: điểm thương hiệu, cây kỹ năng chuỗi, mở chi nhánh mới
+function showBranch() {
+  openSheet('branch', 'Chi nhánh', (sim.maxedOut ? `<p class="mb-3 flex items-center gap-2 rounded-xl bg-[#fff3c4] px-3 py-2 text-sm font-semibold text-[#3a2018]">${STAR.replace('absolute -top-2 -right-2 ', 'shrink-0 ')}${sim.branchReady ? 'Tiệm này đã nâng hết. Mở chi nhánh mới để chơi tiếp!' : 'Tiệm này đã nâng hết. Đạt đủ điều kiện bên dưới để mở chi nhánh mới.'}</p>` : '') + branchBody(sim));
+}
+$('btnBrand').onclick = () => { unlockSound(); showBranch(); };
+$('btnBranch').onclick = () => { unlockSound(); showBranch(); };
 function showQuests() { openSheet('quest', 'Nhiệm vụ', questSheet(sim)); }
 $('btnQuest').onclick = () => { unlockSound(); showQuests(); };
 $('btnImport').onclick = () => { unlockSound(); const k = sim.shortIng; if (k && sim.importIng(k)) saveLocal(); };
@@ -277,7 +280,7 @@ $('sheetBody').addEventListener('click', async (e) => {
   if (b.dataset.importAll) { const s0 = Object.fromEntries(sim.importAllKeys.map((k) => [k, sim.stock(k)])); if (sim.importAll()) { for (const k in s0) markImport(k, s0[k]); saveLocal(); const y = $('sheetBody').scrollTop; showStock(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.import) { const k = b.dataset.import; const s0 = sim.stock(k); if (sim.importIng(k)) { markImport(k, s0); saveLocal(); const y = $('sheetBody').scrollTop; showStock(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.open === 'quest') { showQuests(); return; }
-  if (b.dataset.meta) { if (sim.buyMeta(b.dataset.meta)) { saveLocal(); const y = $('sheetBody').scrollTop; showUpgrades(); $('sheetBody').scrollTop = y; } return; }
+  if (b.dataset.meta) { if (sim.buyMeta(b.dataset.meta)) { saveLocal(); const y = $('sheetBody').scrollTop; if (sheetKind === 'branch') showBranch(); else showUpgrades(); $('sheetBody').scrollTop = y; } return; }
   if (b.dataset.tab) { tab = b.dataset.tab; const y = $('sheetBody').scrollTop; showUpgrades(); const at = $('upTabsAt'); $('sheetBody').scrollTop = at ? Math.min(y, at.offsetTop) : y; return; } // đổi tab: danh sách mới hiện từ đầu, tab vẫn ghim trên cùng
   const act = b.dataset.act;
   if (act === 'close') closeSheet();
@@ -333,12 +336,13 @@ function hud() {
   else shown.crewView = null;
   set('crewBtn', sim.crew.length > 0, (v) => $('btnCrew').classList.toggle('hidden', !v));
   set('crewDot', crewAfford(), (v) => $('crewDot').classList.toggle('hidden', !v));
+  set('branchBtn', sim.shopLv >= 3 || sim.branch > 0 || sim.maxedOut, (v) => $('btnBranch').classList.toggle('hidden', !v)); // chi nhánh: hiện từ cấp 3 hoặc khi đã có chuỗi
   set('stockBtn', !!sim.rack, (v) => $('btnStock').classList.toggle('hidden', !v));
   set('stockDot', sim.soldOut.length > 0, (v) => $('stockDot').classList.toggle('hidden', !v));
-  if (sheetKind === 'up') set('upMoney', sim.money, (m) => { for (const b of $('sheetBody').querySelectorAll('[data-cost]')) b.disabled = m < +b.dataset.cost || b.hasAttribute('data-full'); }); // tủ đệm đầy thì nút Nhập vẫn tắt
+  if (sheetKind === 'up' || sheetKind === 'branch') set('upMoney', sim.money, (m) => { for (const b of $('sheetBody').querySelectorAll('[data-cost]')) b.disabled = m < +b.dataset.cost || b.hasAttribute('data-full'); }); // tủ đệm đầy thì nút Nhập vẫn tắt
   set('money', fmt(sim.money), (v) => { $('money').textContent = v; });
   set('hint', sim.hint()?.text || '', (v) => { $('hint').textContent = v; $('hint').classList.toggle('hidden', !v); });
-  set('star', sim.maxedOut, (v) => { $('upStar').classList.toggle('hidden', !v); $('btnUp').setAttribute('aria-label', v ? 'Nâng cấp, nên mở chi nhánh mới' : 'Nâng cấp'); });
+  set('star', sim.maxedOut, (v) => { $('branchStar').classList.toggle('hidden', !v); $('btnBranch').setAttribute('aria-label', v ? 'Chi nhánh, nên mở chi nhánh mới' : 'Chi nhánh'); });
   set('dot', !sim.maxedOut && (sim.freeUp > 0 || UPGRADES.some((u) => { const c = sim.upCost(u.id); return c != null && c <= sim.money && !sim.upLocked(u.id); }) || DECOR.some((d) => { const c = sim.decorCost(d.id); return c != null && c <= sim.money && sim.decorShown(d); })), (v) => $('upDot').classList.toggle('hidden', !v));
   set('stars', sim.stars.toFixed(1), (v) => { $('stars').textContent = v; });
   // Điểm Thương Hiệu sẽ nhận ở chi nhánh này / tối đa
@@ -369,7 +373,7 @@ let prev = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
   // Bảng nâng cấp mở thì tiệm vẫn chạy; các bảng khác (menu, thông báo) tạm dừng
-  if (!sheetKind || sheetKind === 'up') for (let left = dt; left > 1e-4; left -= 1 / 30) sim.update(Math.min(left, 1 / 30), sheetKind ? { x: 0, z: 0 } : input());
+  if (!sheetKind || sheetKind === 'up' || sheetKind === 'branch') for (let left = dt; left > 1e-4; left -= 1 / 30) sim.update(Math.min(left, 1 / 30), sheetKind ? { x: 0, z: 0 } : input());
   for (const e of sim.events) {
     view.event(e); sounds(e);
     if (e.type === 'unlock' || e.type === 'shopUp' || e.type === 'achievement' || e.type === 'reward') saveLocal();
