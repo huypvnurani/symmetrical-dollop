@@ -65,6 +65,8 @@ const inMap = (o, m) => (o.maps ? o.maps.includes(m) : !(o.noMaps || []).include
 // maps: cây chỉ trồng được ở các bản đồ này (nấm: đặc sản Đồi thông)
 export const CROPS = { w: { item: 'wheat', name: 'Lúa mì' }, t: { item: 'tomato', name: 'Cà chua' }, g: { item: 'grass', name: 'Cỏ cho bò' }, m: { item: 'mush', name: 'Nấm', maps: [4] } };
 const FIELD_Z = { farm: -5.6, farm4: -1.8, farm2: 2, farm3: 5.8 };
+// Cây trồng khi mới mở ruộng: mỗi ruộng một loại (lúa, cà chua, cỏ; ruộng 4 là nấm ở Đồi thông, nơi khác là lúa vì tiệm lớn cần 2 ruộng lúa). Người chơi đổi sau ở biển báo.
+const FIELD_CROP = { farm: 'w', farm2: 't', farm3: 'g', farm4: 'm' };
 // Nguyên liệu topping: chưa có nguồn riêng thì mua sẵn, không giới hạn. Có máy ép / chuồng bò / kho lạnh thì phải chở tới
 // Tủ đệm cạnh bàn topping; hết thì các loại bánh cần nó "hết hàng". Mỗi hũ / khối / thùng đủ cho PORTION bánh.
 // src = ô làm ra nguyên liệu; crop = cây trồng làm ra (nấm: ruộng trồng nấm, chở thẳng vào tủ đệm). Chỉ thêm vào cuối ING_IDS (bản lưu).
@@ -928,7 +930,7 @@ export class Sim {
     // Ruộng nấm đầu tiên: tủ đệm có sẵn 4 rổ nấm để pizza nấm rừng không hết hàng ngay
     if (c === 'm' && !this.ingOwn('mush')) { this.ensureRack(); const q = this.rackPile('mush'); q.n = Math.max(q.n, 4); }
     f.crop = c; f.out.item = CROPS[c].item; f.out.n = 0; f.t = 0;
-    if (c === 'w') delete this.crops[id]; else this.crops[id] = c;
+    this.crops[id] = c; // lưu cả lúa: ruộng mới mở có cây mặc định khác nhau (bản lưu cũ thiếu = lúa)
     this.emit('crop', { id, c });
     return true;
   }
@@ -1029,10 +1031,11 @@ export class Sim {
   }
   unlock(id) {
     this.unlocked.add(id); delete this.paid[id];
+    if (FIELD_CROP[id] && !this.crops[id]) { const c = this.cropOk(FIELD_CROP[id]) ? FIELD_CROP[id] : 'w'; this.crops[id] = c; if (c === 'm' && !this.ingOwn('mush')) { this.ensureRack(); const q = this.rackPile('mush'); q.n = Math.max(q.n, 4); } }
     this.build(id); this.rebuildGrid();
     // Nguồn nguyên liệu mới: tặng đầy tủ đệm món đó để kịp chuẩn bị
     for (const k of ING_IDS) if (INGS[k].src === id) this.rackPile(k).n = RACK_MAX;
-    this.emit('unlock', { id });
+    this.emit('unlock', { id, crop: FIELD_CROP[id] ? this.crops[id] : undefined });
   }
   upPrice(id) { const c = this.upCost(id); return c != null && this.freeUp > 0 ? 0 : c; } // giá phải trả (có lượt miễn phí thì 0)
   buyUpgrade(id) {

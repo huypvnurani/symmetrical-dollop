@@ -11,7 +11,7 @@ Ruộng (đổi cây ở biển báo đầu ruộng)
 Xe tải (đỗ sau tiệm, trả tiền theo thùng) ──► Pallet ──(bưng tay / nhân viên kho)──► Kho lạnh ──► Tủ đệm (đồ lạnh)
 ```
 
-- Có 4 ô ruộng dùng chung. Đứng ở biển báo đầu ruộng để đổi cây trồng: lúa mì, cà chua, cỏ cho bò, hoặc **nấm** (chỉ ở Đồi thông, chuỗi đặc sản duy nhất, không thêm máy mới).
+- Có 4 ô ruộng dùng chung. Mới mở ra mỗi ruộng trồng sẵn một loại khác nhau (`FIELD_CROP`): ruộng 1 lúa mì, ruộng 2 cà chua, ruộng 3 cỏ, ruộng 4 lúa mì (Đồi thông: nấm). Bản lưu cũ giữ nguyên cây đang trồng. Đứng ở biển báo đầu ruộng để đổi cây trồng: lúa mì, cà chua, cỏ cho bò, hoặc **nấm** (chỉ ở Đồi thông, chuỗi đặc sản duy nhất, không thêm máy mới).
 - Mỗi ruộng ra 1 bó / 4,2 giây (Phân bón +25%/cấp, mưa ×1,5). 1 ruộng lúa đủ cho tiệm vừa; tiệm lớn (2 máy nhào, 2 lò) cần 2 ruộng lúa có Phân bón, ruộng còn lại để trồng cà chua / cỏ.
 - Máy ép có sẵn **luống cà chua nhỏ** (1 quả / 10 giây), chuồng bò có **bãi cỏ** (1 bó / 12 giây), nên lúc mới có 1 ruộng vẫn không bị hết sạch sốt / phô mai. Muốn đủ cho tiệm đông thì phải trồng thêm ở ruộng.
 - **Chuồng gà** (cấp 4, 3.000 xu, góc trái dưới nông trại): gà tự đẻ 1 rổ trứng / 12 giây; nông dân chở lúa mì tới thì đẻ 1 rổ / 2 giây (mỗi rổ ăn 1 bao). Có chuồng gà thì menu thêm **pizza trứng bacon** (giá ×1,25, cần sốt, phô mai, trứng).
