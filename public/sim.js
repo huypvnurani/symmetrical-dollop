@@ -28,6 +28,9 @@ const WALK = [
   [-12, -10.4, -9.6, -8.4, 'barn'], // nối nông trại với lối sau bếp
   [3, 12.9, -12.6, -9.4, 'cold'],   // sân sau tiệm: kho lạnh + pallet xe tải
   [12.2, 13.4, -9.6, -8.4],         // lối từ lề phải ra sân sau
+  [13, 15.1, 13.6, 20.3, 'homes1'], // vỉa hè dọc đường lớn xuống khu dân cư
+  [2.4, 15.1, 20.3, 23.7, 'homes1'], // phố dân cư (dãy nhà 1)
+  [-14, 2.4, 20.3, 23.7, 'homes2'],  // phố dân cư (dãy nhà 2)
 ];
 
 // Công thức pizza: mỗi 3 cấp "Công thức" lên 1 loại bánh mới (đổi cả hình bánh).
@@ -110,6 +113,7 @@ export const PADS = [
   { id: 'belt2', lv: 3, name: 'Băng chuyền', cost: 480, at: [1.2, -5.9] },
   { id: 'parking', lv: 4, name: 'Bãi giữ xe', cost: 500, at: [22.8, 2.6], need: ['yard'], noMaps: [1] },
   { id: 'farmer', lv: 4, name: 'Nông dân', cost: 500, at: [-14.4, -1.4], need: ['mill'] },
+  { id: 'farmer2', lv: 5, name: 'Nông dân', cost: 2200, at: [-11.6, 6.4], need: ['farmer', 'farm2'] },
   { id: 'mill', lv: 4, name: 'Cối xay bột', cost: 600, at: [-12.2, -6.6], need: ['farm'] },
   { id: 'oven2', lv: 3, name: 'Lò nướng', cost: 700, at: [8, -5.4] },
   { id: 'delivery', lv: 4, name: 'Giao hàng', cost: 1200, at: [10.9, -6.3] },
@@ -913,6 +917,7 @@ export class Sim {
     else if (id.startsWith('runner')) this.staff.push(this.agent('runner', PAD[id].at[0], PAD[id].at[1]));
     else if (id.startsWith('cleaner')) this.staff.push(this.agent('cleaner', PAD[id].at[0], PAD[id].at[1]));
     else if (id === 'waiter' || id === 'farmer') this.staff.push(this.agent(id, PAD[id].at[0], PAD[id].at[1]));
+    else if (id === 'farmer2') this.staff.push(this.agent('farmer', PAD[id].at[0], PAD[id].at[1]));
     else if (id === 'waiter2') this.staff.push(this.agent('waiter', PAD[id].at[0], PAD[id].at[1]));
     for (const a of this.staff) if (!a.pad) a.pad = id; // nhân viên vừa thuê mang id ô (tên + cấp)
   }
@@ -1862,8 +1867,10 @@ export class Sim {
     }
     if (a.state !== 'drop') {
       if (a.n && !CROP_ITEMS.includes(a.item)) { a.state = 'drop'; return; }
-      const f = a.field && jobs.includes(a.field) && (!a.n || a.item === a.field.out.item) ? a.field
-        : jobs.filter((q) => !a.n || q.out.item === a.item).sort((x, y) => fill(x.out.item) - fill(y.out.item) || y.out.n - x.out.n)[0];
+      // Có 2 nông dân: ruộng người kia đang gặt thì nhường, chọn ruộng khác (hết ruộng khác mới gặt chung)
+      const taken = (q) => this.staff.some((b) => b !== a && b.kind === 'farmer' && b.state !== 'drop' && b.field === q);
+      const f = a.field && jobs.includes(a.field) && (!a.n || a.item === a.field.out.item) && !(taken(a.field) && jobs.some((q) => !taken(q))) ? a.field
+        : jobs.filter((q) => !a.n || q.out.item === a.item).sort((x, y) => taken(x) - taken(y) || fill(x.out.item) - fill(y.out.item) || y.out.n - x.out.n)[0];
       if (!f) { if (a.n) a.state = 'drop'; else this.walk(a, -14.2, 0.6, dt); return; }
       a.field = f;
       if (this.walk(a, f.zone.x, f.zone.z, dt)) {

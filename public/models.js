@@ -492,8 +492,8 @@ export function chicken(seed = 0) { // gà mái trắng (hoặc nâu), mào đ�
 export function coldStore() { // kho lạnh: thùng trắng, cửa xanh, máy nén trên nóc
   const b = new Build();
   b.box(2.2, 1.9, 1.6, 0xe8f1f5, 0, 0, 0, 0, 0.08).box(0.9, 1.5, 0.06, 0x4d8fd0, -0.3, 0, -0.81, 0, 0.03).box(0.08, 0.3, 0.06, C.steelD, 0.05, 0.75, -0.86, 0, 0.02);
-  b.box(0.9, 0.45, 0.7, C.steelD, 0.4, 1.9, 0.1, 0, 0.05).cyl(0.18, 0.18, 0.04, C.dark, 0.4, 2.36, 0.1, 12);
-  b.box(2.24, 0.12, 1.64, 0x4d8fd0, 0, 1.78, 0, 0, 0.03);
+  b.box(2.24, 0.12, 1.64, 0x4d8fd0, 0, 1.84, 0, 0, 0.03); // mái cao hơn nóc thùng 1.9 (trùng mặt thì bị chớp)
+  b.box(0.9, 0.45, 0.7, C.steelD, 0.4, 1.96, 0.1, 0, 0.05).cyl(0.18, 0.18, 0.04, C.dark, 0.4, 2.42, 0.1, 12);
   return b.mesh();
 }
 export function truck() { // xe tải chở đồ lạnh: đầu xe hướng -z

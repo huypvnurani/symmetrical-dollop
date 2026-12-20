@@ -141,7 +141,7 @@ export class View {
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(this.tableKind(sim.tables[0])), sim.tables[0].x, sim.tables[0].z);
     this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
-    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.blades = null; this.board = null; this.lotMesh = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null;
+    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.blades = null; this.board = null; this.lotMesh = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null;
     this.decor = new THREE.Group(); w.add(this.decor);
     this.fieldMeshes = {}; this.cows = []; this.fires = []; this.truckMesh = null; this.trays = null; this.trayKey = null; this.rackMesh = null; this.rackKey = null; this.yachtMesh = null; this.lightBase = null; this.nightK = 0;
     this.mapDecor();
@@ -214,6 +214,11 @@ export class View {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
     this.put(m, st.zone.x, st.zone.z).position.y = 0.015; m.scale.setScalar(Math.min(1, st.zone.r / 1.3)); this.zones.push({ m, st });
   }
+  // Nhà lớn có thể che nhân vật: tách vật liệu riêng (trong suốt được) để làm mờ khi đứng sau
+  occluder(o) {
+    if (!o) return; o.traverse((q) => { if (q.material && !q.material.transparent) { q.material = q.material.clone(); q.material.transparent = true; } });
+    (this.occluders ||= []).push(o);
+  }
   addOven(o) { const g = this.put(M.oven(), o.box[0], o.box[1]); this.ovens.push({ g, o }); this.zone(o); return g; }
 
   addUnlocked(id, anim = true) {
@@ -229,18 +234,18 @@ export class View {
       if (id === 'farm') { this.put(M.fence(15.4), -18.1, -8.9); this.put(M.fence(16.6), -25.8, -0.5, Math.PI / 2); this.put(M.fence(15.4), -18.1, 8.2); }
     } else if (id === 'press') { this.addRack(); o = this.put(M.saucePress(), sim.sauceM.box[0], sim.sauceM.box[1]); this.zone(sim.sauceM); this.put(M.tomatoBed(), -13, 1.9); }
     else if (id === 'dairy') {
-      o = this.put(M.dairy(), sim.dairy.box[0], sim.dairy.box[1]); this.zone(sim.dairy);
+      o = this.put(M.dairy(), sim.dairy.box[0], sim.dairy.box[1]); this.zone(sim.dairy); this.occluder(o);
     }
     else if (id === 'barn') {
-      this.addRack(); o = this.put(M.barn(), sim.barn.box[0], sim.barn.box[1]); this.zone(sim.barn);
+      this.addRack(); o = this.put(M.barn(), sim.barn.box[0], sim.barn.box[1]); this.zone(sim.barn); this.occluder(o);
       this.world.add(new M.Build().box(15, 0.08, 3.2, this.theme.path, -4.5, -0.12, -11, 0, 0.01).box(1.6, 0.08, 1.2, this.theme.path, -11.2, -0.12, -9, 0, 0.01).mesh(false)); // lối sau bếp tới máy làm phô mai
       for (let i = 0; i < 3; i++) { const c = this.put(M.cow(i / 3), -24 + i * 0.9, -1 + i * 1.3, i * 2); c.userData = { ph: i * 2.1, x: -24 + i * 0.9, z: -1 + i * 1.3 }; this.cows.push(c); }
     } else if (id === 'coop') {
-      this.addRack(); o = this.put(M.coop(), sim.coop.box[0], sim.coop.box[1]); this.zone(sim.coop);
+      this.addRack(); o = this.put(M.coop(), sim.coop.box[0], sim.coop.box[1]); this.zone(sim.coop); this.occluder(o);
       for (let i = 0; i < 4; i++) { const x = -25 + (i % 2) * 2.2; const z = 3.2 + Math.floor(i / 2) * 0.5; const c = this.put(M.chicken(i / 4), x, z, i); c.userData = { ph: i * 1.7, x, z, s: 0.5 }; this.cows.push(c); }
     } else if (id === 'cold') {
       // Kho lạnh sau tường sau, góc phải; xe tải đỗ làn trong bên phải, dỡ thùng ra pallet
-      this.addRack(); o = this.put(M.coldStore(), sim.store.box[0], sim.store.box[1]); this.zone(sim.store);
+      this.addRack(); o = this.put(M.coldStore(), sim.store.box[0], sim.store.box[1]); this.zone(sim.store); this.occluder(o);
       this.world.add(new M.Build().box(9.9, 0.08, 3.2, this.theme.path, 7.95, -0.12, -11, 0, 0.01).box(1.2, 0.08, 1.2, this.theme.path, 12.8, -0.12, -9, 0, 0.01).mesh(false));
       this.put(M.pallet(), PALLET.x, PALLET.z); this.zone(sim.pallet);
       this.truckMesh = this.put(sim.map === 2 ? M.cargoBoat() : M.truck(), TRUCK.x, TRUCK.fromZ); // Bãi biển: tàu hàng cập cầu cảng thay xe tải
@@ -434,7 +439,7 @@ export class View {
     }
     [[19.4, -7], [19.4, 0], [12.8, -0.6], [19.4, 7], [19.4, 13], [12.8, -8.8]].slice(0, lv('lights') * 2).forEach(([x, z]) => add(M.streetLamp(), x, z, x > 16 ? Math.PI : 0));
     // Người phát tờ rơi
-    [[19.9, -2.7], [19.9, 9.8], [19.9, -6.4], [19.9, 11.6]].slice(0, lv('flyer')).forEach(([x, z], i) => {
+    [[23.4, -2.8], [19.9, 9.8], [19.9, -6.4], [19.9, 11.6]].slice(0, lv('flyer')).forEach(([x, z], i) => {
       this.mascots.push(add(M.person('mascot', 0.3 + i * 0.2), x, z, Math.PI / 4)); // quay mặt ra phía người xem
     });
   }
@@ -539,11 +544,21 @@ export class View {
     // Ô trên nền đổi trạng thái (lên cấp, ô cần ô khác vừa đủ điều kiện…): kiểm tra lại mỗi nửa giây, chỉ vẽ lại ô thay đổi
     if ((this.padT = (this.padT || 0) - dt) <= 0) { this.padT = 0.5; this.syncPads(); }
     const sim = this.sim; this.time += dt; const t = this.time;
-    // Nhân vật ra sau tường bếp thì tường + bảng tên mờ đi để còn thấy người
-    if (this.wallMesh) {
-      const goal = sim.player.z < -9.2 ? 0.25 : 1; const f = this.wallFade = this.wallFade + (goal - this.wallFade) * Math.min(1, dt * 8);
-      this.wallMesh.material.opacity = f; this.wallMesh.material.depthWrite = f > 0.95; this.wallMesh.castShadow = f > 0.95;
-      if (this.nameBoard) this.nameBoard.material.opacity = f;
+    // Tường / nhà lớn che nhân vật (nhìn từ camera) thì mờ đi để còn thấy người: dò tia từ camera tới đầu và chân nhân vật
+    if ((this.occT = (this.occT || 0) - dt) <= 0) {
+      this.occT = 0.1; const list = [this.wallMesh, ...(this.occluders || [])].filter(Boolean); const hit = new Set();
+      const ray = this.occRay ||= new THREE.Raycaster(); const from = this.cam.position; const to = new THREE.Vector3();
+      for (const y of [0.3, 1.4]) {
+        to.set(sim.player.x, y, sim.player.z); const d = to.clone().sub(from); const len = d.length(); ray.set(from, d.normalize()); ray.far = len - 0.3;
+        for (const h of ray.intersectObjects(list, true)) { let o = h.object; while (o && !list.includes(o)) o = o.parent; if (o) hit.add(o); }
+      }
+      this.occHit = hit;
+    }
+    for (const m of [this.wallMesh, ...(this.occluders || [])]) {
+      if (!m) continue; const goal = this.occHit && this.occHit.has(m) ? 0.25 : 1; const u = m.userData;
+      const f = u.fade = (u.fade ?? 1) + (goal - (u.fade ?? 1)) * Math.min(1, dt * 8);
+      m.traverse((o) => { if (o.material && o.material.transparent) { o.material.opacity = f; o.material.depthWrite = f > 0.95; } });
+      if (m === this.wallMesh) { m.castShadow = f > 0.95; if (this.nameBoard) this.nameBoard.material.opacity = f; }
     }
     for (const m of Object.values(this.inst)) m.count = 0;
     // Đổi hình bánh khi lên công thức mới
