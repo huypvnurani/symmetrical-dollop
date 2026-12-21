@@ -1,6 +1,6 @@
 // Giao diện phần mở rộng: nhiệm vụ, thành tích, chuyên môn hoá, điều kiện lên cấp, chi nhánh + cây kỹ năng chuỗi.
 // Chỉ dựng HTML từ trạng thái Sim; app.js lo mở bảng và bắt sự kiện bấm.
-import { ACHIEVEMENTS, BADGES, FORKS, FORK_LVS, META, META_GROUPS, WEATHER, forkCost, branchName, MAPS, CROPS, INGS, ING_IDS, PORTION, RACK_MAX, SKUS, RECIPES, IMPORT_ALL_LV } from './sim.js';
+import { ACHIEVEMENTS, BADGES, CHAPTERS, FORKS, FORK_LVS, META, META_GROUPS, WEATHER, forkCost, branchName, MAPS, CROPS, INGS, ING_IDS, PORTION, RACK_MAX, SKUS, RECIPES, IMPORT_ALL_LV } from './sim.js';
 import { coin } from './icons.js';
 
 export const fmt = (n) => (n < 10000 ? String(n) : n < 1e6 ? (Math.floor(n / 100) / 10).toLocaleString('vi') + 'K' : (Math.floor(n / 1e4) / 100).toLocaleString('vi') + 'M');
@@ -31,7 +31,7 @@ const taskRow = (q) => `<li class="flex items-center gap-2 py-1.5">
 export function levelBox(sim) {
   const req = sim.shopReq();
   if (!req) return `<p class="text-sm font-semibold text-[#2f7a3f]">Tiệm đã cấp cao nhất</p>`;
-  return `<div class="rounded-xl bg-[#f3e2c6] px-3 py-1"><p class="pt-1 text-xs font-bold uppercase text-[#8a6a55]">Lên cấp ${sim.shopLv + 1} khi đủ cả ${req.length}</p><ul>${req.map(taskRow).join('')}</ul></div>`;
+  return `<div class="rounded-xl bg-[#f3e2c6] px-3 py-1"><p class="pt-1 flex items-center gap-1.5 text-xs font-bold uppercase text-[#8a6a55]">Lên cấp ${sim.shopLv + 1} khi đủ cả ${req.length} <span class="rounded-full bg-brand px-2 py-0.5 text-[10px] normal-case text-white">Bắt buộc</span></p><ul>${req.map(taskRow).join('')}</ul></div>`;
 }
 
 // Chuyên môn hoá: các mốc đã mở và lựa chọn hiện tại (đổi lại tốn xu)
@@ -62,9 +62,9 @@ export function questSheet(sim) {
   const lvBox = `<div class="mb-3">${levelBox(sim)}</div>`;
   const c = sim.chapter;
   const chap = c ? `<div class="rounded-xl bg-[#f3e2c6] p-3">
-      <div class="flex items-center gap-2">${ic('quest', 'w-8 h-8')}<p class="flex-1 whitespace-nowrap font-bold text-[#3a2018]">Chương ${c.i + 1}</p><span class="flex items-center gap-1 text-right text-sm font-bold text-[#3a2018]">${coin()}${fmt(c.r)} + 1 nâng cấp miễn phí</span></div>
+      <div class="flex items-center gap-2">${ic('quest', 'w-8 h-8')}<div class="flex-1 min-w-0"><p class="flex flex-wrap items-center gap-x-1.5 font-bold text-[#3a2018]">Nhiệm vụ thưởng ${c.i + 1}/${CHAPTERS.length}<span class="whitespace-nowrap rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#8a6a55]">Không bắt buộc</span></p><p class="flex items-center gap-1 text-sm font-semibold text-[#3a2018]">Thưởng ${coin()}${fmt(c.r)} + 1 nâng cấp miễn phí</p></div></div>
       <ul class="mt-1">${c.tasks.map(taskRow).join('')}</ul></div>`
-    : `<p class="rounded-xl bg-[#e3f1df] p-3 font-semibold text-[#24572f]">Đã xong mọi chương ở chi nhánh này</p>`;
+    : `<p class="rounded-xl bg-[#e3f1df] p-3 font-semibold text-[#24572f]">Đã xong mọi nhiệm vụ thưởng ở chi nhánh này</p>`;
   const cts = sim.contractList();
   const contracts = cts.length ? cts.map((q) => `<li class="flex items-center gap-3 py-2 border-b border-[#ecd9bc] last:border-0">${ic('contract', 'w-8 h-8')}
       <div class="flex-1 min-w-0"><div class="flex justify-between gap-2 text-sm font-semibold text-[#3a2018]"><span>${esc(q.text)}</span><span class="tabular-nums">${q.cur}/${q.need}</span></div>${bar(q.cur, q.need, '#2f8a45', q.text)}</div>
@@ -163,7 +163,7 @@ export function questChip(sim) {
   const b = sim.bigInfo; // hợp đồng ca có giờ hạn nên hiện trước
   if (b) return `Ca ${clock(b.left)} · ${b.text} ${b.hold ? clock(b.cur) : b.cur}/${b.hold ? clock(b.need) : b.need}`;
   const f = sim.questFocus;
-  if (f) return `Chương ${f.ch} · ${f.text} ${num(f, f.cur)}/${num(f, f.need)}`;
+  if (f) return `Nhiệm vụ thưởng · ${f.text} ${num(f, f.cur)}/${num(f, f.need)}`;
   const c = sim.contractList()[0];
   if (c) return `Hợp đồng · ${c.text} ${c.cur}/${c.need}`;
   const r = sim.shopReq(); // hết chương, hết hợp đồng: chip vẫn hiện để mở bảng Nhiệm vụ xem điều kiện lên cấp

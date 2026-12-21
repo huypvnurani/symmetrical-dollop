@@ -880,7 +880,7 @@ export class Sim {
     // Chương
     const c = this.chapter;
     if (c && this.tut >= 7 && c.tasks.every((t) => t.ok)) {
-      this.reward(c.r, `Xong chương ${c.i + 1}`); this.quest = { ch: c.i + 1, base: this.snap() };
+      this.reward(c.r, `Xong nhiệm vụ thưởng ${c.i + 1}`); this.quest = { ch: c.i + 1, base: this.snap() };
       this.freeUp++; this.emit('freeUp', {}); // kèm 1 lượt nâng cấp miễn phí
     }
     // Hợp đồng
