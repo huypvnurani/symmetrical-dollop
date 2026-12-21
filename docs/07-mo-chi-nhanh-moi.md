@@ -30,6 +30,7 @@
 | Thương hiệu | Tiếng lành đồn xa (2 cấp) | 4 / 7 | Khách chờ lâu bớt bực 15% / 30% |
 | Chuỗi | Quản lý chuỗi (từ chi nhánh 3) | 10 | Mỗi chi nhánh cũ gửi về 10% thu nhập |
 | Chuỗi | Hậu cần tốt (2 cấp, cần Quản lý chuỗi) | 8 / 12 | Chi nhánh cũ gửi về 15% / 20% thu nhập |
+| Chuỗi | Ca trực vắng mặt (4 cấp) | 3 / 5 / 8 / 12 | Tiền lúc vắng mặt tính tối đa 3 / 4 / 5 / 6 giờ (mặc định 2 giờ; tiệm phải tự động hoàn toàn mới có tiền) |
 | Tinh thông | Quen phố | 5 | Phố thường: khách xuống xe dễ ghé hơn |
 | Tinh thông | Hàng quen phố cổ | 5 | Phố cổ: khách mang đi chờ bớt bực 30% |
 | Tinh thông | Bạn của du thuyền | 5 | Bãi biển: khách VIP boa +10% |

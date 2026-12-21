@@ -262,7 +262,7 @@ function showProfile() {
     <p id="friendMsg" class="mt-1 text-sm text-[#b3271a]" role="alert"></p><div id="friendBox" class="mt-2"></div>`);
 }
 function showAway(v) {
-  openSheet('away', 'Mừng bạn quay lại', `<p class="text-[#3a2018]">Nhân viên đã bán được <b>${v.toLocaleString('vi')} xu</b> trong lúc bạn vắng mặt.</p><button data-act="close" class="${BTN} mt-4 bg-brand text-white">Vào tiệm</button>`);
+  openSheet('away', 'Mừng bạn quay lại', `<p class="text-[#3a2018]">Nhân viên đã bán được <b>${v.toLocaleString('vi')} xu</b> trong lúc bạn vắng mặt.</p><p class="mt-1 text-sm text-[#7a5f4c]">Tính tối đa ${sim.offlineMax / 3600} giờ. Mua thêm giờ ở kỹ năng chuỗi Ca trực vắng mặt (bảng Chi nhánh).</p><button data-act="close" class="${BTN} mt-4 bg-brand text-white">Vào tiệm</button>`);
 }
 
 $('sheetBody').addEventListener('click', async (e) => {

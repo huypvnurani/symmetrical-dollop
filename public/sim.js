@@ -16,7 +16,7 @@ const HAND_CD = 0.09;         // giây giữa 2 lần chuyền đồ
 const SWITCH_T = 0.6;         // giây nghỉ khi đổi từ bỏ xuống sang lấy lên (hoặc ngược lại) ở cùng 1 ô
 const STOP_T = 0.25;          // đứng yên bao lâu trong vòng tròn thì bắt đầu làm
 const DWELL_T = 0.8;          // hoặc lững thững trong vòng tròn bao lâu (đi ngang qua thì không tính)
-const OFFLINE_MAX = 2 * 3600; // vắng mặt tính tối đa 2 giờ
+const OFFLINE_MAX = 2 * 3600; // vắng mặt tính tối đa 2 giờ; kỹ năng chuỗi Ca trực vắng mặt (`away`) mỗi cấp +1 giờ
 const MOOD0 = 50;             // độ vui lúc khách mới vào (0–100)
 
 // Vùng đi được [x0, x1, z0, z1]; z1 = null → mép sàn trong tiệm (tuỳ đã mở sân chưa)
@@ -340,6 +340,7 @@ export const META = [
   { id: 'fixer', grp: 'ops', name: 'Thợ sửa lành nghề', max: 1, cost: [4], show: (l) => (l ? 'sửa sự cố trong 1 giây, thưởng sửa +50%' : 'đứng 2 giây để sửa') },
   { id: 'regular', grp: 'brand', name: 'Khách quen', max: 3, cost: [3, 5, 8], show: (l) => (l ? `khách vào vui sẵn +${3 * l}` : 'khách vào vui như thường') },
   { id: 'patient', grp: 'brand', name: 'Tiếng lành đồn xa', max: 2, cost: [4, 7], show: (l) => (l ? `khách chờ bớt bực ${15 * l}%` : 'khách chờ lâu thì bực') },
+  { id: 'away', grp: 'chain', name: 'Ca trực vắng mặt', max: 4, cost: [3, 5, 8, 12], show: (l) => `vắng mặt tính tối đa ${2 + l} giờ (tiệm phải tự động)` },
   { id: 'logist', grp: 'chain', name: 'Hậu cần tốt', max: 2, cost: [8, 12], req: 'chain', show: (l) => `chi nhánh cũ gửi về ${10 + 5 * l}% thu nhập` },
   // Tinh thông bản đồ: mở khi đã hoàn thành 1 chi nhánh ở bản đồ đó (`map`), chỉ có tác dụng khi chơi lại bản đồ đó
   { id: 'm0', grp: 'map', map: 0, name: 'Quen phố', max: 1, cost: [5], show: (l) => (l ? 'Phố thường: khách xuống xe dễ ghé hơn' : 'Phố thường: như cũ') },
@@ -542,7 +543,7 @@ export class Sim {
   // Cộng luôn tiền kiếm được trong `sec` giây vắng mặt, trả về số tiền
   away(sec) {
     if (!(sec > 60)) return 0;
-    const t = Math.min(OFFLINE_MAX, sec);
+    const t = Math.min(this.offlineMax, sec);
     if (!this.automated) return 0; // tiệm chưa tự chạy được thì vắng mặt không có tiền gì (kể cả tiền chi nhánh cũ gửi về)
     const v = Math.floor(t * this.rate * 0.5);
     const c = Math.floor(t * this.chainRate); // chi nhánh cũ vẫn gửi tiền về
@@ -584,6 +585,7 @@ export class Sim {
   }
   fork(l) { return this.forks[l] || null; }
   metaLv(id) { return this.meta[id] || 0; }
+  get offlineMax() { return OFFLINE_MAX + 3600 * this.metaLv('away'); } // giây vắng mặt tối đa được tính tiền
   hasAch(id) { return this.ach.has(id); }
   get chainRate() { return this.metaLv('chain') ? (0.1 + 0.05 * this.metaLv('logist')) * this.chain.reduce((a, b) => a + b, 0) : 0; } // xu/giây từ chi nhánh cũ
   priceAt(l) { return Math.round((BASE_PRICE + 2 * l) * this.mult * (this.fork(2) === 'A' ? 1.25 : 1) * (this.fork(8) === 'A' ? 1.1 : 1)); }
