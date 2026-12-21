@@ -199,6 +199,7 @@ export const LANE_X = [1, 3.4, 5, 6.7]; // chỗ khách đứng mua ở từng q
 const LANE_PILE_X = [null, 3.9, 4.7, 6.3]; // chồng bánh riêng của quầy bán 2, 3, 4
 export const BUS_STOP = { x: 14.2, z: 22.5, road: 16.15 }; // trạm xe buýt bên đường, phía nam sân, sát khu dân cư (đã dời xa 6 m)
 // Làn riêng cho xe buýt; người đi bộ chỉ băng qua ở vạch qua đường trước cửa tiệm
+export const EAST_WALK = { x0: 19.3, x1: 21 }; // vỉa hè bên kia đường lớn (khách ưu tiên đi trên vỉa hè, không băng cỏ)
 export const BUS_LANE = { x0: 15.1, x1: 19.3, mid: 17.2, cross0: -1.6, cross1: 4.4 }; // 2 làn, xe buýt chạy làn sát trạm
 // Cầu qua đường (mua thêm): người qua đường đi trên cầu ở dải z0…z1, bậc thang 2 đầu, xe chạy bên dưới không phải dừng
 export const BRIDGE = { x0: 14.3, x1: 20.1, z0: -0.6, z1: 1.2, h: 2.8 }; // giữa cửa tiệm (z 1,7) và chỗ thu tiền giữ xe (z −1,2)
@@ -1136,7 +1137,7 @@ export class Sim {
       let no = !this.walkable(x, z);
       if (!no) for (const [bx, bz, w, d] of this.solid) if (Math.abs(x - bx) < w / 2 + 0.3 && Math.abs(z - bz) < d / 2 + 0.3) { no = true; break; }
       g.block[j * g.w + i] = no ? 1 : 0;
-      g.slow[j * g.w + i] = !no && x > BUS_LANE.x1 && !SIDEWALKS.some(([a, b, c, d, need]) => this.has(need) && x >= a && x <= b && z >= c && z <= d) ? 1 : 0;
+      g.slow[j * g.w + i] = !no && x > EAST_WALK.x1 && !SIDEWALKS.some(([a, b, c, d, need]) => this.has(need) && x >= a && x <= b && z >= c && z <= d) ? 1 : 0;
     }
     for (const a of [...this.staff, ...this.customers]) a.goal = null;
   }

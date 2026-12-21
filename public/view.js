@@ -5,7 +5,7 @@ import * as M from './models.js';
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
 import { staffName } from './sim.js';
 import { CARPARK, CAR_ROWS, FERRY, WZ } from './sim.js';
-import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, BRIDGE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
+import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, EAST_WALK, BRIDGE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 const FLY = 0.24; // giây bay của món đồ
@@ -129,6 +129,11 @@ export class View {
       sb.box(0.12, 0.1, 200, T.dusk ? 0x56606b : 0xb8ae9c, 15.05, -0.12, 0, 0, 0.01);
       for (const x of [12.95, 14]) sb.box(0.04, 0.02, 200, seam, x, -0.115, 0, 0, 0.005);
       for (let z = -99.5; z < 100; z += 1.05) sb.box(3.1, 0.02, 0.04, seam, 13.5, -0.115, z, 0, 0.005);
+      // vỉa hè bên kia đường (EAST_WALK): nền gạch + bó vỉa ở mép đường
+      sb.box(EAST_WALK.x1 - EAST_WALK.x0, 0.06, 200, T.path, (EAST_WALK.x0 + EAST_WALK.x1) / 2, -0.14, 0, 0, 0.01);
+      sb.box(0.12, 0.1, 200, T.dusk ? 0x56606b : 0xb8ae9c, EAST_WALK.x0 + 0.05, -0.12, 0, 0, 0.01);
+      sb.box(0.04, 0.02, 200, seam, (EAST_WALK.x0 + EAST_WALK.x1) / 2, -0.105, 0, 0, 0.005);
+      for (let z = -99.5; z < 100; z += 1.05) sb.box(EAST_WALK.x1 - EAST_WALK.x0 - 0.1, 0.02, 0.04, seam, (EAST_WALK.x0 + EAST_WALK.x1) / 2, -0.105, z, 0, 0.005);
       w.add(sb.mesh(false)); }
     w.add(new M.Build().box(2, 0.12, 4, T.path, 13, -0.14, 2.4).mesh(false));
     w.add(new M.Build().box(1.2, 0.1, 1.6, T.path, -10.6, -0.13, -1.4).mesh(false)); // bậc cửa sau
