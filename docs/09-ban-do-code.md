@@ -14,6 +14,7 @@
 | `icons.js` | Icon SVG cho nâng cấp và tab (`icon(id)`, `coin()`). Không dùng emoji |
 | `cloud.js` | Lưu lên Firestore `saves/{mã tiệm}`. Tab thử ở `localhost` không đẩy lên mây |
 | `sound.js` | Âm thanh |
+| `fx.js` | Hiệu ứng toàn màn hình (canvas + chữ nổi, không chặn bấm): `confetti()` pháo giấy khi xong nhiệm vụ thưởng (sự kiện `questDone`), `levelUp()` pháo hoa + huy hiệu vàng khi tiệm lên cấp (`shopUp`); hai hiệu ứng xếp hàng chờ nhau |
 | `sw.js` | Service worker. **Thêm file mới phải thêm vào `SHELL`** |
 | `base.css`, `nozoom.js` | Chặn zoom trình duyệt (không được bỏ), hiệu ứng nhấp nháy `.blink` |
 | `firebase-config.js` | Do `deploy.sh` sinh ra, **không commit** |

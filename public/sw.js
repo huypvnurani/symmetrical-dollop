@@ -1,7 +1,7 @@
 // Service worker: cache app shell để mở PWA nhanh / offline. __BUILD__ được deploy.sh thay bằng timestamp.
 const CACHE = 'yuhpizza-__BUILD__';
 const SHELL = [
-  './', 'index.html', 'app.js', 'icons.js', 'quests.js', 'sim.js', 'view.js', 'models.js', 'sound.js', 'cloud.js', 'firebase-config.js', 'pwa.js', 'nozoom.js', 'base.css', 'manifest.json',
+  './', 'index.html', 'app.js', 'icons.js', 'quests.js', 'sim.js', 'view.js', 'models.js', 'sound.js', 'fx.js', 'cloud.js', 'firebase-config.js', 'pwa.js', 'nozoom.js', 'base.css', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 // Thư viện CDN: stale-while-revalidate (thêm host nếu dùng thư viện khác)

@@ -1,6 +1,6 @@
 # Nhiệm vụ và thành tích
 
-- **10 chương nhiệm vụ** (trên màn hình gọi là **"Nhiệm vụ thưởng" 1–10**, có nhãn "Không bắt buộc"; điều kiện lên cấp có nhãn "Bắt buộc"): mỗi chương 3 việc, làm xong nhận gói xu (150 → 50.000 xu) kèm 1 lượt nâng cấp miễn phí (nút mua hiện "Miễn phí"). Ví dụ: bán 20 bánh, đạt 3 sao, giao 6 đơn, phục vụ kịp đoàn khách, làm nhà phê bình vui.
+- **10 chương nhiệm vụ** (trên màn hình gọi là **"Nhiệm vụ thưởng" 1–10**, có nhãn "Không bắt buộc"; điều kiện lên cấp có nhãn "Bắt buộc"). Xong 1 nhiệm vụ thưởng thì bắn pháo giấy toàn màn hình kèm dải băng xanh; tiệm lên cấp thì pháo hoa + huy hiệu vàng "Tiệm lên cấp N" (`fx.js`): mỗi chương 3 việc, làm xong nhận gói xu (150 → 50.000 xu) kèm 1 lượt nâng cấp miễn phí (nút mua hiện "Miễn phí"). Ví dụ: bán 20 bánh, đạt 3 sao, giao 6 đơn, phục vụ kịp đoàn khách, làm nhà phê bình vui.
   - Chương 7–10 (giai đoạn cấp 7–10): 7 · 15.000 xu: bán 60 món phụ, phục vụ 8 khách VIP, Đào tạo cấp 6 — 8 · 24.000: đạt 4,7 sao, kịp 3 đoàn khách / đơn tiệc, nướng 600 bánh — 9 · 36.000: giao 40 đơn, dọn 250 chỗ, sửa 6 sự cố — 10 · 50.000: đạt 4,8 sao, mở Bánh socola tan chảy, bán 1.500 bánh.
   - Bản lưu cũ đã xong 6 chương thì vào thẳng chương 7, việc đếm tính từ lúc nạp.
 - **Hợp đồng ngắn hạn**: luôn có 2 hợp đồng (cuối chi nhánh còn 1), xong thì tự đổi cái khác. Ví dụ: bán 40 bánh, dọn 15 chỗ ngồi, bán 25 pizza xúc xích (khi menu có từ 2 loại bánh).

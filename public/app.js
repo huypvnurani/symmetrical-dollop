@@ -3,6 +3,7 @@ import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_
 import { levelLink, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, profileBody, cropSheet, stockBox, importChip, markImport } from './quests.js';
 import { icon, coin } from './icons.js';
 import { View } from './view.js';
+import { confetti, levelUp } from './fx.js';
 import { play, unlockSound, soundOn, setSound } from './sound.js';
 import { newCode, showCode, cleanCode, pull, push } from './cloud.js';
 
@@ -377,7 +378,11 @@ function frame(now) {
   for (const e of sim.events) {
     view.event(e); sounds(e);
     if (e.type === 'unlock' || e.type === 'shopUp' || e.type === 'achievement' || e.type === 'reward') saveLocal();
-    const t = toastText(e); if (t) toast(t);
+    // Xong nhiệm vụ thưởng: pháo giấy; lên cấp: pháo hoa + huy hiệu (thay cho dòng thông báo nhỏ)
+    if (e.type === 'questDone') confetti(`Xong nhiệm vụ thưởng ${e.n}!`, `+${fmt(e.v)} xu · 1 nâng cấp miễn phí`);
+    else if (e.type === 'shopUp') levelUp(e.lv, 'Có thêm ô và nâng cấp mới để mở');
+    const quiet = e.type === 'shopUp' || (e.type === 'reward' && e.what.startsWith('Xong nhiệm vụ thưởng'));
+    const t = !quiet && toastText(e); if (t) toast(t);
     if (e.type === 'shopUp' && sheetKind === 'up') showUpgrades();
     if (e.type === 'cropPick' && !sheetKind) openSheet('crop', 'Đổi cây trồng', cropSheet(sim, e.id));
     if (e.type === 'crop') saveLocal();
