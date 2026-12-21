@@ -361,6 +361,7 @@ function hud() {
 }
 function sounds(e) {
   if (e.type === 'move' && e.who === sim.player) play('pop', sim.player.n);
+  else if (e.type === 'coin' && e.auto) { /* Quản lý gom tiền từ xa: im lặng, khỏi kêu liên tục */ }
   else if (e.type === 'coin' || e.type === 'pay' || e.type === 'sale' || e.type === 'unlock' || e.type === 'upgrade') play(e.type);
   else if (e.type === 'rush' || e.type === 'vip' || e.type === 'squad' || e.type === 'shopUp' || e.type === 'achievement' || e.type === 'partyStart' || e.type === 'press' || e.type === 'bigStart') play('unlock');
   else if (e.type === 'reward') play('sale');

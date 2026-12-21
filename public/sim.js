@@ -1396,12 +1396,13 @@ export class Sim {
 
     // Nhặt tiền
     for (const c of this.cashPiles) {
-      if (c.n <= 0 || !(this.has('manager') || dist(p.x, p.z, c.x, c.z) < 1.5)) { c.step = 0; continue; }
+      const near = dist(p.x, p.z, c.x, c.z) < 1.5;
+      if (c.n <= 0 || !(near || this.has('manager'))) { c.step = 0; continue; }
       c.step = c.step || Math.max(1, Math.ceil(c.n / 10));
       if ((c.t = (c.t || 0) - dt) > 0) continue;
       c.t = 0.04;
       const v = Math.min(c.n, c.step); c.n -= v; this.money += v;
-      this.emit('coin', { from: { x: c.x, y: 0.4, z: c.z }, to: p });
+      this.emit('coin', { from: { x: c.x, y: 0.4, z: c.z }, to: p, auto: !near }); // auto: Quản lý gom hộ từ xa → không kêu
     }
 
     // Trả tiền mở khoá

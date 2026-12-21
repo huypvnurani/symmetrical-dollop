@@ -141,10 +141,13 @@ export class View {
     this.wallMesh = null; this.paintWalls();
     put(M.fence(8.6 - this.wz), 11.9, -4.4 + this.wz / 2, Math.PI / 2); put(M.fence(4), 11.9, 6.3, Math.PI / 2);
     put(M.plant(1.1), 11.2, -0.6); put(M.plant(1.1), 11.2, 4.8); // 2 bên cửa ra vào (khe z −0,1…4,3), không chắn lối put(M.plant(0.9), 11.2, -8.2);
-    const trees = [[36, -6, 1.5], [35, 4, 1.2], [28, 19, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-15.5, 28, 1.4], [14, 28.5, 1.2], [5.5, -18.6, 1.6], [-8, -18.6, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [33, -15, 1.3], [-18, -13, 1.4]];
+    // Cây / toà nhà (Phố đêm) trang trí: đặt ngoài mọi chỗ chơi (đường ray x 31, lối qua ray z 5,6–7,6, bãi ô tô, phố dân cư z 23–33),
+    // không đứng phía trước (x, z lớn hơn) ô mua nào để khỏi che; lỡ che nhân vật thì mờ đi như nhà kho
+    const trees = [[36, -6, 1.5], [36, -17, 1.2], [40, 27, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-25, 30, 1.4], [25, 36, 1.2], [5.5, -18.6, 1.6], [-8, -18.6, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [44, -24, 1.3], [-18, -13, 1.4]];
+    const deco = [];
     for (const [x, z, s] of trees) {
       const o = T.tree === 'palm' ? M.palm(s) : T.tree === 'pine' ? M.pine(s, T.snow) : T.tree === 'building' ? M.building(3 + s * 2, 3 + s * 3, 3, [0x6c5b8a, 0x4b6584, 0x8a5b6c][Math.round(s * 10) % 3]) : M.tree(s);
-      put(o, x, z, T.tree === 'building' ? 0 : x);
+      put(o, x, z, T.tree === 'building' ? 0 : x); deco.push(o);
     }
 
     this.hook = put(M.mixer(), sim.mixer.box[0], sim.mixer.box[1]).userData.hook;
@@ -156,6 +159,7 @@ export class View {
     put(M.table(this.tableKind(sim.tables[0])), sim.tables[0].x, sim.tables[0].z);
     this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.ferryMesh = null; this.pierMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
     this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.blades = null; this.board = null; this.lotMesh = null; this.carSlots = null; this.carMesh = null; this.bridgeMesh = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null; this.bigMascot = null; this.adMesh = null;
+    for (const o of deco) this.occluder(o); // cây / toà nhà trang trí che nhân vật thì mờ đi
     this.decor = new THREE.Group(); w.add(this.decor);
     this.fieldMeshes = {}; this.cows = []; this.fires = []; this.truckMesh = null; this.trays = null; this.trayKey = null; this.rackMesh = null; this.rackKey = null; this.yachtMesh = null; this.lightBase = null; this.nightK = 0;
     this.mapDecor();

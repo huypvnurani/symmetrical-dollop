@@ -24,7 +24,7 @@ Bột ──► Máy nhào ──► Bàn topping ──► Lò nướng ──�
 | Bánh chín → quầy bán | Bưng | Người bưng bánh (tối đa 2) |
 | Bán | Đứng ở quầy | Thu ngân; có 3 quầy bán song song |
 | Dọn bàn | Đứng ở bàn | Người dọn bàn (tối đa 2) |
-| Nhặt tiền | Đi ngang chồng tiền | Quản lý (tự gom tiền) |
+| Nhặt tiền | Đi ngang chồng tiền | Quản lý (tự gom tiền, gom từ xa thì không phát tiếng xu) |
 
 ## 1.2 Khách hàng
 

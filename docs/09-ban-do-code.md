@@ -39,6 +39,7 @@
 | `MAPS` | 5 bản đồ chi nhánh |
 | `WEEK_EVENTS`, `weekOf`, `profileOf` | Sự kiện tuần xoay theo giờ thật (`week` trong bản lưu, `setNow` gọi mỗi 30 giây), hồ sơ tiệm dựng từ 1 bản lưu |
 | `RIDES` | Xe buýt, tàu điện, máy bay (tốc độ, thời gian chờ, số khách, tỉ lệ VIP) |
+| Cây / toà nhà trang trí | Danh sách `trees` trong `setSim` (view.js): đặt ngoài chỗ chơi và không đứng trước ô mua nào (camera nhìn từ phía x, z lớn); là `occluder` nên che nhân vật thì mờ |
 | Vỉa hè đường lớn | Nền lát gạch x 11,9–15,1 (sát tường tiệm, bó vỉa ở mép đường x 15,05) vẽ ở `setSim` trong view.js; vùng đi được `WALK` từ x 12,3 . Bên kia đường: `EAST_WALK` (x 19,3–21), khách đi bộ ưu tiên đi trên vỉa hè (lưới `slow`) |
 | `STREET`, `HOUSES`, `DRONE_DOCK`, `LUNCH` | Khu dân cư: đường ngang z 28 (vỉa hè 2 bên rộng 1,6 m, cửa nhà ở STREET.z ± 2,1), 14 nhà chia 2 khu (`d` = 1 gần, 2 xa) + 2 toà chung cư `d` = 3 ở cuối mảng (x −15,5; ô `homes3`, `homePay`, getter `lunch`), bãi đỗ drone |
 | `KZ`, `WZ`, `XL_AFTER`, `sim.kz` | Mở rộng bếp (ô `kitchenXL`): `sim.kz` = KZ (−2,5) khi có ô, mọi toạ độ z của hàng máy phía sau (máy nhào, bàn topping, lò, tủ đệm, quầy giao, băng chuyền 1–2) cộng thêm `kz`; tường sau / sàn / bảng tên lùi `view.wz` = WZ (−3). Bản cũ đã có ô trong `XL_AFTER` thì tự được mở rộng. Mua giữa chừng: `build('kitchenXL')` dời trạm, view gọi `setSim` dựng lại. Máy phô mai, kho lạnh, xe tải, pallet đặt sau tường mới |
