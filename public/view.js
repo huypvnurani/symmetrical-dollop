@@ -498,7 +498,7 @@ export class View {
       [[1, -9.1 + this.wz, 0x2fd0c8, 3, 3.9, 0], [12.3, -3, 0xff5fa2, 2.4, 2.4, 1], [-6, -9.1 + this.wz, 0xff5fa2, 3, 3.9, 0], [12.3, 5, 0xffe14d, 2.4, 2.4, 1], [8, -9.1 + this.wz, 0xffe14d, 3, 3.9, 0], [12.3, 1, 0x2fd0c8, 2.4, 2.4, 1]]
         .slice(0, 1 + lv('neon') * 2 - (lv('neon') ? 1 : 0)).forEach(([x, z, c, w, y, r]) => { add(M.neon(w, c), x, z, r ? Math.PI / 2 : 0).position.y = y; });
     }
-    [[19.4, -7], [19.4, 0], [12.8, -0.6], [19.4, 7], [19.4, 13], [12.8, -8.8]].slice(0, lv('lights') * 2).forEach(([x, z]) => add(M.streetLamp(), x, z, x > 16 ? Math.PI : 0));
+    [[19.4, -7], [12.8, 5.2], [12.8, -0.6], [19.4, 7], [19.4, 13], [12.8, -8.8]].slice(0, lv('lights') * 2).forEach(([x, z]) => add(M.streetLamp(), x, z, x > 16 ? Math.PI : 0));
     // Người phát tờ rơi
     [[23.4, -2.8], [19.9, 9.8], [19.9, -6.4], [19.9, 11.6]].slice(0, lv('flyer')).forEach(([x, z], i) => {
       this.mascots.push(add(M.person('mascot', 0.3 + i * 0.2), x, z, Math.PI / 4)); // quay mặt ra phía người xem

@@ -354,7 +354,7 @@ export const WEATHER = { normal: 'Trời đẹp', sun: 'Nắng đẹp: khách đ
 const FAULTS = {
   pipe: { name: 'Ống bột bị nghẹt', at: [-8.3, -3.5], need: 'mixerAuto' },
   mill: { name: 'Cối xay kẹt lúa', at: [-11.4, -3.3], need: 'mill' },
-  lot: { name: 'Bãi xe ùn tắc', at: [18.4, -0.6], need: 'parking' },
+  lot: { name: 'Bãi xe ùn tắc', at: [21.6, -0.9], need: 'parking' }, // trên bãi xe, cạnh chân cầu (trước nằm giữa làn xe, khó đứng)
   oven: { name: 'Lò nướng bị tắt lửa', at: [4, -2.5] },
 };
 // Sự kiện tuần: xoay vòng theo tuần thật (bắt đầu 0h thứ Hai giờ Việt Nam), không cần máy chủ.
