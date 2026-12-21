@@ -202,6 +202,9 @@ export const BUS_STOP = { x: 14.2, z: 22.5, road: 16.15 }; // trạm xe buýt b�
 export const EAST_WALK = { x0: 19.3, x1: 21 }; // vỉa hè bên kia đường lớn (khách ưu tiên đi trên vỉa hè, không băng cỏ)
 export const BUS_LANE = { x0: 15.1, x1: 19.3, mid: 17.2, cross0: -1.6, cross1: 4.4 }; // 2 làn, xe buýt chạy làn sát trạm
 // Cầu qua đường (mua thêm): người qua đường đi trên cầu ở dải z0…z1, bậc thang 2 đầu, xe chạy bên dưới không phải dừng
+// Cầu thang 2 đầu cầu đi bộ: chạy dọc vỉa hè (vuông góc với cầu) từ mép nam mặt cầu xuống phía nam, dài len m.
+// Bên tây chừa lối x 13…14,1 sát hàng rào tiệm cho người đi dưới đất.
+export const STAIRS = { w: [14.2, 15.1], e: [19.3, 20.2], len: 3.8 };
 export const BRIDGE = { x0: 14.3, x1: 20.1, z0: -0.6, z1: 1.2, h: 2.8 }; // giữa cửa tiệm (z 1,7) và chỗ thu tiền giữ xe (z −1,2)
 // Vỉa hè cho người đi bộ (x0, x1, z0, z1, cần ô nào): đi ngoài vỉa hè ở phía đông làn xe thì "chậm" gấp 3 nên ai cũng chọn vỉa hè
 export const SIDEWALKS = [
@@ -1129,7 +1132,10 @@ export class Sim {
     for (const st of [this.sauceM, this.barn, this.coop, this.store, this.rack, this.dairy]) if (st) b.push(st.box);
     if (this.has('heater')) b.push([-7.6, -0.5, 0.9, 0.9]);
     if (this.has('parking')) b.push([20.4, -3.9, 1.6, 1.2]); // chòi giữ xe
-    if (this.has('bridge')) b.push([14.3, -1.7, 1, 1], [20.1, 2.3, 1, 1]); // 2 tháp thang máy kính của cầu đi bộ (BRIDGE_TOWERS trong models.js)
+    if (this.has('bridge')) { // vách cầu thang / chiếu nghỉ: người dưới đất không bước thẳng lên mặt cầu, chỉ lên từ chân cầu thang
+      const B = this.br; const zl = B.z1 + STAIRS.len; const zm = (B.z0 + zl) / 2;
+      b.push([STAIRS.w[0] - 0.15, zm, 0.1, zl - B.z0], [STAIRS.e[1] + 0.15, zm, 0.1, zl - B.z0], [(STAIRS.w[0] + STAIRS.w[1]) / 2, B.z0 - 0.25, 0.9, 0.1], [(STAIRS.e[0] + STAIRS.e[1]) / 2, B.z0 - 0.25, 0.9, 0.1]);
+    }
     if (this.has('belt1')) b.push([-3.9, -6.2 + this.kz, 2.2, 1]);
     if (this.has('mixer2')) b.push([-6.4, -4.1, 2.9, 1.8]);
     if (this.has('belt3')) b.push([-3.9, -4.1, 2.2, 1]);
@@ -1152,8 +1158,12 @@ export class Sim {
   bridgeY(x, z) {
     const R = RIVER_BRIDGE; // cầu qua sông
     if (this.map !== 2 && x >= R.x0 && x <= R.x1 && z >= R.z0 && z <= R.z1) return R.h * Math.min(1, (x - R.x0) / (R.l0 - R.x0), (R.x1 - x) / (R.x1 - R.l1));
-    const B = this.br; if (!this.has('bridge') || z < B.z0 || z > B.z1 || x < B.x0 || x > B.x1) return 0;
-    return BRIDGE.h * Math.min(1, (x - BRIDGE.x0) / (BUS_LANE.x0 - BRIDGE.x0), (BRIDGE.x1 - x) / (BRIDGE.x1 - BUS_LANE.x1));
+    const B = this.br; const S = STAIRS; const m = 0.35; // m: người đi lệch mép một chút vẫn coi là trên cầu
+    if (!this.has('bridge') || x < S.w[0] || x > S.e[1] || z < B.z0 - m || z > B.z1 + S.len) return 0; // phía ngoài cầu thang có vách
+    const onStair = x <= S.w[1] + m || x >= S.e[0] - m;
+    if (z <= B.z1 + (onStair ? 0 : 0.7)) return B.h; // mặt cầu + chiếu nghỉ
+    if (onStair) return B.h * (1 - (z - B.z1) / S.len); // cầu thang dọc vỉa hè
+    return 0;
   }
   onBridge(a) { return this.bridgeY(a.x, a.z) > 1; }
   rebuildGrid() {

@@ -4,7 +4,7 @@ import * as M from './models.js';
 
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
 import { staffName } from './sim.js';
-import { CARPARK, CAR_ROWS, FERRY, WZ, RIVER_BRIDGE } from './sim.js';
+import { CARPARK, CAR_ROWS, FERRY, WZ, RIVER_BRIDGE, STAIRS } from './sim.js';
 import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, EAST_WALK, BRIDGE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
@@ -449,7 +449,7 @@ export class View {
   buildPier() { if (this.pierMesh) this.world.remove(this.pierMesh); this.pierMesh = this.put(M.pier(this.sim.lv('port')), FERRY.x, FERRY.shore); }
   buildBridge() {
     if (this.bridgeMesh) this.world.remove(this.bridgeMesh);
-    this.bridgeMesh = M.footBridge(this.sim.br, BUS_LANE); this.world.add(this.bridgeMesh);
+    this.bridgeMesh = M.footBridge(this.sim.br, BUS_LANE, STAIRS); this.world.add(this.bridgeMesh);
   }
   buildLot() {
     const sim = this.sim; if (!sim.lot) return;

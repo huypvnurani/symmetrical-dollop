@@ -654,36 +654,37 @@ export function register() { // máy tính tiền rời đặt trên quầy nố
   b.box(0.55, 0.3, 0.45, C.dark, 0, 0, 0, 0, 0.06).box(0.46, 0.32, 0.07, 0x9fe0d8, 0, 0.27, 0.15, 0, 0.03);
   return b.mesh();
 }
-// Cầu đi bộ qua đường: mặt cầu trắng viền 7 màu, mái vòm ống xanh + vòng tròn trang trí, lưới dây dọc,
-// cột chữ Y, bậc thang trắng viền đỏ / xanh + tay vịn, 2 tháp thang máy kính (hoa văn vòng tròn) ở 2 đầu
-export const BRIDGE_TOWERS = [[14.3, -1.7], [20.1, 2.3]]; // tâm tháp thang máy (x, z), cạnh 0,9 m
-export function footBridge(B, L) {
-  const b = new Build(); const w = B.z1 - B.z0 + 0.4; const zc = (B.z0 + B.z1) / 2; const len = L.x1 - L.x0; const xc = (L.x0 + L.x1) / 2;
+// Cầu đi bộ qua đường: mặt cầu trắng viền 7 màu, mái vòm ống xanh + vòng tròn trang trí, lưới dây dọc, cột chữ Y.
+// Cầu thang 2 đầu chạy dọc vỉa hè (vuông góc với cầu), bậc trắng viền đỏ / xanh + tay vịn. S = STAIRS trong sim.js;
+// không có S (cầu qua sông) thì bậc thang nối thẳng 2 đầu theo trục x (B.x0…L.x0, L.x1…B.x1)
+export function footBridge(B, L, S) {
+  const b = new Build(); const w = B.z1 - B.z0 + 0.4; const zc = (B.z0 + B.z1) / 2; const x0 = S ? S.w[0] : L.x0; const x1 = S ? S.e[1] : L.x1; const len = x1 - x0; const xc = (x0 + x1) / 2;
   const blue = 0x4f8fd6; const white = 0xf4f4f0; const r = w / 2 + 0.05;
-  b.box(len, 0.3, w, white, xc, B.h - 0.3, zc, 0, 0.05); // mặt cầu
+  b.box(len, 0.3, w, white, xc, B.h - 0.3, zc, 0, 0.05); // mặt cầu (gồm 2 chiếu nghỉ trên vỉa hè)
   [0xe0533d, 0xf2c14e, 0x3fae55, 0x2f8fc4].forEach((c, k) => { for (const s of [-1, 1]) b.box(len, 0.06, 0.04, c, xc, B.h - 0.3 + k * 0.07, zc + s * (w / 2 + 0.01), 0, 0); }); // viền 7 màu 2 bên
-  for (const z of [B.z0 - 0.15, B.z1 + 0.15]) { b.box(len, 0.06, 0.05, 0xc9d3da, xc, B.h + 0.9, z, 0, 0.01); for (let x = L.x0 + 0.15; x < L.x1; x += 0.3) b.box(0.03, 0.9, 0.03, 0xc9d3da, x, B.h, z, 0, 0); } // lan can
-  for (let x = L.x0 + 0.1; x <= L.x1 - 0.05; x += 0.6) b.add(new THREE.TorusGeometry(r, 0.06, 6, 18, Math.PI), blue, x, B.h, zc, 0, Math.PI / 2, 0); // vòm ống xanh
+  const rail = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az); const ry = Math.atan2(bx - ax, bz - az); b.add(new THREE.BoxGeometry(0.05, 0.06, l), 0xc9d3da, (ax + bx) / 2, B.h + 0.9, (az + bz) / 2, 0, ry, 0); for (let t = 0.15; t < l; t += 0.3) b.box(0.03, 0.9, 0.03, 0xc9d3da, ax + (bx - ax) * t / l, B.h, az + (bz - az) * t / l, 0, 0); };
+  rail(x0, B.z0 - 0.15, x1, B.z0 - 0.15); // lan can phía bắc
+  if (S) { rail(S.w[1], B.z1 + 0.15, S.e[0], B.z1 + 0.15); rail(x0, B.z0, x0, B.z1); rail(x1, B.z0, x1, B.z1); } // phía nam chừa lối xuống 2 cầu thang; chắn 2 đầu
+  else rail(x0, B.z1 + 0.15, x1, B.z1 + 0.15);
+  for (let x = x0 + 0.1; x <= x1 - 0.05; x += 0.6) b.add(new THREE.TorusGeometry(r, 0.06, 6, 18, Math.PI), blue, x, B.h, zc, 0, Math.PI / 2, 0); // vòm ống xanh
   for (const a of [0.35, 0.8, 1.2, 1.57, 1.94, 2.34, 2.79]) b.box(len, 0.03, 0.03, 0xdfe7ec, xc, B.h + Math.sin(a) * r, zc + Math.cos(a) * r, 0, 0); // lưới dây dọc
-  let k = 0; for (let x = L.x0 + 0.4; x < L.x1 - 0.2; x += 0.6, k++) for (const s of [-1, 1]) { const rr = [0.28, 0.2, 0.32, 0.22][(k + (s > 0 ? 1 : 0)) % 4]; b.add(new THREE.TorusGeometry(rr, 0.035, 5, 16), 0x7fb8e8, x, B.h + 0.55 + (k % 2) * 0.25, zc + s * (r - 0.12)); } // vòng tròn trang trí
-  for (const x of [L.x0 + 0.25, L.x1 - 0.25]) { b.cyl(0.18, 0.22, B.h - 0.9, white, x, 0, zc); for (const s of [-1, 1]) b.add(new THREE.BoxGeometry(0.18, 1.0, 0.18), white, x, B.h - 0.75, zc + s * 0.35, s * 0.6, 0, 0); } // cột chữ Y
-  const steps = 7;
-  for (const [a, e] of [[B.x0, L.x0], [B.x1, L.x1]]) { // bậc thang
-    const d = (e - a) / steps; const run = Math.abs(e - a); const ang = Math.atan2(B.h, run) * Math.sign(e - a); const sl = Math.hypot(run, B.h);
-    for (let i = 0; i < steps; i++) { const hgt = (B.h * (i + 1)) / steps; b.box(Math.abs(d) + 0.02, hgt, w, i % 2 ? 0xe8e4da : white, a + d * (i + 0.5), 0, zc, 0, 0.02); }
-    for (const s of [-1, 1]) {
-      const z = zc + s * (w / 2 + 0.03); const mx = (a + e) / 2;
-      b.add(new THREE.BoxGeometry(sl, 0.16, 0.06), 0xe0533d, mx, B.h / 2 + 0.05, z, 0, 0, ang).add(new THREE.BoxGeometry(sl, 0.12, 0.06), 0x2f8fc4, mx, B.h / 2 - 0.1, z, 0, 0, ang); // viền đỏ / xanh
-      b.add(new THREE.BoxGeometry(sl, 0.04, 0.04), 0xc9d3da, mx, B.h / 2 + 0.9, z, 0, 0, ang); // tay vịn
-    }
+  let k = 0; for (let x = x0 + 0.4; x < x1 - 0.2; x += 0.6, k++) for (const s of [-1, 1]) { const rr = [0.28, 0.2, 0.32, 0.22][(k + (s > 0 ? 1 : 0)) % 4]; b.add(new THREE.TorusGeometry(rr, 0.035, 5, 16), 0x7fb8e8, x, B.h + 0.55 + (k % 2) * 0.25, zc + s * (r - 0.12)); } // vòng tròn trang trí
+  for (const x of [L.x0 - 0.3, L.x1 + 0.3]) { b.cyl(0.18, 0.22, B.h - 0.9, white, x, 0, zc); for (const s of [-1, 1]) b.add(new THREE.BoxGeometry(0.18, 1.0, 0.18), white, x, B.h - 0.75, zc + s * 0.35, s * 0.6, 0, 0); } // cột chữ Y
+  if (!S) { // bậc thang theo trục x (cầu qua sông)
+    for (const [a, e] of [[B.x0, L.x0], [B.x1, L.x1]]) { const d = (e - a) / 7; for (let i = 0; i < 7; i++) b.box(Math.abs(d) + 0.02, (B.h * (i + 1)) / 7, w, i % 2 ? 0xe8e4da : white, a + d * (i + 0.5), 0, zc, 0, 0.02); }
+    return b.mesh();
   }
-  for (const [tx, tz] of BRIDGE_TOWERS) { // tháp thang máy kính
-    const H = B.h + 1.6;
-    b.box(0.9, H, 0.9, 0x4aa3b5, tx, 0, tz, 0, 0.03).box(0.98, 0.14, 0.98, 0x2f4f5c, tx, H, tz, 0, 0.03).box(0.98, 0.2, 0.98, 0x2f4f5c, tx, 0, tz, 0, 0.03);
-    for (const [cx, cy, rr] of [[-0.2, 0.7, 0.18], [0.15, 1.2, 0.24], [-0.15, 1.9, 0.2], [0.2, 2.5, 0.16], [-0.1, 3.1, 0.22], [0.18, 3.7, 0.15]]) for (const f of [0, 1, 2, 3]) {
-      const ry = f * Math.PI / 2; const ox = Math.sin(ry) * 0.47; const oz = Math.cos(ry) * 0.47;
-      if (cy + rr < H) b.add(new THREE.TorusGeometry(rr, 0.025, 4, 14), 0xeaf6f8, tx + ox + Math.cos(ry) * cx, cy, tz + oz - Math.sin(ry) * cx, 0, ry, 0);
+  const steps = 10; const sl = Math.hypot(S.len, B.h); const ang = Math.atan2(B.h, S.len);
+  for (const [a, e] of [S.w, S.e]) { // cầu thang: từ mép nam mặt cầu đi xuống dọc vỉa hè về phía nam
+    const cx = (a + e) / 2; const sw = e - a; const d = S.len / steps;
+    for (let i = 0; i < steps; i++) b.box(sw, (B.h * (steps - i)) / steps, d + 0.02, i % 2 ? 0xe8e4da : white, cx, 0, B.z1 + d * (i + 0.5), 0, 0.02);
+    for (const x of [a - 0.03, e + 0.03]) {
+      const zm = B.z1 + S.len / 2;
+      b.add(new THREE.BoxGeometry(0.06, 0.16, sl), 0xe0533d, x, B.h / 2 + 0.05, zm, ang, 0, 0).add(new THREE.BoxGeometry(0.06, 0.12, sl), 0x2f8fc4, x, B.h / 2 - 0.1, zm, ang, 0, 0); // viền đỏ / xanh
+      b.add(new THREE.BoxGeometry(0.04, 0.04, sl), 0xc9d3da, x, B.h / 2 + 0.9, zm, ang, 0, 0); // tay vịn
+      for (const t of [0.25, 0.5, 0.75]) b.box(0.03, 0.9, 0.03, 0xc9d3da, x, B.h * (1 - t), B.z1 + S.len * t, 0, 0);
     }
+    b.box(0.2, B.h - 0.3, 0.2, white, cx, 0, B.z1 + 0.15, 0, 0.03); // cột đỡ chiếu nghỉ
   }
   return b.mesh();
 }
