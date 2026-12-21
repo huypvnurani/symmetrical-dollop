@@ -216,6 +216,12 @@ export class View {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
     this.put(m, st.zone.x, st.zone.z).position.y = 0.015; m.scale.setScalar(Math.min(1, st.zone.r / 1.3)); this.zones.push({ m, st });
   }
+  // Hàng rào trái sân: có phòng VIP thì chừa lối 1,8m ngay thảm đỏ (z 10,4…12,2)
+  yardFenceL() {
+    if (!this.sim.has('yard')) return;
+    for (const f of this.fenceL || []) this.world.remove(f);
+    this.fenceL = this.sim.has('vip') ? [this.put(M.fence(1.8), -9.9, 9.5, Math.PI / 2), this.put(M.fence(1.8), -9.9, 13.1, Math.PI / 2)] : [this.put(M.fence(5.4), -9.9, 11.3, Math.PI / 2)];
+  }
   // Nhà lớn có thể che nhân vật: tách vật liệu riêng (trong suốt được) để làm mờ khi đứng sau
   occluder(o) {
     if (!o) return; o.traverse((q) => { if (q.material && !q.material.transparent) { q.material = q.material.clone(); q.material.transparent = true; } });
@@ -229,7 +235,7 @@ export class View {
     else if (id === 'oven2') o = this.addOven(sim.ovens[1]);
     else if (id === 'belt1') { o = this.put(M.belt(2.1), -3.9, -6 + sim.kz); this.belts.belt1 = o; }
     else if (id === 'belt2') this.makeBelt2();
-    else if (DISHES.some((d) => d.id === id)) { const s = sim.sides.find((q) => q.id === id); o = this.put(M.sideMachine(id), s.box[0], s.box[1]); this.zone(s); if (s.z > 12 && this.yardPlant) this.yardPlant.visible = false; }
+    else if (DISHES.some((d) => d.id === id)) { const s = sim.sides.find((q) => q.id === id); o = this.put(M.sideMachine(id), s.box[0], s.box[1], s.turn ? Math.PI / 2 : 0); this.zone(s); if (s.z > 12 && this.yardPlant) this.yardPlant.visible = false; }
     else if (sim.fields.some((q) => q.id === id)) {
       const f = sim.fields.find((q) => q.id === id);
       o = this.drawField(f); this.put(M.cart(), f.box[0], f.box[1]); this.zone(f);
@@ -287,6 +293,7 @@ export class View {
         ctx.fillStyle = '#5b2a7a'; ctx.beginPath(); ctx.roundRect(4, 4, 248, 92, 22); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#ffc22e'; ctx.stroke();
         ctx.fillStyle = '#ffc22e'; font(ctx, 62); ctx.fillText('VIP', 128, 54);
       }); tex.userData.redraw(); o.userData.sign.material.map = tex;
+      this.yardFenceL();
     } else if (id === 'mascot') { // linh vật pizza bơm hơi ở góc sân, ngoài hàng rào
       o = new THREE.Group(); const p = M.person('mascot', 0.55); p.scale.setScalar(1.8); o.add(p); this.put(o, 12.2, 15.9, Math.PI / 4); this.bigMascot = p;
     }
@@ -303,7 +310,7 @@ export class View {
     else if (id === 'yard') {
       o = this.put(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z1, FLOOR.yardZ1, 'yard', this.theme), 0, 0);
       if (this.edge) { this.world.remove(this.edge); this.edge = null; }
-      this.put(M.fence(22), 1, FLOOR.yardZ1 - 0.1); this.put(M.fence(5.4), -9.9, 11.3, Math.PI / 2); this.put(M.fence(5.4), 11.9, 11.3, Math.PI / 2);
+      this.put(M.fence(22), 1, FLOOR.yardZ1 - 0.1); this.yardFenceL(); this.put(M.fence(5.4), 11.9, 11.3, Math.PI / 2);
       // Cây góc trái sân nhường chỗ cho máy món phụ cuối cột (z 12,9)
       if (!sim.sides.some((q) => q.z > 12)) this.yardPlant = this.put(M.plant(1.2), -9.2, 13.3);
       this.put(M.plant(1.2), 11.2, 13.3);
@@ -726,18 +733,8 @@ export class View {
       if (q.state === 'free') { if (v.g) v.g.visible = false; continue; }
       const key = q.kind + q.col;
       if (v.key !== key) { if (v.g) this.world.remove(v.g); v.key = key; v.g = q.kind === 'police' ? M.policeCar() : q.kind === 'fire' ? M.fireTruck() : q.kind === 'medic' ? M.ambulance() : M.car(q.col); this.world.add(v.g); }
-      const L = CARPARK.lane; const A = CARPARK.aisle; const g = v.g; g.visible = true;
-      const path = q.state === 'in' ? [[L, -9], [L, A], [q.x, A], [q.x, q.z]] : q.state === 'out' ? [[q.x, q.z], [q.x, A], [16.4, A], [16.4, 45]] : null;
-      if (!path) { g.position.set(q.x, 0, q.z); g.rotation.y = Math.PI; }
-      else {
-        const k = Math.min(1, q.t / CARPARK.drive); const f = q.state === 'in' ? 1 - (1 - k) ** 2 : k * k; // vào thì chậm dần, ra thì nhanh dần
-        const seg = []; let tot = 0; for (let i = 1; i < path.length; i++) { const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); seg.push(l); tot += l; }
-        let d = f * tot; let i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
-        const a = path[i]; const b = path[i + 1]; const u = seg[i] ? Math.min(1, d / seg[i]) : 1;
-        g.position.set(a[0] + (b[0] - a[0]) * u, 0, a[1] + (b[1] - a[1]) * u);
-        const back = q.state === 'in' && i === path.length - 2; // đoạn cuối lùi vào chỗ: đầu xe vẫn hướng -z
-        g.rotation.y = back ? Math.PI : Math.atan2(b[0] - a[0], b[1] - a[1]);
-      }
+      const g = v.g; g.visible = true;
+      const p = sim.carPos(q); g.position.set(p.x, 0, p.z); g.rotation.y = Math.atan2(p.hx, p.hz); // vị trí + hướng lấy từ sim (đi đúng làn, biết nhường xe)
       const L2 = g.userData.lights; if (L2) { const on = Math.sin(t * 14) > 0; L2[0].visible = on; L2[1].visible = !on || L2[0].material.color.getHex() === L2[1].material.color.getHex() && Math.sin(t * 7) > 0; }
     }
     // Xe khách trong bãi

@@ -112,6 +112,8 @@ export const DISHES = [
   { id: 'lava', lv: 10, name: 'Bánh socola tan chảy', cost: 60000, price: 20, z: 12.9, t: 6, need: ['yard'] },
 ];
 const SIDE_Z = [3.6, 5.4, 7.2, 9.3, 11.1, 12.9]; // các chỗ đặt máy món phụ (cột trái, x −9,3)
+// Chỗ z 11,1 nằm ngay cửa phòng VIP (thảm đỏ z 11,3) → máy ở chỗ này đặt sát hàng rào dưới sân, quay mặt lên (phía bắc)
+const SIDE_TURN = { z: 11.1, x: -7.6, at: 13.3 };
 const DISH = Object.fromEntries(DISHES.map((d) => [d.id, d]));
 
 // Ô mở khoá trên sàn. Chỉ cần mở bàn thứ 2 (hướng dẫn), sau đó mua theo thứ tự nào cũng được.
@@ -970,7 +972,8 @@ export class Sim {
       const d = DISH[id];
       // Chỗ đã có máy khác (tiệm cũ mua trước khi đổi món riêng bản đồ) thì đặt sang chỗ trống
       let z = d.z; if (this.sides.some((s) => s.z === z)) z = SIDE_Z.find((v) => !this.sides.some((s) => s.z === v)) ?? z;
-      this.sides.push({ id, dish: d, z, zone: { x: -7.9, z, r: 1.1 }, box: [-9.3, z, 1.2, 1.4], out: pile(id, 6, -8.75, 1.02, z), t: 0 });
+      if (z === SIDE_TURN.z) { const T = SIDE_TURN; this.sides.push({ id, dish: d, z, turn: true, zone: { x: T.x, z: T.at - 1.4, r: 1.1 }, box: [T.x, T.at, 1.4, 1.2], out: pile(id, 6, T.x, 1.02, T.at - 0.55), t: 0 }); }
+      else this.sides.push({ id, dish: d, z, zone: { x: -7.9, z, r: 1.1 }, box: [-9.3, z, 1.2, 1.4], out: pile(id, 6, -8.75, 1.02, z), t: 0 });
     } else if (id === 'delivery') {
       this.deliv = { id: 'deliv', zone: { x: 10.9, z: -4.5 + this.kz, r: 1.2 }, box: [10.9, -6.3 + this.kz, 1.3, 1.9], in: pile('pizza', 14, 10.9, 1.0, -6.1 + this.kz),
         orders: [], orderT: 4, bikes: [], cash: { id: 'cashD', x: 9.4, z: -3.1, n: 0 } };
@@ -1645,16 +1648,23 @@ export class Sim {
     if ((C.carT -= dt) <= 0) {
       C.carT = (7 + Math.random() * 5) / this.attract;
       const free = C.slots.filter((q) => !q.sq && q.state === 'free'); const n = 2 + Math.floor(Math.random() * 3);
-      if (free.length && this.queue.length + n <= QUEUE_MAX + 2) Object.assign(free[Math.floor(Math.random() * free.length)], { state: 'in', t: 0, n, kind: 'car', col: Math.floor(Math.random() * 6) });
+      if (free.length && this.queue.length + n <= QUEUE_MAX + 2 && !this.carSpawnBusy()) Object.assign(free[Math.floor(Math.random() * free.length)], { state: 'in', t: 0, d: 0, n, kind: 'car', col: Math.floor(Math.random() * 6) });
     }
     const S = C.slots[0];
     if (this.tut >= 7 && (C.sqT -= dt) <= 0) {
       C.sqT = 70 + Math.random() * 40;
       const kind = ['police', 'fire', 'medic'][Math.floor(Math.random() * 3)];
-      if (S.state === 'free') { Object.assign(S, { state: 'in', t: 0, n: SQUADS[kind].n, kind, praised: false }); this.emit('squad', { kind }); }
+      if (S.state === 'free' && !this.carSpawnBusy()) { Object.assign(S, { state: 'in', t: 0, d: 0, n: SQUADS[kind].n, kind, praised: false }); this.emit('squad', { kind }); } else if (S.state === 'free') C.sqT = 1;
     }
     for (const q of C.slots) {
-      if (q.state === 'in' && (q.t += dt) >= CARPARK.drive) { // đỗ xong: mọi người xuống xe đi vào tiệm
+      // Xe chạy theo đường (carPath), đúng làn; có xe phía trước / xe chắn ngang thì dừng chờ như xe buýt, xe tải
+      if (q.state === 'in' || q.state === 'out') {
+        const P = this.carPath(q); const left = P.len - (q.d || 0);
+        const v = 8 * (q.state === 'in' ? Math.min(1, left / 4 + 0.3) : Math.min(1, (q.d || 0) / 4 + 0.3));
+        const p = this.carPos(q); if (!this.vehBlocked({ ref: q, x: p.x, z: p.z, hx: p.hx, hz: p.hz, half: 1.6 })) q.d = Math.min(P.len, (q.d || 0) + v * dt);
+        q.t = q.d >= P.len ? CARPARK.drive : 0;
+      }
+      if (q.state === 'in' && q.t >= CARPARK.drive) { // đỗ xong: mọi người xuống xe đi vào tiệm
         q.state = 'park';
         for (let k = 0; k < q.n; k++) {
           const c = this.addCustomer(q.x + (k - (q.n - 1) / 2) * 0.5, q.z - 1.9, false, q.kind !== 'car');
@@ -1662,10 +1672,30 @@ export class Sim {
           if (q.kind !== 'car') { const sq = SQUADS[q.kind]; c.squad = q.kind; c.togo = true; c.want = 1 + Math.floor(Math.random() * 2); c.skus = this.pickSkus(c.want); c.mood = clamp(c.mood + 15, 0, 100); c.payMul = sq.pay; }
         }
         if (this.has('guard')) { const fee = Math.round((q.kind === 'car' ? 5 : 0) * this.mult); if (fee) { this.lot.cash.n += fee; this.income(fee); this.emit('sale', { at: this.lot.cash, v: fee, mood: 70 }); } }
-      } else if (q.state === 'park' && q.who.every((c) => c.gone)) { q.state = 'out'; q.t = 0; q.who = []; }
-      else if (q.state === 'out' && (q.t += dt) >= CARPARK.drive) q.state = 'free';
+      } else if (q.state === 'park' && q.who.every((c) => c.gone) && !this.aisleBusy(q)) { q.state = 'out'; q.t = 0; q.d = 0; q.who = []; } // đường nội bộ trước chỗ đỗ có xe thì chờ rồi mới ra
+      else if (q.state === 'out' && q.t >= CARPARK.drive) q.state = 'free';
     }
   }
+  // Đường ô tô: tới từ phía nam theo làn bắc (LANE_N, đi lên), rẽ phải vào đường nội bộ, vào chỗ;
+  // về: ra đường nội bộ, rẽ trái sang làn nam (LANE_S), chạy xuống phía nam
+  carPath(q) {
+    const A = CARPARK.aisle;
+    // đường nội bộ 2 chiều: xe vào (đi sang phải, +x) chạy nửa nam, xe ra (sang trái) chạy nửa bắc → không đâm đầu nhau
+    const pts = q.state === 'in' ? [[LANE_N, 46], [LANE_N, A + 0.5], [q.x, A + 0.5], [q.x, q.z]] : [[q.x, q.z], [q.x, A - 0.5], [LANE_S, A - 0.5], [LANE_S, 46]];
+    let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    return { pts, len };
+  }
+  carPos(q) {
+    if (q.state !== 'in' && q.state !== 'out') return { x: q.x, z: q.z, hx: 0, hz: -1 };
+    const { pts } = this.carPath(q); let d = q.d || 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, az] = pts[i - 1]; const [bx, bz] = pts[i]; const l = Math.hypot(bx - ax, bz - az);
+      if (d <= l || i === pts.length - 1) { const u = l ? Math.min(1, d / l) : 1; return { x: ax + (bx - ax) * u, z: az + (bz - az) * u, hx: (bx - ax) / (l || 1), hz: (bz - az) / (l || 1) }; }
+      d -= l;
+    }
+  }
+  aisleBusy(q) { return this.cars.slots.some((o) => o !== q && (o.state === 'in' || o.state === 'out') && (() => { const p = this.carPos(o); return p.z > CARPARK.aisle - 1.4 && Math.abs(p.x - q.x) < 3.8; })()); }
+  carSpawnBusy() { return this.laneBusy(LANE_N, 46 - 5, 46 + 5); } // đầu đường phía nam có xe thì chờ
   spawnCustomer(slot, party = false) {
     const c = this.addCustomer(slot ? slot.x : DOOR.x, slot ? slot.z - 0.9 : DOOR.inZ, party);
     if (slot) { slot.who = c; c.slot = slot; }
@@ -2124,6 +2154,7 @@ export class Sim {
     const v = [];
     const b = this.bus; if (b && b.state !== 'away') v.push({ ref: b, x: BUS_STOP.road, z: b.z, hx: 0, hz: 1, half: RIDES.bus.half });
     const T = this.truck; if (T && T.state !== 'away' && this.map !== 2) v.push({ ref: T, x: T.x ?? LANE_S, z: T.z, hx: T.hx ?? 0, hz: T.hz ?? 1, half: 2.2 });
+    if (this.cars) for (const q of this.cars.slots) if (q.state === 'in' || q.state === 'out') { const p = this.carPos(q); v.push({ ref: q, x: p.x, z: p.z, hx: p.hx, hz: p.hz, half: 1.6 }); }
     if (this.deliv) for (const k of this.deliv.bikes) if (k.state === 'out' && !k.drone) { const p = this.bikePos(k); v.push({ ref: k, x: p.x, z: p.z, hx: p.hx, hz: p.hz, half: 0.7 }); }
     return v;
   }

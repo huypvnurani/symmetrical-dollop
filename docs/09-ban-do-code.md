@@ -24,10 +24,10 @@
 |---|---|
 | `PADS` | Ô mở khoá trên sàn: `id`, `lv` (cấp tiệm cần), `cost`, `at` (toạ độ ô), `need` / `needAny`, `maps` / `noMaps`. Ô cấp 7–10 ở cuối mảng; tác dụng kéo khách ở getter `padAttract`, phòng VIP ở `vipMult`. Hình: `M.counterEnd/billboard/vipLounge/pushcart`, linh vật to `view.bigMascot` |
 | `UPGRADES`, `TABS` | Nâng cấp theo cấp, chia tab |
-| `CARPARK`, `SQUADS` | Bãi đỗ ô tô (làn, đường nội bộ, 4 chỗ x, chỗ 0 ưu tiên) và xe ưu tiên; `updateCars`, `this.cars.slots` (state free/in/park/out) |
+| `CARPARK`, `SQUADS` | Bãi đỗ ô tô (làn, đường nội bộ, 4 chỗ x, chỗ 0 ưu tiên) và xe ưu tiên; `updateCars`, `this.cars.slots` (state free/in/park/out). Xe chạy theo `carPath`/`carPos` trong sim: tới từ phía nam theo làn bắc (`LANE_N`), rẽ phải vào nửa nam đường nội bộ; về theo nửa bắc, rẽ trái sang làn nam (`LANE_S`). Xe nằm trong `vehicles()` nên nhường nhau với xe buýt, xe tải, xe máy; đường nội bộ có xe thì xe đỗ chờ (`aisleBusy`) |
 | `DECOR` | Đồ trang trí (id chỉ thêm vào cuối). Lưu `decor` (mảng id) + `floorStyle`; `decorVui` cộng vào `moodBase` và `tipMult`; `decorCost`, `buyDecor`, `setFloor`, event `decor`. Hình: `M.painting/tablecloth/fishTank/piano/fountain`, `M.FLOOR_STYLES`, `view.layFloor()` |
 | `STAFF_ROLE`, `STAFF_MAX`, `staffName` | Nhân viên có tên (theo id ô thuê, không trùng) và cấp. Agent có `pad` = id ô; cấp lưu trong `up['n.<id ô>']`; `staffLv`, `staffBoost`, `staffCost`, `buyStaff`, `crew`. Bảng tên trên đầu: `tagTex` trong view.js |
-| `DISHES`, `SIDE_Z` | Máy món phụ (kể cả món riêng của từng bản đồ; `need` = ô cần có, món cấp 7+ cần `yard`). `SIDE_Z` = các chỗ đặt máy trong cột trái; món riêng thế chỗ theo `z` gốc (`dishShown` so `s.dish.z`) |
+| `DISHES`, `SIDE_Z`, `SIDE_TURN` | Máy món phụ (kể cả món riêng của từng bản đồ; `need` = ô cần có, món cấp 7+ cần `yard`). `SIDE_Z` = các chỗ đặt máy trong cột trái; món riêng thế chỗ theo `z` gốc (`dishShown` so `s.dish.z`) |
 | `RECIPES`, `SKUS`, `INGS` | Loại bánh, nguyên liệu mỗi loại cần, nguồn nguyên liệu (thêm vào cuối: `egg` từ `coop`, SKU 6 Trứng bacon) |
 | `CROPS` | Cây trồng ở ruộng (lúa mì, cà chua, cỏ, nấm); `maps` = chỉ trồng ở các bản đồ này (`cropOk`) |
 | `SHOP_LV`, `SHOP_REQ` | Điều kiện lên cấp tiệm |
@@ -84,3 +84,4 @@ Trạm có các chồng đồ dạng `pile(item, max, x, y, z)`: `in` / `ins` l�
 - **Nhiều phiên cùng sửa một thư mục**: làm trong git worktree riêng, rebase lên `origin/main` rồi mới push, để không gom nhầm phần đang sửa dở của phiên khác.
 
 ← [Mục lục](README.md)
+- **Phòng VIP** (−13,2; 11,3) cửa quay ra sân: chỗ máy món phụ z 11,1 (ngay thảm đỏ) chuyển xuống sát hàng rào dưới sân (`SIDE_TURN`, x −7,6, quay mặt lên); có phòng VIP thì hàng rào trái sân chừa lối z 10,4…12,2 (`view.yardFenceL`).
