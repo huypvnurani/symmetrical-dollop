@@ -543,7 +543,8 @@ export class Sim {
   away(sec) {
     if (!(sec > 60)) return 0;
     const t = Math.min(OFFLINE_MAX, sec);
-    const v = this.automated ? Math.floor(t * this.rate * 0.5) : 0;
+    if (!this.automated) return 0; // tiệm chưa tự chạy được thì vắng mặt không có tiền gì (kể cả tiền chi nhánh cũ gửi về)
+    const v = Math.floor(t * this.rate * 0.5);
     const c = Math.floor(t * this.chainRate); // chi nhánh cũ vẫn gửi tiền về
     this.money += v + c; this.earned += v + c; this.earnedHere += v;
     return v + c;
