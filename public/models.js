@@ -616,10 +616,10 @@ export function booth() {
   b.box(1.6, 1.1, 1.2, 0x2f5d9c, 0, 0, 0, 0, 0.06).box(1.5, 0.7, 1.1, 0x9fd8ea, 0, 1.1, 0, 0, 0.03).box(1.9, 0.15, 1.5, C.white, 0, 1.8, 0, 0, 0.05);
   return b.mesh();
 }
-export function lot(level) { // bãi đỗ: nền + vạch kẻ theo số hàng
-  const b = new Build(); const rows = 1 + level;
-  b.box(7, 0.06, rows * 2.4 + 0.4, 0x6d6f73, 22.75, -0.1, 1.4 + (rows - 1) * 1.2, 0, 0.02);
-  for (let r = 0; r < rows; r++) for (let i = 0; i <= 6; i++) b.box(0.06, 0.02, 1.8, C.white, 19.45 + i * 1.1, -0.04, 1.4 + r * 2.4, 0, 0.005);
+export function lot(level) { // bãi xe máy phía trên cầu đi bộ: mỗi hàng 5 chỗ (x 21,5…25,3), hàng lùi dần lên bắc (z −2,6, −4,6…)
+  const b = new Build(); const n = 6 + 6 * level; const rows = Math.ceil(n / 5); const z0 = -1.5; const z1 = -2.6 - (rows - 1) * 2 - 1.1;
+  b.box(5.4, 0.06, z0 - z1, 0x6d6f73, 23.4, -0.1, (z0 + z1) / 2, 0, 0.02);
+  for (let r = 0; r < rows; r++) { const k = Math.min(5, n - r * 5); for (let i = 0; i <= k; i++) b.box(0.06, 0.02, 1.6, C.white, 21.02 + i * 0.95, -0.04, -2.6 - r * 2, 0, 0.005); }
   return b.mesh(false);
 }
 export function lamp() { const b = new Build(); b.cyl(0.02, 0.02, 1.4, C.dark, 0, 2.0, 0, 6).cyl(0.12, 0.42, 0.35, 0xf2c14e, 0, 1.75, 0, 14).ball(0.12, 0xfff6c8, 0, 1.75, 0, 8); return b.mesh(false); }
@@ -717,12 +717,13 @@ export function fireTruck() {
   g.add(b.mesh()); sirens(g, 1.72, 1.65); return g;
 }
 // Nền bãi đỗ ô tô: 4 chỗ + 1 chỗ ưu tiên (chữ thập vàng), đường nội bộ phía nam
-export function carpark(xs, z, aisle) {
-  const b = new Build(); const x0 = xs[0] - 1.0; const x1 = xs[xs.length - 1] + 0.75;
-  b.box(x1 - x0 + 0.6, 0.06, aisle - z + 2.6, 0x5d6066, (x0 + x1) / 2 + 0.3, -0.1, (z + aisle) / 2 + 0.1, 0, 0.02);
-  for (const x of [...xs.map((v) => v - 0.72), xs[xs.length - 1] + 0.72]) b.box(0.08, 0.02, 2.6, C.white, x, -0.04, z, 0, 0.005);
-  b.box(0.9, 0.02, 0.18, 0xffd23f, xs[0], -0.04, z, 0, 0.005).box(0.18, 0.02, 0.9, 0xffd23f, xs[0], -0.04, z, 0, 0.005);
-  b.box(x1 - x0 + 0.3, 0.02, 0.08, 0xffd23f, (x0 + x1) / 2 + 0.2, -0.04, aisle, 0, 0.005);
+export function carpark(xs, rows) { // bãi ô tô: mỗi hàng 4 chỗ + đường nội bộ (vạch vàng) nối ra làn đường; chỗ đầu hàng đầu dành xe ưu tiên
+  const b = new Build(); const x0 = xs[0] - 1.0; const x1 = xs[xs.length - 1] + 0.75; const lane = 18.3;
+  const zs = rows.flatMap((r) => [r.z - 1.3, r.z + 1.3, r.a - 1.2, r.a + 1.2]); const za = Math.min(...zs); const zb = Math.max(...zs);
+  b.box(x1 - x0 + 0.6, 0.06, zb - za, 0x5d6066, (x0 + x1) / 2 + 0.3, -0.1, (za + zb) / 2, 0, 0.02);
+  for (const r of rows) for (const x of [...xs.map((v) => v - 0.72), xs[xs.length - 1] + 0.72]) b.box(0.08, 0.02, 2.6, C.white, x, -0.04, r.z, 0, 0.005);
+  for (const a of [...new Set(rows.map((r) => r.a))]) { b.box(x0 - lane + 0.6, 0.06, 2.4, 0x5d6066, (lane + x0) / 2 + 0.3, -0.1, a, 0, 0.02); b.box(x1 - lane, 0.02, 0.08, 0xffd23f, (x1 + lane) / 2, -0.04, a, 0, 0.005); }
+  const s = rows[0]; b.box(0.9, 0.02, 0.18, 0xffd23f, xs[0], -0.04, s.z, 0, 0.005).box(0.18, 0.02, 0.9, 0xffd23f, xs[0], -0.04, s.z, 0, 0.005);
   return b.mesh(false);
 }
 export function bus() { // xe buýt chạy dọc trục z
@@ -731,6 +732,25 @@ export function bus() { // xe buýt chạy dọc trục z
   for (let i = 0; i < 4; i++) for (const x of [-1.02, 1.02]) b.box(0.04, 0.6, 1.1, 0x7fc4e6, x, 1.45, -2.2 + i * 1.35, 0, 0.02);
   b.box(1.7, 0.7, 0.04, 0x7fc4e6, 0, 1.4, 3.2, 0, 0.02).box(0.5, 1.4, 0.04, 0x55606b, -1.02, 0.55, 1.6, 0, 0.01);
   for (const z of [-2.1, 2.1]) for (const x of [-0.95, 0.95]) b.add(new THREE.CylinderGeometry(0.45, 0.45, 0.35, 14).rotateZ(Math.PI / 2), C.dark, x, 0.45, z);
+  return b.mesh();
+}
+export function ferry() { // tàu du lịch nhỏ: thân trắng sọc xanh, cabin kính, mái che boong, phao cứu sinh; mũi hướng +z
+  const b = new Build();
+  b.box(1.9, 0.7, 5.6, 0xf7f5ef, 0, -0.35, 0, 0, 0.3).box(1.94, 0.18, 5.64, 0x2f6fb0, 0, -0.1, 0, 0, 0.08);
+  b.box(1.1, 0.6, 1.2, 0xf7f5ef, 0, -0.35, 3.0, Math.PI / 4, 0.2); // mũi nhọn
+  b.box(1.5, 0.9, 2.2, 0xffffff, 0, 0.35, 0.6, 0, 0.15).box(1.54, 0.4, 2.0, 0x7fc4e6, 0, 0.7, 0.6, 0, 0.05);
+  b.box(1.7, 0.1, 2.0, 0xe0533d, 0, 1.6, -1.4, 0, 0.04); for (const x of [-0.75, 0.75]) for (const z of [-2.3, -0.5]) b.box(0.07, 1.25, 0.07, C.steelD, x, 0.35, z, 0, 0);
+  b.box(1.6, 0.12, 0.08, C.steelD, 0, 0.85, -2.55, 0, 0);
+  for (const x of [-0.98, 0.98]) b.add(new THREE.TorusGeometry(0.2, 0.07, 6, 14).rotateY(Math.PI / 2), 0xff7a3d, x, 0.45, -0.6);
+  b.cyl(0.12, 0.14, 0.5, 0xe0533d, 0, 1.25, 1.2);
+  return b.mesh();
+}
+export function pier() { // bến tàu: cầu cảng gỗ chìa ra nước, cột neo, chòi bán vé + bảng
+  const b = new Build();
+  b.box(1.3, 0.18, 4.2, C.woodL, -0.4, -0.05, -2.0, 0, 0.03);
+  for (const z of [-0.2, -2, -3.9]) for (const x of [-1.0, 0.2]) b.box(0.16, 0.9, 0.16, C.woodD, x, -0.9, z, 0, 0.03);
+  for (const z of [-1.1, -3.2]) b.cyl(0.09, 0.11, 0.3, C.dark, 0.15, 0.12, z);
+  b.box(1.0, 1.2, 0.7, 0x2f6fb0, -2.0, 0, 0.9, 0, 0.06).box(1.2, 0.12, 0.9, 0xf7f5ef, -2.0, 1.2, 0.9, 0, 0.03).box(0.6, 0.35, 0.05, 0x7fc4e6, -2.0, 0.6, 0.53, 0, 0.02);
   return b.mesh();
 }
 export function tram() { // tàu điện 2 toa chạy dọc trục z
@@ -778,6 +798,18 @@ export function terminal() { // nhà ga sân bay + tháp điều khiển
   b.box(3.8, 0.25, 7.4, 0x2f5d9c, 0, 2.75, 0, 0, 0.06).box(0.08, 2.1, 1.4, 0x55606b, -1.73, 0.15, 0, 0, 0.02);
   b.box(0.1, 0.5, 3, 0x2f5d9c, -1.95, 2.3, 0, 0, 0.04).box(0.11, 0.25, 2.2, C.white, -1.95, 2.42, 0, 0, 0.02);
   b.cyl(0.45, 0.6, 3.6, 0xd8d8d8, 1, 3, -2.6, 12).cyl(0.95, 0.75, 0.8, 0x7fc4e6, 1, 6.6, -2.6, 12).cyl(1, 1, 0.12, 0x2f5d9c, 1, 7.4, -2.6, 12);
+  return b.mesh();
+}
+// Đoạn đường / đường ray / đường băng bắc qua biển (Bãi biển): thành cầu bê tông, lan can, trụ cầu dưới nước
+export function seaBridge(w, z0 = -78, z1 = -18.4) {
+  const b = new Build(); const len = z1 - z0; const zc = (z0 + z1) / 2; const hw = w / 2 + 0.15;
+  b.box(w + 0.5, 0.45, len, 0x9aa3ab, 0, -0.56, zc, 0, 0.02); // dầm cầu (mặt trên ngay dưới mặt đường)
+  for (const s of [-1, 1]) {
+    b.box(0.22, 0.5, len, 0xd8d2c4, s * hw, -0.3, zc, 0, 0.02); // thành cầu bê tông
+    b.box(0.08, 0.08, len, 0x2f5d9c, s * hw, 0.62, zc, 0, 0.01); // tay vịn
+    for (let z = z0 + 1; z < z1; z += 2) b.box(0.08, 0.62, 0.08, 0x2f5d9c, s * hw, 0.02, z, 0, 0.01);
+  }
+  for (let z = z0 + 4; z < z1 - 1; z += 8) b.box(w * 0.7, 1.2, 0.9, 0x7d868e, 0, -1.6, z, 0, 0.05); // trụ cầu
   return b.mesh();
 }
 export function runway(len) { // đường băng dọc trục z

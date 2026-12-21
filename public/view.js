@@ -4,7 +4,7 @@ import * as M from './models.js';
 
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
 import { staffName } from './sim.js';
-import { CARPARK, WZ } from './sim.js';
+import { CARPARK, CAR_ROWS, FERRY, WZ } from './sim.js';
 import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, BRIDGE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
@@ -120,6 +120,8 @@ export class View {
 
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: T.grass }));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.14; ground.receiveShadow = true; w.add(ground);
+    // Hồ / sông phía bắc cho tàu du lịch ở các bản đồ không có biển (không cắt qua đường ray x 31)
+    if (!T.sea) { const lake = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 60), new THREE.MeshLambertMaterial({ color: T.snow ? 0x9fd3e6 : T.dusk ? 0x3f6f8f : 0x5cc4e0 })); lake.rotation.x = -Math.PI / 2; lake.position.set(24.6, -0.12, -48.4); w.add(lake); w.add(new M.Build().box(9, 0.1, 0.5, 0xb9a98a, 24.6, -0.15, -18.3).mesh(false)); }
     if (T.sea) { const sea = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), new THREE.MeshLambertMaterial({ color: 0x5cc4e0 })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.12, -48); w.add(sea); }
     const path = new THREE.Mesh(new THREE.PlaneGeometry(6, 200), new THREE.MeshLambertMaterial({ color: T.path }));
     path.rotation.x = -Math.PI / 2; path.position.set(16, -0.13, 0); path.receiveShadow = true; w.add(path);
@@ -129,7 +131,7 @@ export class View {
     this.wallMesh = null; this.paintWalls();
     put(M.fence(8.6 - this.wz), 11.9, -4.4 + this.wz / 2, Math.PI / 2); put(M.fence(4), 11.9, 6.3, Math.PI / 2);
     put(M.plant(1.1), 11.2, -0.6); put(M.plant(1.1), 11.2, 4.8); // 2 bên cửa ra vào (khe z −0,1…4,3), không chắn lối put(M.plant(0.9), 11.2, -8.2);
-    const trees = [[35, -8, 1.5], [35, 4, 1.2], [28, 19, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-15.5, 28, 1.4], [14, 28.5, 1.2], [5.5, -18.6, 1.6], [-8, -18.6, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [22.5, -15, 1.3], [-18, -13, 1.4]];
+    const trees = [[36, -6, 1.5], [35, 4, 1.2], [28, 19, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-15.5, 28, 1.4], [14, 28.5, 1.2], [5.5, -18.6, 1.6], [-8, -18.6, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [33, -15, 1.3], [-18, -13, 1.4]];
     for (const [x, z, s] of trees) {
       const o = T.tree === 'palm' ? M.palm(s) : T.tree === 'pine' ? M.pine(s, T.snow) : T.tree === 'building' ? M.building(3 + s * 2, 3 + s * 3, 3, [0x6c5b8a, 0x4b6584, 0x8a5b6c][Math.round(s * 10) % 3]) : M.tree(s);
       put(o, x, z, T.tree === 'building' ? 0 : x);
@@ -142,8 +144,8 @@ export class View {
     for (const st of [sim.mixer, sim.prep, sim.counter]) this.zone(st);
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(this.tableKind(sim.tables[0])), sim.tables[0].x, sim.tables[0].z);
-    this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
-    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.blades = null; this.board = null; this.lotMesh = null; this.carSlots = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null; this.bigMascot = null; this.adMesh = null;
+    this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.ferryMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
+    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.blades = null; this.board = null; this.lotMesh = null; this.carSlots = null; this.carMesh = null; this.bridgeMesh = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null; this.bigMascot = null; this.adMesh = null;
     this.decor = new THREE.Group(); w.add(this.decor);
     this.fieldMeshes = {}; this.cows = []; this.fires = []; this.truckMesh = null; this.trays = null; this.trayKey = null; this.rackMesh = null; this.rackKey = null; this.yachtMesh = null; this.lightBase = null; this.nightK = 0;
     this.mapDecor();
@@ -276,17 +278,18 @@ export class View {
     else if (id === 'drone' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.drone); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
     else if (id === 'homes1' || id === 'homes2' || id === 'homes3') this.buildHomes();
     else if (id === 'parking') { o = this.put(M.booth(), 20.4, -3.9); this.buildLot(); }
-    else if (id === 'carpark' && sim.cars) { o = this.put(M.carpark(CARPARK.xs, CARPARK.z, CARPARK.aisle), 0, 0); this.carSlots = sim.cars.slots.map((q) => ({ q, g: null, key: null })); }
+    else if (id === 'carpark' && sim.cars) this.buildCars();
     else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -4.1); this.hook2 = o.userData.hook; this.zone(sim.mixer2); } // khay bột quay về phía băng chuyền 3
     else if (id === 'belt3') { o = this.put(M.belt(2.1), -3.9, -4.1); this.belts.belt3 = o; }
     else if (id === 'prep2') { o = this.put(M.prep(), -1.5, -4.1, Math.PI); if (sim.prep2) this.zone(sim.prep2); }
     else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
-    else if (id === 'bridge') o = this.put(M.footBridge(BRIDGE, BUS_LANE), 0, 0);
-    else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
+    else if (id === 'bridge') this.buildBridge();
+    else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.seaBridge((BUS_LANE.x0 + BUS_LANE.x1) / 2, BUS_LANE.x1 - BUS_LANE.x0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
     else if (id === 'bike3' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.i === -1); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
     else if (id === 'cashier4') o = this.put(M.counterEnd(), 6.75, 0.3);
-    else if (id === 'stall' && sim.map === 1) { o = this.put(M.pushcart(), 24.2, -6.6); this.put(M.person('cashier', 0.4), 23, -6.6, Math.PI / 4); } // phía bắc bãi giữ xe
-    else if (id === 'billboard') { o = this.put(M.billboard(), 24, -11, Math.PI / 4); this.adMesh = o.userData.face; this.adFace(); }
+    else if (id === 'stall' && sim.map === 1) { o = this.put(M.pushcart(), 24.4, 1.4); this.put(M.person('cashier', 0.4), 23.2, 1.4, Math.PI / 4); } // giữa cầu đi bộ và bãi ô tô
+    else if (id === 'ferry') { o = this.put(M.pier(), FERRY.x, FERRY.shore); this.ferryMesh = this.put(M.ferry(), FERRY.road, -45); this.addEta('ferry', FERRY.x - 2.4, 3.4, FERRY.shore + 0.9); }
+    else if (id === 'billboard') { o = this.put(M.billboard(), 35, -14, Math.PI / 4); /* bên kia đường ray, không che bãi xe / bến tàu */ this.adMesh = o.userData.face; this.adFace(); }
     else if (id === 'vip') {
       o = this.put(M.vipLounge(), -13.2, 11.3);
       const tex = canvasTex(256, 100, (ctx) => {
@@ -300,11 +303,11 @@ export class View {
     if (id === 'tram' || id === 'airport') { this.world.remove(this.walkMesh); this.walkMesh = this.put(M.sidewalk(SIDEWALKS.filter((w) => sim.has(w[4]))), 0, 0); }
     if (id === 'airport') {
       if (this.railMesh) { this.world.remove(this.railMesh); this.railMesh = this.put(M.rails(140, RAIL_CROSS), TRAM_STOP.road, 0); }
-      this.put(M.runway(160), AIRPORT.road, 0); o = this.put(M.terminal(), AIRPORT.x + 3.4, AIRPORT.z);
+      this.put(M.runway(160), AIRPORT.road, 0); this.seaBridge(AIRPORT.road, 7); o = this.put(M.terminal(), AIRPORT.x + 3.4, AIRPORT.z);
       this.planeMesh = this.put(M.plane(), AIRPORT.road, -45); this.addEta('plane', AIRPORT.x + 1.6, 3.6, AIRPORT.z);
     }
     else if (id === 'tram') {
-      this.railMesh = this.put(M.rails(140, sim.has('airport') && RAIL_CROSS), TRAM_STOP.road, 0); o = this.put(M.tramStation(), TRAM_STOP.x + 0.7, TRAM_STOP.z);
+      this.railMesh = this.put(M.rails(140, sim.has('airport') && RAIL_CROSS), TRAM_STOP.road, 0); this.seaBridge(TRAM_STOP.road, 3.4); o = this.put(M.tramStation(), TRAM_STOP.x + 0.7, TRAM_STOP.z);
       this.tramMesh = this.put(M.tram(), TRAM_STOP.road, -45); this.addEta('tram', TRAM_STOP.x + 0.7, 3.9, TRAM_STOP.z);
     }
     else if (id === 'yard') {
@@ -417,6 +420,19 @@ export class View {
       const p = M.orderPin(); p.position.set(h.x, roofY(h), h.z); p.visible = false; grp.add(p); this.homePins.push(p);
     });
     this.world.add(grp);
+  }
+  seaBridge(cx, w) { if (this.theme.sea) this.put(M.seaBridge(w), cx, 0); } // Bãi biển: đường bắc qua biển thành cầu
+  // Bãi ô tô: vẽ lại khi nâng cấp mở thêm hàng (giữ xe đang chạy)
+  buildCars() {
+    const sim = this.sim; if (!sim.cars) return;
+    if (this.carMesh) this.world.remove(this.carMesh);
+    this.carMesh = M.carpark(CARPARK.xs, CAR_ROWS.slice(0, 1 + sim.lv('carLot'))); this.world.add(this.carMesh);
+    this.carSlots ||= [];
+    for (const q of sim.cars.slots) if (!this.carSlots.some((v) => v.q === q)) this.carSlots.push({ q, g: null, key: null });
+  }
+  buildBridge() {
+    if (this.bridgeMesh) this.world.remove(this.bridgeMesh);
+    this.bridgeMesh = M.footBridge(this.sim.br, BUS_LANE); this.world.add(this.bridgeMesh);
   }
   buildLot() {
     const sim = this.sim; if (!sim.lot) return;
@@ -533,6 +549,8 @@ export class View {
     else if (e.type === 'upgrade') {
       if (e.id === 'paint') this.paintWalls();
       else if (e.id === 'lot') this.buildLot();
+      else if (e.id === 'carLot') this.buildCars();
+      else if (e.id === 'bridgeW') this.buildBridge();
       else if (['lamp', 'plants', 'music', 'sign', 'flowers', 'lights', 'flyer', 'neon'].includes(e.id)) this.buildDecor();
     } else if (e.type === 'crop') { const f = this.sim.fields.find((q) => q.id === e.id); if (f) this.pops.push({ o: this.drawField(f), t: 0 }); }
     else if (e.type === 'crate') this.floatText('-' + e.v, 40, PALLET.x, 2.2, PALLET.z);
@@ -653,7 +671,7 @@ export class View {
     // Máy móc
     if (sim.mixer.on) this.hook.rotation.y += dt * 9;
     if (this.hook2 && sim.mixer2 && sim.mixer2.on) this.hook2.rotation.y += dt * 9;
-    for (const [m, r] of [[this.busMesh, sim.bus], [this.tramMesh, sim.tram], [this.planeMesh, sim.plane]]) if (m && r) { m.position.z = r.z; m.visible = r.state !== 'away'; }
+    for (const [m, r] of [[this.busMesh, sim.bus], [this.tramMesh, sim.tram], [this.planeMesh, sim.plane], [this.ferryMesh, sim.ferry]]) if (m && r) { m.position.z = r.z; m.visible = r.state !== 'away'; if (m === this.ferryMesh) { m.rotation.y = r.state === 'go' ? Math.PI : 0; m.position.y = Math.sin(sim.time * 1.6) * 0.06; } }
     if (this.planeMesh && sim.plane) { // máy bay: hạ độ cao khi tới gần, cất cánh khi đi
       const r = sim.plane; const d = r.state === 'come' ? AIRPORT.z - 14 - r.z : r.state === 'go' ? r.z - AIRPORT.z - 14 : 0;
       this.planeMesh.position.y = Math.max(0, d) * 0.35; this.planeMesh.rotation.x = r.state === 'come' && d > 0 ? 0.08 : r.state === 'go' && d > 0 ? -0.12 : 0;
@@ -792,7 +810,8 @@ export class View {
     const sim = this.sim;
     if (this.truckMesh && sim.truck) {
       const T = sim.truck; this.truckMesh.visible = T.state !== 'away';
-      if (sim.map === 2) { const k = (T.z - TRUCK.fromZ) / (TRUCK.stopZ - TRUCK.fromZ); this.truckMesh.position.set(6.6 + (1 - k) * 50, 0.05, -26); this.truckMesh.rotation.y = T.state === 'go' ? Math.PI : 0; }
+      // Bãi biển: tàu tới và đi đều ở phía tây (x < 6,6), không chạy ngang qua đường lớn / đường ray bắc qua biển ở phía đông
+      if (sim.map === 2) { const k = (T.z - TRUCK.fromZ) / (TRUCK.stopZ - TRUCK.fromZ); this.truckMesh.position.set(6.6 - Math.abs(1 - k) * 50, 0.05, -26); this.truckMesh.rotation.y = k < 1 ? Math.PI : 0; }
       else { this.truckMesh.position.set(T.x ?? TRUCK.x, this.truckMesh.position.y, T.z); this.truckMesh.rotation.y = Math.atan2(T.hx ?? 0, T.hz ?? 1) + Math.PI; }
     }
     for (const c of this.cows) { const u = c.userData; const k = t * 0.25 + u.ph; const a = u.s || 1; c.position.x = u.x + Math.sin(k) * 0.8 * a; c.position.z = u.z + Math.sin(k * 0.7) * 0.6 * a; c.rotation.y = Math.atan2(-Math.cos(k * 0.7) * 0.42, Math.cos(k) * 0.8); }

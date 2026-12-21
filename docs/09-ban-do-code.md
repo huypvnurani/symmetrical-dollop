@@ -25,7 +25,7 @@
 |---|---|
 | `PADS` | Ô mở khoá trên sàn: `id`, `lv` (cấp tiệm cần), `cost`, `at` (toạ độ ô), `need` / `needAny`, `maps` / `noMaps`. Ô cấp 7–10 ở cuối mảng; tác dụng kéo khách ở getter `padAttract`, phòng VIP ở `vipMult`. Hình: `M.counterEnd/billboard/vipLounge/pushcart`, linh vật to `view.bigMascot` |
 | `UPGRADES`, `TABS` | Nâng cấp theo cấp, chia tab |
-| `CARPARK`, `SQUADS` | Bãi đỗ ô tô (làn, đường nội bộ, 4 chỗ x, chỗ 0 ưu tiên) và xe ưu tiên; `updateCars`, `this.cars.slots` (state free/in/park/out). Xe chạy theo `carPath`/`carPos` trong sim: tới từ phía nam theo làn bắc (`LANE_N`), rẽ phải vào nửa nam đường nội bộ; về theo nửa bắc, rẽ trái sang làn nam (`LANE_S`). Xe nằm trong `vehicles()` nên nhường nhau với xe buýt, xe tải, xe máy; đường nội bộ có xe thì xe đỗ chờ (`aisleBusy`) |
+| `CARPARK`, `CAR_ROWS`, `SQUADS` | Bãi đỗ ô tô (làn, đường nội bộ, 4 chỗ x, chỗ 0 ưu tiên; `CAR_ROWS` = các hàng z + đường nội bộ a của hàng, `fitCars` mở hàng theo nâng cấp `carLot`, view `buildCars`) và xe ưu tiên; `updateCars`, `this.cars.slots` (state free/in/park/out). Xe chạy theo `carPath`/`carPos` trong sim: tới từ phía nam theo làn bắc (`LANE_N`), rẽ phải vào nửa nam đường nội bộ; về theo nửa bắc, rẽ trái sang làn nam (`LANE_S`). Xe nằm trong `vehicles()` nên nhường nhau với xe buýt, xe tải, xe máy; đường nội bộ có xe thì xe đỗ chờ (`aisleBusy`) |
 | `DECOR` | Đồ trang trí (id chỉ thêm vào cuối). Lưu `decor` (mảng id) + `floorStyle`; `decorVui` cộng vào `moodBase` và `tipMult`; `decorCost`, `buyDecor`, `setFloor`, event `decor`. Hình: `M.painting/tablecloth/fishTank/piano/fountain`, `M.FLOOR_STYLES`, `view.layFloor()` |
 | `STAFF_ROLE`, `STAFF_MAX`, `staffName` | Nhân viên có tên (theo id ô thuê, không trùng) và cấp. Agent có `pad` = id ô; cấp lưu trong `up['n.<id ô>']`; `staffLv`, `staffBoost`, `staffCost`, `buyStaff`, `crew`. Bảng tên trên đầu: `tagTex` trong view.js |
 | `DISHES`, `SIDE_Z`, `SIDE_TURN` | Máy món phụ (kể cả món riêng của từng bản đồ; `need` = ô cần có, món cấp 7+ cần `yard`). `SIDE_Z` = các chỗ đặt máy trong cột trái; món riêng thế chỗ theo `z` gốc (`dishShown` so `s.dish.z`) |
@@ -43,7 +43,9 @@
 | `KZ`, `WZ`, `XL_AFTER`, `sim.kz` | Mở rộng bếp (ô `kitchenXL`): `sim.kz` = KZ (−2,5) khi có ô, mọi toạ độ z của hàng máy phía sau (máy nhào, bàn topping, lò, tủ đệm, quầy giao, băng chuyền 1–2) cộng thêm `kz`; tường sau / sàn / bảng tên lùi `view.wz` = WZ (−3). Bản cũ đã có ô trong `XL_AFTER` thì tự được mở rộng. Mua giữa chừng: `build('kitchenXL')` dời trạm, view gọi `setSim` dựng lại. Máy phô mai, kho lạnh, xe tải, pallet đặt sau tường mới |
 | `WALK`, `SIDEWALKS` | Vùng đi được (cột thứ 5 là id ô cần có thì vùng đó mới đi được), vỉa hè |
 | `BUS_STOP`, `BUS_LANE`, `TRAM_STOP`, `RAIL_CROSS`, `AIRPORT`, `TRUCK` | Toạ độ trạm, làn xe |
-| `BRIDGE`, `bridgeY`, `onBridge` | Cầu qua đường (ô `bridge`): qua 2 làn chỉ ở dải z −0,6…1,2, người trên cầu được nâng lên (`bridgeY`), xe không dừng chờ người trên cầu |
+| `FERRY`, `RIDES.ferry` | Bến tàu du lịch (ô `ferry`): tàu chạy dọc x 23,6 tới z −21,6 rồi quay ra (`back`); mặt nước phía bắc z < −18,4 (biển ở Bãi biển, hồ ở bản đồ khác); `M.ferry/pier`, view `ferryMesh` |
+| `M.seaBridge`, `view.seaBridge` | Bãi biển: làn xe buýt, đường ray, đường băng bắc qua biển vẽ thành cầu (dầm, thành cầu, lan can, trụ) |
+| `BRIDGE`, `br`, `bridgeY`, `onBridge` | Cầu qua đường (ô `bridge`; `br` = BRIDGE rộng thêm theo nâng cấp `bridgeW`, view `buildBridge`): qua 2 làn chỉ ở dải z −0,6…1,2, người trên cầu được nâng lên (`bridgeY`), xe không dừng chờ người trên cầu |
 
 ## Các hàm chính của `Sim`
 
