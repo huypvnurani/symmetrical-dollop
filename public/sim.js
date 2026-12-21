@@ -227,6 +227,9 @@ export const CARPARK = { lane: 18.3, aisle: 14.8, z: 12.2, xs: [20.2, 21.7, 23.1
 export const CAR_ROWS = [{ z: 12.2, a: 14.8 }, { z: 17.4, a: 14.8 }, { z: 9.6, a: 7 }, { z: 4.4, a: 7 }];
 // Xe ưu tiên ghé mua pizza mang đi: người mặc đồng phục, trả thêm, phục vụ nhanh thì tiệm được tiếng tốt
 export const SQUADS = { police: { name: 'Cảnh sát', n: 2, pay: 1.5 }, fire: { name: 'Lính cứu hỏa', n: 3, pay: 1.4 }, medic: { name: 'Đội cấp cứu', n: 2, pay: 1.5 } };
+// Cầu đi bộ bắc qua sông phía bắc (bản đồ không có biển): x0/x1 chân bậc thang, l0/l1 mặt cầu (tàu du lịch chạy bên dưới), h cao mặt cầu
+export const RIVER_BRIDGE = { x0: 19.4, x1: 29, z0: -28.8, z1: -27.2, h: 2.4, l0: 21.4, l1: 26.6 };
+export const RIVER = { x0: 20.3, x1: 28.9 }; // lòng sông (khớp mặt nước vẽ trong view.js)
 export const FERRY = { x: 22.4, z: -21.6, road: 23.6, shore: -18.4 }; // bến tàu du lịch phía bắc (mặt nước z < shore ở mọi bản đồ), tàu chạy dọc trục z ở x = road
 export const TRAM_STOP = { x: 28.6, z: -3, road: 31 };  // ga tàu điện, đường ray dọc trục z ở x = 31
 export const RAIL_CROSS = { z0: 5.6, z1: 7.6 };          // vạch qua đường ray (tàu dừng ở ga không che vạch)
@@ -790,10 +793,32 @@ export class Sim {
     this.points -= c; this.meta[id] = this.metaLv(id) + 1; this.emit('upgrade', { id: 'meta' });
     return true;
   }
+  // Người chơi đi tự do khắp bản đồ (khách, nhân viên vẫn đi theo WALK):
+  // trong tiệm chỉ đi trên sàn + qua cửa; đường lớn theo luật vạch / cầu; ray tàu chỉ qua ở vạch; không xuống nước, sông chỉ qua bằng cầu
+  roam(x, z) {
+    if (x < -30 || x > 45 || z < -34 || z > 36) return false;
+    const R = RIVER_BRIDGE;
+    if (this.map !== 2 && x >= R.x0 && x <= R.x1 && z >= R.z0 && z <= R.z1) return true; // trên cầu qua sông
+    if (z < FERRY.shore + 0.25 && (this.map === 2 || (x > RIVER.x0 - 0.2 && x < RIVER.x1 + 0.2))) return this.onPier(x, z); // mặt nước
+    const back = this.has('kitchenXL') ? -12 : -9; const front = this.has('yard2') ? FLOOR.yardZ2 : this.has('yard') ? FLOOR.yardZ1 : FLOOR.z1;
+    if (x > -10.35 && x < 12.25 && z > back - 0.35 && z < front + 0.35) return this.walkable(x, z); // khối tiệm: tường, hàng rào sân
+    if (x > BUS_LANE.x0 && x < BUS_LANE.x1) return this.roadOk(x, z);
+    if (this.has('tram') && Math.abs(x - TRAM_STOP.road) < 1.6) return this.has('airport') && z >= RAIL_CROSS.z0 && z <= RAIL_CROSS.z1; // ray tàu điện
+    return true;
+  }
+  onPier(x, z) { // mặt bến tàu du lịch theo cấp 'port' (khớp M.pier)
+    if (!this.has('ferry')) return false;
+    const [a, b, len] = [[21.45, 22.55, 4.1], [20.5, 22.5, 5.0], [20.1, 22.5, 6.0]][this.lv('port')];
+    return x >= a && x <= b && z >= FERRY.shore - len;
+  }
+  roadOk(x, z) {
+    if (this.bus && (z < BUS_LANE.cross0 || z > BUS_LANE.cross1)) return false; // làn xe buýt, chỉ qua ở vạch
+    if (this.has('bridge') && (z < this.br.z0 || z > this.br.z1)) return false; // có cầu thì qua đường bằng cầu
+    return true;
+  }
   walkable(x, z) {
     const z1 = (this.has('yard2') ? FLOOR.yardZ2 : this.has('yard') ? FLOOR.yardZ1 : FLOOR.z1) - 0.3;
-    if (this.bus && x > BUS_LANE.x0 && x < BUS_LANE.x1 && (z < BUS_LANE.cross0 || z > BUS_LANE.cross1)) return false; // làn xe buýt, chỉ qua ở vạch
-    if (this.has('bridge') && x > BUS_LANE.x0 && x < BUS_LANE.x1 && (z < this.br.z0 || z > this.br.z1)) return false; // có cầu thì qua đường bằng cầu
+    if (x > BUS_LANE.x0 && x < BUS_LANE.x1 && !this.roadOk(x, z)) return false;
     return WALK.some(([a, b, c, d, need]) => (!need || this.has(need)) && x >= a && x <= b && z >= c && z <= (d ?? z1));
   }
 
@@ -1125,6 +1150,8 @@ export class Sim {
   // Cầu đi bộ: nâng cấp 'bridgeW' mỗi cấp rộng thêm 0,75 m (0,15 m phía bắc vì sát quầy thu tiền giữ xe z −1,2; 0,6 m phía nam) → 1,8 m lên 3,3 m
   get br() { const l = this.lv('bridgeW'); return l ? { ...BRIDGE, z0: BRIDGE.z0 - 0.15 * l, z1: BRIDGE.z1 + 0.6 * l } : BRIDGE; }
   bridgeY(x, z) {
+    const R = RIVER_BRIDGE; // cầu qua sông
+    if (this.map !== 2 && x >= R.x0 && x <= R.x1 && z >= R.z0 && z <= R.z1) return R.h * Math.min(1, (x - R.x0) / (R.l0 - R.x0), (R.x1 - x) / (R.x1 - R.l1));
     const B = this.br; if (!this.has('bridge') || z < B.z0 || z > B.z1 || x < B.x0 || x > B.x1) return 0;
     return BRIDGE.h * Math.min(1, (x - BRIDGE.x0) / (BUS_LANE.x0 - BRIDGE.x0), (BRIDGE.x1 - x) / (BRIDGE.x1 - BUS_LANE.x1));
   }
@@ -1133,6 +1160,8 @@ export class Sim {
     const g = this.grid = { x0: -26, z0: -16.5, w: 136, h: 98 }; // x -26..42 (tới sân bay), z -16.5..32.5 (lối sau bếp đã lùi tới phố dân cư đã dời xa)
     g.block = new Uint8Array(g.w * g.h); g.slow = new Uint8Array(g.w * g.h);
     this.solid = this.boxes();
+    // Người chơi đi khắp bản đồ nên va thêm nhà dân / chung cư
+    this.pSolid = [...this.solid, ...HOUSES.filter((h) => h.d <= this.districts).map((h) => (h.d === 3 ? [h.x, h.z, 3, 2.4] : [h.x, h.z, 2.4, 2]))];
     for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) {
       const x = g.x0 + i * 0.5; const z = g.z0 + j * 0.5;
       let no = !this.walkable(x, z);
@@ -1337,22 +1366,22 @@ export class Sim {
     if (p.moving) {
       const k = Math.min(1, m) / m * this.speedOf(p) * dt;
       const nx = p.x + input.x * k; const nz = p.z + input.z * k;
-      if (this.walkable(nx, p.z)) p.x = nx;
-      if (this.walkable(p.x, nz)) p.z = nz;
+      if (this.roam(nx, p.z)) p.x = nx;
+      if (this.roam(p.x, nz)) p.z = nz;
       p.dir = Math.atan2(input.x, input.z); p.still = 0;
     } else p.still += dt;
     // Va chạm: đẩy ra khỏi đồ vật
-    for (const [bx, bz, w, d] of this.solid) {
+    for (const [bx, bz, w, d] of this.pSolid) {
       const ox = w / 2 + 0.32 - Math.abs(p.x - bx); const oz = d / 2 + 0.32 - Math.abs(p.z - bz);
       if (ox > 0 && oz > 0) {
         // Đẩy ra theo hướng gần nhất; hướng đó là tường thì đẩy theo hướng còn lại (vd. vừa mở ô sát tường mà đang đứng trên ô)
         const nx = p.x + (p.x < bx ? -ox : ox); const nz = p.z + (p.z < bz ? -oz : oz);
-        if ((ox < oz && this.walkable(nx, p.z)) || !this.walkable(p.x, nz)) p.x = nx; else p.z = nz;
+        if ((ox < oz && this.roam(nx, p.z)) || !this.roam(p.x, nz)) p.x = nx; else p.z = nz;
       }
     }
-    if (!this.walkable(p.x, p.z)) { p.x = ox0; p.z = oz0; }
+    if (!this.roam(p.x, p.z)) { p.x = ox0; p.z = oz0; }
     // Vẫn nằm trong đồ vật (vừa mở ô ngay chỗ đang đứng, kẹt giữa đồ và tường) → ra ô trống gần nhất
-    if (this.solid.some(([bx, bz, w, d]) => Math.abs(p.x - bx) < w / 2 + 0.05 && Math.abs(p.z - bz) < d / 2 + 0.05)) {
+    if (this.pSolid.some(([bx, bz, w, d]) => Math.abs(p.x - bx) < w / 2 + 0.05 && Math.abs(p.z - bz) < d / 2 + 0.05)) {
       const g = this.grid; const k = this.cell(p.x, p.z);
       if (!g.block[k]) { p.x = g.x0 + (k % g.w) / 2; p.z = g.z0 + Math.floor(k / g.w) / 2; }
     }

@@ -4,7 +4,7 @@ import * as M from './models.js';
 
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
 import { staffName } from './sim.js';
-import { CARPARK, CAR_ROWS, FERRY, WZ } from './sim.js';
+import { CARPARK, CAR_ROWS, FERRY, WZ, RIVER_BRIDGE } from './sim.js';
 import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, EAST_WALK, BRIDGE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
@@ -121,7 +121,7 @@ export class View {
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: T.grass }));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.14; ground.receiveShadow = true; w.add(ground);
     // Hồ / sông phía bắc cho tàu du lịch ở các bản đồ không có biển (không cắt qua đường ray x 31)
-    if (!T.sea) { const lake = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 60), new THREE.MeshLambertMaterial({ color: T.snow ? 0x9fd3e6 : T.dusk ? 0x3f6f8f : 0x5cc4e0 })); lake.rotation.x = -Math.PI / 2; lake.position.set(24.6, -0.12, -48.4); w.add(lake); w.add(new M.Build().box(9, 0.1, 0.5, 0xb9a98a, 24.6, -0.15, -18.3).mesh(false)); }
+    if (!T.sea) { const lake = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 60), new THREE.MeshLambertMaterial({ color: T.snow ? 0x9fd3e6 : T.dusk ? 0x3f6f8f : 0x5cc4e0 })); lake.rotation.x = -Math.PI / 2; lake.position.set(24.6, -0.12, -48.4); w.add(lake); w.add(M.footBridge(RIVER_BRIDGE, { x0: RIVER_BRIDGE.l0, x1: RIVER_BRIDGE.l1 })); /* cầu đi bộ qua sông, tàu du lịch chạy bên dưới */ w.add(new M.Build().box(9, 0.1, 0.5, 0xb9a98a, 24.6, -0.15, -18.3).mesh(false)); }
     if (T.sea) { const sea = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), new THREE.MeshLambertMaterial({ color: 0x5cc4e0 })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.12, -48); w.add(sea); }
     const path = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 200), new THREE.MeshLambertMaterial({ color: T.path })); // vỉa hè đường lớn x 11,9–15,1 (sát tường tiệm) + nền đường
     path.rotation.x = -Math.PI / 2; path.position.set(15.6, -0.13, 0); path.receiveShadow = true; w.add(path);

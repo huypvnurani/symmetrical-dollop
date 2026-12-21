@@ -15,7 +15,7 @@ Tài liệu game ở `docs/` (bắt đầu từ `docs/README.md`; bản đồ co
 - Cấp tiệm lưu ở `shopLv` (bản cũ chưa có thì tính theo số ô, không hạ cấp); lên cấp cần đủ `SHOP_REQ` (số ô + sao + mục tiêu phụ).
   Bản lưu trên mây giới hạn 4000 ký tự (`firestore.rules`), simtest kiểm tra < 3500.
 - Bản lưu cũ phải nạp được: chỉ thêm trường/ô/nâng cấp mới, không đổi hay xoá id đã có trong `PADS`, `UPGRADES`, `DISHES`.
-- Bản đồ: trái tiệm là nông trại (ruộng, cối xay → ống bột vào máy nhào), phải là đường, giao hàng, bãi giữ xe. Vùng đi được ở `WALK` trong `sim.js`.
+- Bản đồ: trái tiệm là nông trại (ruộng, cối xay → ống bột vào máy nhào), phải là đường, giao hàng, bãi giữ xe. Vùng đi được của khách và nhân viên ở `WALK` trong `sim.js`; người chơi đi tự do theo `roam()` (không xuyên tường/nhà, luật qua đường + cầu, không xuống nước, sông qua bằng `RIVER_BRIDGE`).
 - Nguyên liệu: 4 ruộng dùng chung (`FIELD_Z`, đổi cây ở biển báo đầu ruộng: lúa / cà chua / cỏ), máy ép sốt (`sauceM`), chuồng bò → phô mai,
   kho lạnh + xe tải (đường đất phía nam nông trại) → đồ lạnh, tất cả chở về Tủ đệm (`rack`) cạnh bàn topping. Chưa có nguồn thì nguyên liệu mua sẵn, không giới hạn.
   Khách gọi nhiều loại bánh (`SKUS`, `pickSkus`/`sellSkus`); hết nguyên liệu thì loại đó "hết hàng". `this.press` là bộ đếm "lên báo", không phải máy ép.
