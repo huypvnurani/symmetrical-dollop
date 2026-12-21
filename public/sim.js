@@ -24,7 +24,7 @@ const WALK = [
   [-9.6, 11.6, -8.6, null], // trong tiệm
   [-9.6, 11.6, -11.6, -8.6, 'kitchenXL'], // phần bếp mở rộng (tường sau lùi 3 m)
   [11.4, 13.2, 1.1, 3.9],   // cửa chính bên phải
-  [13, 25.6, -8.6, 13.6],   // đường + bãi giữ xe
+  [12.3, 25.6, -8.6, 13.6], // vỉa hè đường lớn (rộng, sát tường tiệm) + đường + bãi giữ xe
   [19.4, 25.6, -19, -8.6],  // bãi xe máy mở rộng lên phía bắc + lối ra bến tàu du lịch
   [19.4, 25.6, 13.6, 19, 'carpark'],    // bãi ô tô: đường nội bộ + hàng phía nam
   [25.6, 29.4, -6.6, 7.6],   // lối ra ga tàu điện
@@ -36,8 +36,8 @@ const WALK = [
   [-12, -10.4, -12.6, -8.4, 'barn'], // nối nông trại với lối sau bếp
   [3, 12.9, -15.6, -12.4, 'cold'],  // sân sau tiệm: kho lạnh + pallet xe tải
   [12.2, 13.4, -12.6, -8.4],        // lối từ lề phải ra sân sau
-  [13, 15.1, 13.6, 24.3, 'busstop'], // vỉa hè xuống trạm xe buýt
-  [13, 15.1, 13.6, 25.1, 'homes1'], // vỉa hè dọc đường lớn xuống khu dân cư
+  [12.3, 15.1, 13.6, 24.3, 'busstop'], // vỉa hè xuống trạm xe buýt
+  [12.3, 15.1, 13.6, 25.1, 'homes1'], // vỉa hè dọc đường lớn xuống khu dân cư
   [2.4, 15.1, 25.1, 30.9, 'homes1'], // phố dân cư (dãy nhà 1), vỉa hè 2 bên rộng 1,6 m
   [-14, 2.4, 25.1, 30.9, 'homes2'],  // phố dân cư (dãy nhà 2)
 ];
@@ -433,7 +433,7 @@ export const UPGRADES = [
   { id: 'lot', tab: 'outside', name: 'Bãi đỗ', need: 'parking', max: 3, base: 800, k: 2.5, show: (l) => `${6 + 6 * l} chỗ` },
   { id: 'carLot', tab: 'outside', name: 'Mở rộng bãi ô tô', need: 'carpark', max: 3, base: 2500, k: 2.2, show: (l) => `${4 + 4 * l} chỗ` },
   { id: 'port', tab: 'outside', name: 'Nâng cấp cảng tàu', need: 'ferry', max: 2, base: 6000, k: 2.5, show: (l) => (l ? ['', 'Bến lớn', 'Cảng du lịch'][l] + ` · +${3 * l} khách/chuyến` : 'Bến gỗ') },
-  { id: 'bridgeW', tab: 'outside', name: 'Mở rộng cầu đi bộ', need: 'bridge', max: 2, base: 2400, k: 2.4, show: (l) => `+${10 + 6 * l}% khách` },
+  { id: 'bridgeW', tab: 'outside', name: 'Mở rộng cầu đi bộ', need: 'bridge', max: 2, base: 2400, k: 2.4, show: (l) => `cầu rộng ${(1.8 + 0.75 * l).toFixed(1).replace('.', ',')} m · +${10 + 6 * l}% khách` },
   { id: 'stopAd', tab: 'outside', name: 'Quảng cáo ở trạm', need: 'busstop', max: 5, max0: 4, base: 900, k: 2.2, show: (l) => (l ? `mức ${l}, khách xuống xe dễ ghé hơn` : '—') },
 ];
 const UP = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
@@ -1120,8 +1120,8 @@ export class Sim {
 
   // ---------- tìm đường: A* trên lưới 0.5m ----------
   // Độ cao người đang đi trên cầu qua đường (0 = dưới đất): bậc thang 2 đầu, mặt cầu bắc ngang đường
-  // Cầu đi bộ: nâng cấp 'bridgeW' mỗi cấp rộng thêm 0,15 m mỗi bên (giữa cửa tiệm z 1,7 và quầy thu tiền giữ xe z −1,2)
-  get br() { const w = 0.15 * this.lv('bridgeW'); return w ? { ...BRIDGE, z0: BRIDGE.z0 - w, z1: BRIDGE.z1 + w } : BRIDGE; }
+  // Cầu đi bộ: nâng cấp 'bridgeW' mỗi cấp rộng thêm 0,75 m (0,15 m phía bắc vì sát quầy thu tiền giữ xe z −1,2; 0,6 m phía nam) → 1,8 m lên 3,3 m
+  get br() { const l = this.lv('bridgeW'); return l ? { ...BRIDGE, z0: BRIDGE.z0 - 0.15 * l, z1: BRIDGE.z1 + 0.6 * l } : BRIDGE; }
   bridgeY(x, z) {
     const B = this.br; if (!this.has('bridge') || z < B.z0 || z > B.z1 || x < B.x0 || x > B.x1) return 0;
     return BRIDGE.h * Math.min(1, (x - BRIDGE.x0) / (BUS_LANE.x0 - BRIDGE.x0), (BRIDGE.x1 - x) / (BRIDGE.x1 - BUS_LANE.x1));

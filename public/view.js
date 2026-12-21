@@ -123,8 +123,13 @@ export class View {
     // Hồ / sông phía bắc cho tàu du lịch ở các bản đồ không có biển (không cắt qua đường ray x 31)
     if (!T.sea) { const lake = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 60), new THREE.MeshLambertMaterial({ color: T.snow ? 0x9fd3e6 : T.dusk ? 0x3f6f8f : 0x5cc4e0 })); lake.rotation.x = -Math.PI / 2; lake.position.set(24.6, -0.12, -48.4); w.add(lake); w.add(new M.Build().box(9, 0.1, 0.5, 0xb9a98a, 24.6, -0.15, -18.3).mesh(false)); }
     if (T.sea) { const sea = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), new THREE.MeshLambertMaterial({ color: 0x5cc4e0 })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.12, -48); w.add(sea); }
-    const path = new THREE.Mesh(new THREE.PlaneGeometry(6, 200), new THREE.MeshLambertMaterial({ color: T.path }));
-    path.rotation.x = -Math.PI / 2; path.position.set(16, -0.13, 0); path.receiveShadow = true; w.add(path);
+    const path = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 200), new THREE.MeshLambertMaterial({ color: T.path })); // vỉa hè đường lớn x 11,9–15,1 (sát tường tiệm) + nền đường
+    path.rotation.x = -Math.PI / 2; path.position.set(15.6, -0.13, 0); path.receiveShadow = true; w.add(path);
+    { const sb = new M.Build(); const seam = T.dusk ? 0x333b45 : 0xbfb29a; // ron gạch + bó vỉa dọc mép đường
+      sb.box(0.12, 0.1, 200, T.dusk ? 0x56606b : 0xb8ae9c, 15.05, -0.12, 0, 0, 0.01);
+      for (const x of [12.95, 14]) sb.box(0.04, 0.02, 200, seam, x, -0.115, 0, 0, 0.005);
+      for (let z = -99.5; z < 100; z += 1.05) sb.box(3.1, 0.02, 0.04, seam, 13.5, -0.115, z, 0, 0.005);
+      w.add(sb.mesh(false)); }
     w.add(new M.Build().box(2, 0.12, 4, T.path, 13, -0.14, 2.4).mesh(false));
     w.add(new M.Build().box(1.2, 0.1, 1.6, T.path, -10.6, -0.13, -1.4).mesh(false)); // bậc cửa sau
     this.floorMesh = null; this.layFloor();
