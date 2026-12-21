@@ -118,7 +118,7 @@ const FX_OF = {
   mixer: ['fast'], prepSpd: ['fast'], beltSpd: ['fast'], oven: ['fast'], farmSpd: ['fast'], sideAuto: ['fast'], machine: ['fast'], speed: ['fast'], scooter: ['fast'],
   price: ['price'], side: ['price'], cap: ['carry'], staff: ['carry', 'fast'],
   paint: ['mood'], lamp: ['mood'], plants: ['mood'], music: ['mood'], decor: ['mood', 'tip'], crew: ['fast', 'carry'],
-  sign: ['guest'], flowers: ['guest'], lights: ['guest'], flyer: ['guest'], neon: ['guest', 'tip'], lot: ['guest'], carLot: ['guest'], bridgeW: ['guest'], stopAd: ['guest'],
+  sign: ['guest'], flowers: ['guest'], lights: ['guest'], flyer: ['guest'], neon: ['guest', 'tip'], lot: ['guest'], carLot: ['guest'], port: ['guest'], bridgeW: ['guest'], stopAd: ['guest'],
 };
 const fxChips = (id) => (FX_OF[id] || []).map((k) => `<span class="ml-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold align-middle" style="color:${FX[k][1]};background:${FX[k][2]}">${FX[k][0]}</span>`).join('');
 // Tô màu số liệu: phần thứ i (tách bởi dấu phẩy) lấy màu loại thứ i

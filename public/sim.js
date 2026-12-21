@@ -431,6 +431,7 @@ export const UPGRADES = [
   { id: 'neon', tab: 'outside', name: 'Đèn neon', max: 4, max0: 3, base: 450, k: 2.4, show: (l) => (l ? `khách +${l * 15}%, đêm boa +${l * 10}%` : '—') }, // chỉ ở Phố đêm
   { id: 'lot', tab: 'outside', name: 'Bãi đỗ', need: 'parking', max: 3, base: 800, k: 2.5, show: (l) => `${6 + 6 * l} chỗ` },
   { id: 'carLot', tab: 'outside', name: 'Mở rộng bãi ô tô', need: 'carpark', max: 3, base: 2500, k: 2.2, show: (l) => `${4 + 4 * l} chỗ` },
+  { id: 'port', tab: 'outside', name: 'Nâng cấp cảng tàu', need: 'ferry', max: 2, base: 6000, k: 2.5, show: (l) => (l ? ['', 'Bến lớn', 'Cảng du lịch'][l] + ` · +${3 * l} khách/chuyến` : 'Bến gỗ') },
   { id: 'bridgeW', tab: 'outside', name: 'Mở rộng cầu đi bộ', need: 'bridge', max: 2, base: 2400, k: 2.4, show: (l) => `+${10 + 6 * l}% khách` },
   { id: 'stopAd', tab: 'outside', name: 'Quảng cáo ở trạm', need: 'busstop', max: 5, max0: 4, base: 900, k: 2.2, show: (l) => (l ? `mức ${l}, khách xuống xe dễ ghé hơn` : '—') },
 ];
@@ -1073,7 +1074,7 @@ export class Sim {
     this.money -= c; this.up[id] = this.lv(id) + 1;
     if (id === 'lot' && this.lot) this.fitLot();
     if (id === 'carLot' && this.cars) this.fitCars();
-    if (id === 'bridgeW') this.rebuildGrid();
+    if (id === 'bridgeW' || id === 'port') this.rebuildGrid();
     this.emit('upgrade', { id });
     return true;
   }
@@ -1101,7 +1102,7 @@ export class Sim {
     if (this.has('stall') && this.map === 1) b.push([24.4, 1.5, 2.4, 1.1]); // xe đẩy pizza Phố cổ + người bán
     if (this.has('busstop')) b.push([BUS_STOP.x + 0.4, BUS_STOP.z, 0.9, 2.4]); // mái chờ xe buýt
     if (this.has('tram')) b.push([TRAM_STOP.x + 0.7, TRAM_STOP.z, 1.2, 6]); // sân ga
-    if (this.has('ferry')) b.push([FERRY.x - 2.0, FERRY.shore + 0.9, 1, 0.7]); // chòi bán vé bến tàu
+    if (this.has('ferry')) { const L = this.lv('port'); b.push(L === 2 ? [FERRY.x - 1.8, FERRY.shore + 1.9, 1.8, 3.1] : L === 1 ? [FERRY.x - 2.3, FERRY.shore + 0.6, 0.9, 0.6] : [FERRY.x - 2.0, FERRY.shore + 0.9, 1, 0.7]); } // chòi vé / quầy vé / nhà ga cảng
     if (this.has('airport')) b.push([AIRPORT.x + 3.4, AIRPORT.z, 3.6, 7]); // nhà ga sân bay
     b.push([1, -7.7 + this.kz, 22, 1.6]); // dải sau bếp (băng chuyền 2 chạy ở đây)
     return b;
@@ -1645,7 +1646,7 @@ export class Sim {
       b.z = Math.min(S.z, b.z + ease(S.z - b.z));
       if (b.z >= S.z - 0.01) {
         b.state = 'stop'; b.t = 2.5; b.dropT = 0.4;
-        b.drop = r.drop[0] + Math.floor(Math.random() * (r.drop[1] - r.drop[0] + 1));
+        b.drop = r.drop[0] + Math.floor(Math.random() * (r.drop[1] - r.drop[0] + 1)) + (b.kind === 'ferry' ? 3 * this.lv('port') : 0); // cảng lớn: tàu chở đông hơn
         b.luck = 0.6 + Math.random() * 0.8; // chuyến này đông khách ghé hay vắng: dao động, không cố định
         this.rideMood = { ...this.rideMoodNow(), at: this.time };
         this.emit(b.kind, {});
@@ -1655,7 +1656,7 @@ export class Sim {
         b.dropT = 0.3; b.drop--;
         const [x, z] = r.at();
         const want = Math.random() < this.rideChance(b) * (0.8 + Math.random() * 0.4) && this.queue.length < QUEUE_MAX + 1; // bếp làm có hạn: hàng dài hơn không bán thêm được, chỉ thêm người đứng chờ
-        if (want) { const c = this.addCustomer(x, z); if (!c.vip && this.tut >= 7 && Math.random() < (r.vip - 0.06) * this.vipMult * (this.weekIs('vip') ? 1.5 : 1) * (this.fork(8) === 'A' ? 2 : 1)) { c.vip = true; c.want += 2; this.emit('vip', { who: c }); } }
+        if (want) { const c = this.addCustomer(x, z); if (!c.vip && this.tut >= 7 && Math.random() < (r.vip - 0.06 + (b.kind === 'ferry' ? 0.03 * this.lv('port') : 0)) * this.vipMult * (this.weekIs('vip') ? 1.5 : 1) * (this.fork(8) === 'A' ? 2 : 1)) { c.vip = true; c.want += 2; this.emit('vip', { who: c }); } }
         else { // đi thẳng, không ghé tiệm
           const c = this.agent('customer', x, z); c.state = 'leave'; c.passer = true; c.mood = 60;
           c.exit = r.out[Math.floor(Math.random() * r.out.length)]; this.customers.push(c);
@@ -1664,7 +1665,7 @@ export class Sim {
       if (!b.drop && (b.t -= dt) <= 0) b.state = 'go';
     } else if (b.state === 'go') {
       if (r.back) b.z -= r.speed * dt * Math.min(1, (S.z - b.z) / 6 + 0.25); else b.z += ease(b.z - S.z); // tàu quay ra hướng cũ
-      if (b.z > 50 || b.z < -46) { b.state = 'away'; b.t = r.wait[0] + Math.random() * (r.wait[1] - r.wait[0]); }
+      if (b.z > 50 || b.z < -46) { b.state = 'away'; b.t = (r.wait[0] + Math.random() * (r.wait[1] - r.wait[0])) * (b.kind === 'ferry' ? 0.85 ** this.lv('port') : 1); } // cảng lớn: tàu ghé dày hơn
     }
   }
   income(v) { this.earned += v; this.earnedHere += v; this.rateAcc += v; }

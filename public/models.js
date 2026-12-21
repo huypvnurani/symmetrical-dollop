@@ -745,12 +745,37 @@ export function ferry() { // tàu du lịch nhỏ: thân trắng sọc xanh, cab
   b.cyl(0.12, 0.14, 0.5, 0xe0533d, 0, 1.25, 1.2);
   return b.mesh();
 }
-export function pier() { // bến tàu: cầu cảng gỗ chìa ra nước, cột neo, chòi bán vé + bảng
-  const b = new Build();
-  b.box(1.3, 0.18, 4.2, C.woodL, -0.4, -0.05, -2.0, 0, 0.03);
-  for (const z of [-0.2, -2, -3.9]) for (const x of [-1.0, 0.2]) b.box(0.16, 0.9, 0.16, C.woodD, x, -0.9, z, 0, 0.03);
-  for (const z of [-1.1, -3.2]) b.cyl(0.09, 0.11, 0.3, C.dark, 0.15, 0.12, z);
-  b.box(1.0, 1.2, 0.7, 0x2f6fb0, -2.0, 0, 0.9, 0, 0.06).box(1.2, 0.12, 0.9, 0xf7f5ef, -2.0, 1.2, 0.9, 0, 0.03).box(0.6, 0.35, 0.05, 0x7fc4e6, -2.0, 0.6, 0.53, 0, 0.02);
+// Bến tàu du lịch theo cấp nâng cấp 'port' (gốc = mép nước, −z ra nước; tàu cập phía +x ở x +1,2):
+// 0 = cầu gỗ + chòi vé, 1 = bến bê tông + mái chờ + đèn + cờ, 2 = cảng du lịch: nhà ga kính, cầu cảng đôi, hải đăng nhỏ
+export function pier(lv = 0) {
+  const b = new Build(); const post = (x, z) => b.box(0.16, 1.0, 0.16, C.woodD, x, -0.95, z, 0, 0.03);
+  if (lv === 0) {
+    b.box(1.3, 0.12, 5.2, C.woodL, -0.4, -0.04, -1.6, 0, 0.03); // cầu gỗ: bắt đầu trên bờ (z +1) chìa ra nước
+    for (let z = 0.6; z > -4.2; z -= 0.45) b.box(1.3, 0.02, 0.04, C.woodD, -0.4, 0.08, z, 0, 0);
+    for (const z of [-0.4, -2.2, -4.0]) for (const x of [-1.0, 0.2]) post(x, z);
+    for (const z of [-1.3, -3.4]) b.cyl(0.09, 0.11, 0.3, C.dark, 0.15, 0.08, z);
+    b.box(1.0, 1.2, 0.7, 0x2f6fb0, -2.0, 0, 0.9, 0, 0.06).box(1.2, 0.12, 0.9, 0xf7f5ef, -2.0, 1.2, 0.9, 0, 0.03).box(0.6, 0.35, 0.05, 0x7fc4e6, -2.0, 0.6, 0.53, 0, 0.02);
+    return b.mesh();
+  }
+  const conc = 0xd8d2c4; const edge = 0xf2c14e;
+  const deckW = lv === 1 ? 2.2 : 2.6; const deckX = 0.2 - deckW / 2; const len = lv === 1 ? 6.2 : 7.4;
+  b.box(deckW, 0.2, len, conc, deckX, -0.12, 1.2 - len / 2, 0, 0.04); // bến bê tông nối liền bờ
+  b.box(0.12, 0.03, len - 1.2, edge, 0.08, 0.08, 0.6 - len / 2, 0, 0.01); // vạch vàng mép bến
+  for (let z = 0.2; z > 1.2 - len; z -= 2) for (const x of [deckX - deckW / 2 + 0.2, 0.0]) b.box(0.3, 1.1, 0.3, 0x9aa3ab, x, -1.2, z, 0, 0.04);
+  for (let z = -0.8; z > 1.4 - len; z -= 1.8) b.cyl(0.1, 0.13, 0.32, C.dark, -0.05, 0.08, z); // cột neo
+  for (let z = 0.4; z > 1.6 - len; z -= 0.8) b.box(0.06, 0.5, 0.06, 0x2f5d9c, deckX - deckW / 2 + 0.08, 0.08, z, 0, 0); // lan can phía tây
+  b.box(0.06, 0.06, len - 1, 0x2f5d9c, deckX - deckW / 2 + 0.08, 0.58, 1.3 - len / 2 - 0.2, 0, 0);
+  for (const z of [-1.6, 1.4 - len]) { b.cyl(0.04, 0.05, 2.0, C.dark, deckX - deckW / 2 + 0.25, 0.08, z, 6); b.ball(0.16, 0xfff6c8, deckX - deckW / 2 + 0.25, 2.1, z, 8); } // đèn bến
+  b.box(0.05, 1.6, 0.05, C.white, -0.6, 0.08, 2.0 - len, 0, 0).box(0.6, 0.38, 0.03, 0xe0533d, -0.9, 1.25, 2.0 - len, 0, 0.01); // cờ cuối bến
+  if (lv === 1) { // mái chờ trên bờ: cột, mái xanh, băng ghế, quầy vé
+    for (const x of [-2.6, -1.2]) for (const z of [0.4, 1.8]) b.box(0.1, 1.7, 0.1, C.steelD, x, 0.02, z, 0, 0);
+    b.box(1.9, 0.12, 2.0, 0x2f6fb0, -1.9, 1.72, 1.1, 0, 0.05).box(1.6, 0.08, 0.4, C.woodL, -1.9, 0.42, 1.6, 0, 0.02).box(0.8, 0.9, 0.5, 0xf7f5ef, -2.3, 0.02, 0.6, 0, 0.05);
+  } else { // nhà ga cảng: tường kính, mái cong xanh, bảng tên, hàng rào chờ + cầu cảng phụ, hải đăng nhỏ
+    b.box(1.7, 1.6, 3.0, 0xf7f5ef, -1.8, 0.02, 1.9, 0, 0.08).box(1.74, 0.9, 2.6, 0x7fc4e6, -1.8, 0.45, 1.9, 0, 0.04);
+    b.box(2.1, 0.22, 3.4, 0x2f6fb0, -1.8, 1.62, 1.9, 0, 0.1).box(0.05, 0.4, 1.6, 0xe0533d, -0.93, 1.1, 1.9, 0, 0.02);
+    b.box(1.0, 0.16, 2.6, conc, 3.0, -0.12, -2.4, 0, 0.04); for (const z of [-1.4, -3.4]) b.box(0.3, 1.1, 0.3, 0x9aa3ab, 3.0, -1.2, z, 0, 0.04); // cầu cảng phụ phía đông
+    b.cyl(0.32, 0.4, 2.6, C.white, 3.0, 0.04, -3.4, 12).cyl(0.34, 0.34, 0.5, 0xe0533d, 3.0, 1.0, -3.4, 12).cyl(0.22, 0.22, 0.4, 0xfff6c8, 3.0, 2.64, -3.4, 10).cyl(0.02, 0.32, 0.3, 0xe0533d, 3.0, 3.04, -3.4, 10);
+  }
   return b.mesh();
 }
 export function tram() { // tàu điện 2 toa chạy dọc trục z

@@ -144,7 +144,7 @@ export class View {
     for (const st of [sim.mixer, sim.prep, sim.counter]) this.zone(st);
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(this.tableKind(sim.tables[0])), sim.tables[0].x, sim.tables[0].z);
-    this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.ferryMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
+    this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.ferryMesh = null; this.pierMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
     this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.blades = null; this.board = null; this.lotMesh = null; this.carSlots = null; this.carMesh = null; this.bridgeMesh = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null; this.bigMascot = null; this.adMesh = null;
     this.decor = new THREE.Group(); w.add(this.decor);
     this.fieldMeshes = {}; this.cows = []; this.fires = []; this.truckMesh = null; this.trays = null; this.trayKey = null; this.rackMesh = null; this.rackKey = null; this.yachtMesh = null; this.lightBase = null; this.nightK = 0;
@@ -288,7 +288,7 @@ export class View {
     else if (id === 'bike3' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.i === -1); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
     else if (id === 'cashier4') o = this.put(M.counterEnd(), 6.75, 0.3);
     else if (id === 'stall' && sim.map === 1) { o = this.put(M.pushcart(), 24.4, 1.4); this.put(M.person('cashier', 0.4), 23.2, 1.4, Math.PI / 4); } // giữa cầu đi bộ và bãi ô tô
-    else if (id === 'ferry') { o = this.put(M.pier(), FERRY.x, FERRY.shore); this.ferryMesh = this.put(M.ferry(), FERRY.road, -45); this.addEta('ferry', FERRY.x - 2.4, 3.4, FERRY.shore + 0.9); }
+    else if (id === 'ferry') { this.buildPier(); o = this.pierMesh; this.ferryMesh = this.put(M.ferry(), FERRY.road, -45); this.addEta('ferry', FERRY.x - 2.4, 3.4, FERRY.shore + 0.9); }
     else if (id === 'billboard') { o = this.put(M.billboard(), 35, -14, Math.PI / 4); /* bên kia đường ray, không che bãi xe / bến tàu */ this.adMesh = o.userData.face; this.adFace(); }
     else if (id === 'vip') {
       o = this.put(M.vipLounge(), -13.2, 11.3);
@@ -430,6 +430,7 @@ export class View {
     this.carSlots ||= [];
     for (const q of sim.cars.slots) if (!this.carSlots.some((v) => v.q === q)) this.carSlots.push({ q, g: null, key: null });
   }
+  buildPier() { if (this.pierMesh) this.world.remove(this.pierMesh); this.pierMesh = this.put(M.pier(this.sim.lv('port')), FERRY.x, FERRY.shore); }
   buildBridge() {
     if (this.bridgeMesh) this.world.remove(this.bridgeMesh);
     this.bridgeMesh = M.footBridge(this.sim.br, BUS_LANE); this.world.add(this.bridgeMesh);
@@ -550,6 +551,7 @@ export class View {
       if (e.id === 'paint') this.paintWalls();
       else if (e.id === 'lot') this.buildLot();
       else if (e.id === 'carLot') this.buildCars();
+      else if (e.id === 'port') this.buildPier();
       else if (e.id === 'bridgeW') this.buildBridge();
       else if (['lamp', 'plants', 'music', 'sign', 'flowers', 'lights', 'flyer', 'neon'].includes(e.id)) this.buildDecor();
     } else if (e.type === 'crop') { const f = this.sim.fields.find((q) => q.id === e.id); if (f) this.pops.push({ o: this.drawField(f), t: 0 }); }

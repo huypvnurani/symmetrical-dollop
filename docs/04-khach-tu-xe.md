@@ -5,7 +5,9 @@
 | Xe buýt (làn riêng 2 làn, dừng nhường người qua vạch) | 40–65 giây | 4–9 | 6% |
 | Tàu điện (đường ray riêng, dừng nhường người) | 70–100 giây | 8–16 | 6% |
 | Máy bay (hạ cánh, khách đi bộ theo vỉa hè qua vạch ray) | 120–170 giây | 12–22 | 18% |
-| Tàu du lịch (ô `ferry`, cấp 6 · 9.000, mọi bản đồ: bến phía bắc bãi xe máy, tàu chạy trên biển / hồ rồi quay đầu) | 80–120 giây | 6–12 | 14% |
+| Tàu du lịch (ô `ferry`, cấp 6 · 9.000, mọi bản đồ: bến phía bắc bãi xe máy, tàu chạy trên biển / hồ rồi quay đầu; bến nối liền bờ) | 80–120 giây | 6–12 | 14% |
+
+- **Nâng cấp cảng tàu** (`port`, tab Ngoài, 2 cấp, 6.000 → 15.000): cấp 1 Bến lớn (bến bê tông, mái chờ, đèn, cờ), cấp 2 Cảng du lịch (nhà ga kính, cầu cảng phụ, hải đăng nhỏ). Mỗi cấp: +3 khách mỗi chuyến, tàu ghé dày hơn 15%, VIP +3%. Hình `M.pier(cấp)`, view `buildPier`.
 
 - Mỗi trạm có **bảng đếm giờ** tới chuyến kế.
 - Khách xuống xe **tự quyết có ghé tiệm hay không**. Tỉ lệ này ẩn với người chơi và dao động theo từng chuyến. Nó tăng theo số sao, nâng cấp "Quảng cáo ở trạm" và trang trí ngoại thất; hàng càng dài thì tỉ lệ càng giảm.
