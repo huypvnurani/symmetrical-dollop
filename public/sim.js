@@ -533,7 +533,7 @@ export class Sim {
     this.rebuildGrid();
     // Nguyên liệu còn trong tủ đệm / máy / kho
     const sb = s.storageBuffers; const bp = this.bufferPiles();
-    if (sb && Array.isArray(sb.n)) bp.forEach((q, i) => { if (q && sb.n[i] != null) q.n = clamp(sb.n[i] | 0, 0, q.max); });
+    if (sb && Array.isArray(sb.n)) bp.forEach((q, i) => { if (q && sb.n[i] != null) q.n = clamp(sb.n[i] | 0, 0, 999); });
     if (sb && Array.isArray(sb.u) && this.rack) ING_IDS.forEach((k, i) => { this.rack.used[k] = clamp(sb.u[i] | 0, 0, PORTION - 1); });
 
     // Tiền kiếm được lúc vắng mặt: chỉ khi tiệm tự chạy được
@@ -1224,8 +1224,9 @@ export class Sim {
   }
 
   // ---------- chuyền đồ ----------
+  // Bỏ xuống bàn/khay không giới hạn: mang tới bao nhiêu nhận bấy nhiêu. p.max chỉ là số món vẽ ra (view.js) và mức máy tự làm / tự chuyển tới
   give(a, p) { // người → chồng
-    if (a.cd > 0 || !a.n || a.item !== p.item || p.n >= p.max) return false;
+    if (a.cd > 0 || !a.n || a.item !== p.item) return false;
     a.n--; p.n++; a.cd = HAND_CD;
     this.emit('move', { item: p.item, from: a, to: p, who: a });
     if (!a.n) a.item = null;

@@ -10,6 +10,7 @@ Bột ──► Máy nhào ──► Bàn topping ──► Lò nướng ──�
 
 - **Đứng trong vòng tròn mới làm việc.** Mỗi trạm có một vòng tròn nét đứt. Người chơi phải dừng lại trong vòng tròn khoảng 0,25 giây (hoặc lững thững trong đó 0,8 giây) thì mới làm. Đi ngang qua thì không tính.
 - Người chơi bưng tối đa 4 món lúc đầu. Nâng cấp hoặc dùng điểm thương hiệu để bưng được nhiều hơn.
+- Bỏ đồ xuống bàn, khay, lò, quầy, tủ đệm **không giới hạn**: mang tới bao nhiêu nhận bấy nhiêu (người chơi và nhân viên). Hình chỉ vẽ tối đa bằng sức chứa của khay (vd bàn topping 10 cái), nhiều hơn thì hiện thẻ số "×N" trên đỉnh chồng. Máy tự làm / tự chuyển (máy nhào, băng chuyền, cối xay…) vẫn dừng khi khay đủ sức chứa.
 - **Cầm đồ mà không bỏ xuống được** (vd tay đầy bột, bàn topping và khay bánh sống đều đầy): đứng yên ở trạm làm ra món đó thì trả lại vào khay (không tự lấy lên lại tới khi bước ra khỏi vòng); hoặc đứng ở thùng rác 1 giây thì bỏ hết đồ đang cầm (rác thì bỏ ngay). Cầm đồ quá 12 giây không bỏ xuống được thì có gợi ý chỉ tới thùng rác.
 - Mỗi bước đều làm tay được. Thuê người hoặc mua máy thì bước đó tự chạy:
 

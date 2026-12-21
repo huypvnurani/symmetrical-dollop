@@ -583,12 +583,28 @@ export class View {
   // Vị trí đỉnh chồng (người hoặc kệ); extra = số món tính thêm
   spot(o, item, extra) {
     const v = new THREE.Vector3();
-    if (o.max) return this.slot(o, Math.max(0, o.n - 1 + extra), v);
+    if (o.max) return this.slot(o, Math.max(0, Math.min(o.max, o.n + extra) - 1), v); // vượt số vẽ được thì bay vào đỉnh chồng
     if (o.kind) {
       if (item === 'coin') return v.set(o.x, 0.9, o.z);
       return v.set(o.x + Math.sin(o.dir) * 0.5, 0.72 + Math.max(0, o.n - 1 + extra) * M.ITEM_H[item], o.z + Math.cos(o.dir) * 0.5);
     }
     return v.set(o.x, o.y || 0, o.z);
+  }
+  // Thẻ số trên chồng đồ vượt số vẽ được
+  pileTag(p, n, v) {
+    this.pileTags = this.pileTags || new Map();
+    let t = this.pileTags.get(p);
+    if (!n) { if (t) t.s.visible = false; return; }
+    if (!t) {
+      const tex = canvasTex(128, 64, (ctx, k) => {
+        ctx.clearRect(0, 0, 128, 64); ctx.fillStyle = '#3a2018'; ctx.beginPath(); ctx.roundRect(6, 8, 116, 48, 24); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke(); font(ctx, 34); ctx.fillStyle = '#ffc22e'; ctx.fillText('×' + k, 64, 33);
+      });
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })); s.renderOrder = 11; s.scale.set(0.8, 0.4, 1);
+      this.scene.add(s); t = { s, tex, n: 0 }; this.pileTags.set(p, t);
+    }
+    if (t.n !== n) { t.n = n; t.tex.userData.redraw(n); }
+    this.slot(p, p.max - 1, v); t.s.position.set(v.x, v.y + 0.55, v.z); t.s.visible = true;
   }
   slot(p, i, v) {
     const c = p.cols; const k = i % (c * c); const h = M.ITEM_H[p.item];
@@ -648,9 +664,11 @@ export class View {
     if (sim.prep2) piles.push(sim.prep2.out);
     if (sim.deliv) piles.push(sim.deliv.in);
     for (const st of [sim.sauceM, sim.barn, sim.coop, sim.store, sim.pallet, sim.rack]) if (st) piles.push(...(st.ins || (st.in ? [st.in] : [])), ...(st.out ? [st.out] : []));
+    // Bàn nhận không giới hạn (sim.give) nhưng chỉ vẽ tối đa p.max món; nhiều hơn thì hiện thẻ số "×N" trên đỉnh chồng
     for (const p of piles) {
-      const n = p.n - (this.hidden.get(p) || 0);
+      const n = Math.min(p.max, p.n - (this.hidden.get(p) || 0));
       for (let i = 0; i < n; i++) { this.slot(p, i, v); this.item(p.item, v.x, v.y, v.z, i * 1.3); }
+      this.pileTag(p, p.n > p.max ? p.n : 0, v);
     }
     for (const b of sim.belts.belt1) this.item(b.item, b.x, 0.86, -6 + sim.kz);
     for (const b of sim.belts.belt2) this.item(b.item, b.x, 0.86, -7.6 + sim.kz, b.x);
