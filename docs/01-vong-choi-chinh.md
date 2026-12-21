@@ -46,6 +46,8 @@ Bột ──► Máy nhào ──► Bàn topping ──► Lò nướng ──�
 
 ## Giao hàng và khu dân cư
 
+Phố dân cư nằm xa tiệm (đường ngang z 28, chừa chỗ cho Mở rộng sân), vỉa hè 2 bên rộng 1,6 m. Trạm xe buýt ở z 22,5 sát đầu phố.
+
 - Có ô **Giao hàng** thì đơn giao hiện trên bảng ở quầy giao. Nhân viên bưng bánh đặt đủ số bánh, xe giao chở đi, về thì có tiền ở quầy giao. Đơn giao trả gấp 1,5 so với bán tại quầy, giao trong 40 giây đầu được thêm 20%.
 - **Khu dân cư** (phía dưới bên trái bản đồ, dọc một đường ngang nối với đường lớn):
   - Mở **Khu dân cư** thì mỗi đơn gắn với một nhà, có ghim đỏ trên nóc nhà đang chờ. Xe chạy theo đường tới tận cửa rồi quay về. Đơn tới dày hơn 35%, mỗi đơn thêm 1 bánh, trả thêm 25%.

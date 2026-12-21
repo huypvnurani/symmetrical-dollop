@@ -406,10 +406,12 @@ export function apartment(seed = 0) {
   b.cyl(0.32, 0.32, 0.6, 0x5a7d9a, 0.8, 5.16, -0.4, 10).box(0.5, 0.4, 0.5, 0x8a8f96, -0.8, 5.16, -0.3, 0, 0.03);
   return b.mesh();
 }
-// Đường ngang khu dân cư (vạch giữa) + vỉa hè 2 bên
+// Đường ngang khu dân cư (vạch giữa) + vỉa hè 2 bên (mỗi bên rộng 1,6 m) có bó vỉa
 export function street(x0, x1, z) {
   const b = new Build(); const w = x1 - x0; const cx = (x0 + x1) / 2;
-  b.box(w, 0.06, 2.6, 0x4a4d52, cx, -0.12, z, 0, 0.01).box(w, 0.06, 0.8, 0xd9d2c3, cx, -0.1, z - 1.7, 0, 0.01).box(w, 0.06, 0.8, 0xd9d2c3, cx, -0.1, z + 1.7, 0, 0.01);
+  b.box(w, 0.06, 2.6, 0x4a4d52, cx, -0.12, z, 0, 0.01).box(w, 0.06, 1.6, 0xd9d2c3, cx, -0.1, z - 2.1, 0, 0.01).box(w, 0.06, 1.6, 0xd9d2c3, cx, -0.1, z + 2.1, 0, 0.01);
+  for (const s of [-1, 1]) b.box(w, 0.1, 0.12, 0xb8ae9c, cx, -0.08, z + s * 1.36, 0, 0.01); // bó vỉa
+  for (let x = x0 + 1; x < x1 - 0.5; x += 1.6) for (const s of [-1, 1]) b.box(0.04, 0.02, 1.5, 0xc4bcab, x, -0.05, z + s * 2.1, 0, 0.005); // ron gạch
   for (let x = x0 + 0.8; x < x1 - 0.5; x += 2) b.box(1, 0.02, 0.1, 0xffffff, x, -0.06, z, 0, 0.005);
   return b.mesh(false);
 }

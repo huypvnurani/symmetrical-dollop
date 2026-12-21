@@ -5,7 +5,7 @@
 
 export const BASE_PRICE = 5;
 export const IMPORT_ALL_LV = 5; // cấp tiệm mở nút Nhập đều tất cả nguyên liệu
-export const FLOOR = { x0: -10, x1: 12, z0: -9, z1: 8.4, yardZ1: 14 };
+export const FLOOR = { x0: -10, x1: 12, z0: -9, z1: 8.4, yardZ1: 14, yardZ2: 19 }; // yardZ2: mép sân khi đã Mở rộng sân (`yard2`)
 const DOOR = { x: 15, inZ: 1.7, outZ: 3.1 };
 // Mở rộng bếp: tường sau lùi WZ, hàng máy phía sau (máy nhào, bàn topping, lò, tủ đệm, quầy giao, băng chuyền) lùi KZ.
 // Ô mở rộng bếp phải có trước các ô trong XL_AFTER; bản cũ đã có chúng thì tự được mở rộng.
@@ -36,10 +36,10 @@ const WALK = [
   [-12, -10.4, -12.6, -8.4, 'barn'], // nối nông trại với lối sau bếp
   [3, 12.9, -15.6, -12.4, 'cold'],  // sân sau tiệm: kho lạnh + pallet xe tải
   [12.2, 13.4, -12.6, -8.4],        // lối từ lề phải ra sân sau
-  [13, 15.1, 13.6, 18.8, 'busstop'], // vỉa hè xuống trạm xe buýt
-  [13, 15.1, 13.6, 20.3, 'homes1'], // vỉa hè dọc đường lớn xuống khu dân cư
-  [2.4, 15.1, 20.3, 23.7, 'homes1'], // phố dân cư (dãy nhà 1)
-  [-14, 2.4, 20.3, 23.7, 'homes2'],  // phố dân cư (dãy nhà 2)
+  [13, 15.1, 13.6, 24.3, 'busstop'], // vỉa hè xuống trạm xe buýt
+  [13, 15.1, 13.6, 25.1, 'homes1'], // vỉa hè dọc đường lớn xuống khu dân cư
+  [2.4, 15.1, 25.1, 30.9, 'homes1'], // phố dân cư (dãy nhà 1), vỉa hè 2 bên rộng 1,6 m
+  [-14, 2.4, 25.1, 30.9, 'homes2'],  // phố dân cư (dãy nhà 2)
 ];
 
 // Công thức pizza: mỗi 3 cấp "Công thức" lên 1 loại bánh mới (đổi cả hình bánh).
@@ -150,6 +150,7 @@ export const PADS = [
   { id: 'bike2', lv: 5, name: 'Xe giao 2', cost: 5500, at: [10.6, -2.1], need: ['delivery'] },
   { id: 'runner2', lv: 5, name: 'Bưng bánh', cost: 7500, at: [8.4, -0.5], need: ['runner'] },
   { id: 'table6', lv: 6, name: 'Bàn ăn', cost: 10000, at: [6, 11], need: ['yard'] },
+  { id: 'yard2', lv: 6, name: 'Mở rộng sân', cost: 8000, at: [1, 13.4], need: ['table4', 'table5', 'table6'] }, // sân sâu thêm 5 m, bàn 5 lùi xuống cho thoáng
   { id: 'manager', lv: 4, name: 'Quản lý', cost: 6500, at: [10, 6.6] },
   { id: 'mixer2', lv: 3, name: 'Máy nhào 2', cost: 650, at: [-6.4, -4.1], need: ['mixerAuto', 'kitchenXL'] },
   { id: 'cashier2', lv: 3, name: 'Quầy bán 2', cost: 600, at: [3.4, -2.4], need: ['cashier'] },
@@ -196,7 +197,7 @@ const PAD = Object.fromEntries(PADS.map((p) => [p.id, p]));
 const PAD_CHOICES = 3; // số ô được chọn cùng lúc
 export const LANE_X = [1, 3.4, 5, 6.7]; // chỗ khách đứng mua ở từng quầy bán
 const LANE_PILE_X = [null, 3.9, 4.7, 6.3]; // chồng bánh riêng của quầy bán 2, 3, 4
-export const BUS_STOP = { x: 14.2, z: 17, road: 16.15 }; // trạm xe buýt bên đường, phía nam sân, sát khu dân cư
+export const BUS_STOP = { x: 14.2, z: 22.5, road: 16.15 }; // trạm xe buýt bên đường, phía nam sân, sát khu dân cư (đã dời xa 6 m)
 // Làn riêng cho xe buýt; người đi bộ chỉ băng qua ở vạch qua đường trước cửa tiệm
 export const BUS_LANE = { x0: 15.1, x1: 19.3, mid: 17.2, cross0: -1.6, cross1: 4.4 }; // 2 làn, xe buýt chạy làn sát trạm
 // Cầu qua đường (mua thêm): người qua đường đi trên cầu ở dải z0…z1, bậc thang 2 đầu, xe chạy bên dưới không phải dừng
@@ -210,11 +211,11 @@ export const SIDEWALKS = [
 ];
 // Khu dân cư phía dưới bản đồ: đường ngang ở z = STREET.z nối với đường lớn (x = STREET.road).
 // Có khu dân cư thì đơn giao gắn với 1 nhà, xe chạy tới tận cửa; khu 2 xa hơn nên trả nhiều hơn.
-export const STREET = { z: 22, x0: -14, road: 16.2 };
+export const STREET = { z: 28, x0: -14, road: 16.2 }; // lùi xa tiệm 6 m (trước z 22) để chừa chỗ Mở rộng sân
 export const HOUSES = [
-  ...[4, 7, 10].flatMap((x) => [{ x, z: 19, d: 1 }, { x, z: 25, d: 1 }]),
-  ...[-11, -8, -5, -2].flatMap((x) => [{ x, z: 19, d: 2 }, { x, z: 25, d: 2 }]),
-  { x: -15.5, z: 19.2, d: 3 }, { x: -15.5, z: 24.8, d: 3 }, // Khu chung cư (toà cao tầng): thêm ở cuối để bản lưu cũ khớp index
+  ...[4, 7, 10].flatMap((x) => [{ x, z: 24, d: 1 }, { x, z: 32, d: 1 }]),
+  ...[-11, -8, -5, -2].flatMap((x) => [{ x, z: 24, d: 2 }, { x, z: 32, d: 2 }]),
+  { x: -15.5, z: 24.2, d: 3 }, { x: -15.5, z: 31.8, d: 3 }, // Khu chung cư (toà cao tầng): thêm ở cuối để bản lưu cũ khớp index
 ];
 export const LUNCH = { every: 240, len: 50 }; // cao điểm trưa ở khu chung cư: 50 giây trong mỗi 4 phút
 export const DRONE_DOCK = { x: 13.6, z: -2.9 };
@@ -231,7 +232,7 @@ export const RAIL_CROSS = { z0: 5.6, z1: 7.6 };          // vạch qua đường
 export const AIRPORT = { x: 39.6, z: 6.6, road: 52 };    // nhà ga sân bay, đường băng dọc trục z ở x = 52 (cánh máy bay không chạm nhà ga)
 // Xe chở khách: chạy tới trạm, thả khách rồi đi. Khách xuống tự quyết có vào tiệm hay không (tỷ lệ ẩn, dao động).
 const RIDES = {
-  bus: { stop: BUS_STOP, speed: 9, wait: [40, 65], first: 12, drop: [4, 9], half: 3.2, vip: 0.06, out: [[13.8, 18.4], [13.6, -8.2]],
+  bus: { stop: BUS_STOP, speed: 9, wait: [40, 65], first: 12, drop: [4, 9], half: 3.2, vip: 0.06, out: [[13.8, 23.9], [13.6, -8.2]],
     at: () => [BUS_LANE.x0 - 0.25 - Math.random() * 0.3, BUS_STOP.z - 1.9 + Math.random() * 0.4] },
   tram: { stop: TRAM_STOP, speed: 7, wait: [70, 100], first: 20, drop: [8, 16], half: 7.2, vip: 0.06, out: [[27.6, -6.4], [27.6, 0.4]],
     at: () => [27.9 - Math.random() * 0.4, TRAM_STOP.z + (Math.random() - 0.5) * 4] },
@@ -452,6 +453,7 @@ const STAFF_NAMES2 = ['Quân', 'Nhi', 'Tâm', 'Huy', 'Ánh', 'Khánh']; // hết
 export const staffName = (padId) => NAME_OF[padId] || 'Bạn';
 
 const TABLES = [[-4, 5.5], [1, 5.5], [6, 5.5], [-4, 11], [1, 11], [6, 11]];
+const TABLE5_WIDE = [1, 16]; // Mở rộng sân: bàn giữa sân lùi xuống, 3 bàn sân xếp so le cho đỡ sát
 const SEATS = [[-1.25, 0], [1.25, 0], [0, -1.25], [0, 1.25]];
 
 const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
@@ -788,7 +790,7 @@ export class Sim {
     return true;
   }
   walkable(x, z) {
-    const z1 = (this.has('yard') ? FLOOR.yardZ1 : FLOOR.z1) - 0.3;
+    const z1 = (this.has('yard2') ? FLOOR.yardZ2 : this.has('yard') ? FLOOR.yardZ1 : FLOOR.z1) - 0.3;
     if (this.bus && x > BUS_LANE.x0 && x < BUS_LANE.x1 && (z < BUS_LANE.cross0 || z > BUS_LANE.cross1)) return false; // làn xe buýt, chỉ qua ở vạch
     if (this.has('bridge') && x > BUS_LANE.x0 && x < BUS_LANE.x1 && (z < this.br.z0 || z > this.br.z1)) return false; // có cầu thì qua đường bằng cầu
     return WALK.some(([a, b, c, d, need]) => (!need || this.has(need)) && x >= a && x <= b && z >= c && z <= (d ?? z1));
@@ -936,10 +938,17 @@ export class Sim {
       in: pile('raw', 10, x - 1.4, 0.95, -6 + K), out: pile('pizza', this.fork(2) === 'B' ? 20 : 12, x + 1.4, 0.95, -6 + K), t: 0 });
   }
   addTable(i) {
-    const [x, z] = TABLES[i];
+    const [x, z] = i === 4 && this.has('yard2') ? TABLE5_WIDE : TABLES[i];
     this.tables.push({ id: 'table' + (i + 1), x, z, zone: { x, z, r: 2.2 }, box: [x, z, 1.7, 1.7],
       seats: SEATS.map(([dx, dz]) => ({ x: x + dx, z: z + dz, dx, dz, who: null, trash: 0, food: 0 })),
       cash: { id: 'cash' + (i + 1), x: x + 1.45, z: z + 1.45, n: 0 } });
+  }
+  // Mở rộng sân: dời bàn 5 xuống chỗ mới (khách đang ngồi, tiền trên bàn đi theo)
+  moveTable5() {
+    const t = this.tables.find((q) => q.id === 'table5'); if (!t) return;
+    const [x, z] = TABLE5_WIDE; const dx = x - t.x; const dz = z - t.z; if (!dx && !dz) return;
+    t.x = x; t.z = z; t.zone.x = x; t.zone.z = z; t.box[0] = x; t.box[1] = z; t.cash.x += dx; t.cash.z += dz;
+    for (const s of t.seats) { s.x += dx; s.z += dz; if (s.who) { s.who.x += dx; s.who.z += dz; s.who.goal = null; } }
   }
   addField(id) { // ruộng ở x -20.5…-15.5, xe chở nông sản đứng cạnh phía cối xay, biển báo đổi cây ở đầu ruộng bên trái
     const z = FIELD_Z[id]; const crop = this.crops[id] || 'w';
@@ -988,6 +997,7 @@ export class Sim {
   }
   build(id) {
     if (id.startsWith('table')) this.addTable(+id.slice(5) - 1);
+    else if (id === 'yard2') this.moveTable5();
     else if (id === 'oven2') this.addOven(8);
     else if (DISH[id]) {
       const d = DISH[id];
@@ -1118,7 +1128,7 @@ export class Sim {
   }
   onBridge(a) { return this.bridgeY(a.x, a.z) > 1; }
   rebuildGrid() {
-    const g = this.grid = { x0: -26, z0: -16.5, w: 136, h: 81 }; // x -26..42 (tới sân bay), z -16.5..24 (lối sau bếp đã lùi tới phố dân cư, trạm xe buýt)
+    const g = this.grid = { x0: -26, z0: -16.5, w: 136, h: 98 }; // x -26..42 (tới sân bay), z -16.5..32.5 (lối sau bếp đã lùi tới phố dân cư đã dời xa)
     g.block = new Uint8Array(g.w * g.h); g.slow = new Uint8Array(g.w * g.h);
     this.solid = this.boxes();
     for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) {
@@ -1749,7 +1759,7 @@ export class Sim {
   }
   // Đường xe tới nhà: ra đường lớn, xuống đường ngang, tới cửa. Drone bay thẳng, nhanh gấp 2,2.
   routeTo(b, h) {
-    const door = [h.x, h.z < STREET.z ? STREET.z - 1.1 : STREET.z + 1.1];
+    const door = [h.x, h.z < STREET.z ? STREET.z - 2.1 : STREET.z + 2.1]; // giữa vỉa hè trước cửa nhà
     const v = 90 / this.tripTime; // tốc độ xe (chuyến cũ quy ước 90 m)
     if (b.drone) { const s = [DRONE_DOCK.x, DRONE_DOCK.z]; return { pts: [s, door], T: 2 * dist(s[0], s[1], door[0], door[1]) / (v * 2.2) + 1 }; }
     const p = [13.6, -6.3 + b.i * 1.7];

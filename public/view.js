@@ -222,7 +222,8 @@ export class View {
   yardFenceL() {
     if (!this.sim.has('yard')) return;
     for (const f of this.fenceL || []) this.world.remove(f);
-    this.fenceL = this.sim.has('vip') ? [this.put(M.fence(1.8), -9.9, 9.5, Math.PI / 2), this.put(M.fence(1.8), -9.9, 13.1, Math.PI / 2)] : [this.put(M.fence(5.4), -9.9, 11.3, Math.PI / 2)];
+    const zEnd = this.sim.has('yard2') ? FLOOR.yardZ2 : FLOOR.yardZ1; const seg = (a, b) => this.put(M.fence(b - a), -9.9, (a + b) / 2, Math.PI / 2);
+    this.fenceL = this.sim.has('vip') ? [seg(8.6, 10.4), seg(12.2, zEnd)] : [seg(8.6, zEnd)];
   }
   // Nhà lớn có thể che nhân vật: tách vật liệu riêng (trong suốt được) để làm mờ khi đứng sau
   occluder(o) {
@@ -311,9 +312,10 @@ export class View {
       this.tramMesh = this.put(M.tram(), TRAM_STOP.road, -45); this.addEta('tram', TRAM_STOP.x + 0.7, 3.9, TRAM_STOP.z);
     }
     else if (id === 'yard') {
-      o = this.put(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z1, FLOOR.yardZ1, 'yard', this.theme), 0, 0);
+      const zEnd = sim.has('yard2') ? FLOOR.yardZ2 : FLOOR.yardZ1; // Mở rộng sân: sân sâu tới yardZ2
+      o = this.put(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z1, zEnd, 'yard', this.theme), 0, 0);
       if (this.edge) { this.world.remove(this.edge); this.edge = null; }
-      this.put(M.fence(22), 1, FLOOR.yardZ1 - 0.1); this.yardFenceL(); this.put(M.fence(5.4), 11.9, 11.3, Math.PI / 2);
+      this.put(M.fence(22), 1, zEnd - 0.1); this.yardFenceL(); this.put(M.fence(zEnd - 8.6), 11.9, (8.6 + zEnd) / 2, Math.PI / 2);
       // Cây góc trái sân nhường chỗ cho máy món phụ cuối cột (z 12,9)
       if (!sim.sides.some((q) => q.z > 12)) this.yardPlant = this.put(M.plant(1.2), -9.2, 13.3);
       this.put(M.plant(1.2), 11.2, 13.3);
@@ -543,7 +545,7 @@ export class View {
       if (this.fly.length < 140) { this.fly.push({ item: e.item, a: this.spot(e.from, e.item, 1), to: e.to, t: 0, pend }); if (pend) this.hidden.set(pend, (this.hidden.get(pend) || 0) + 1); }
     } else if (e.type === 'coin' || e.type === 'pay') {
       if (this.fly.length < 140) this.fly.push({ item: 'coin', a: this.spot(e.from, 'coin', 0), to: e.to, t: 0, coin: true });
-    } else if (e.type === 'unlock' && e.id === 'kitchenXL') this.setSim(this.sim); // dựng lại cả tiệm với tường mới
+    } else if (e.type === 'unlock' && (e.id === 'kitchenXL' || e.id === 'yard2')) this.setSim(this.sim); // dựng lại cả tiệm với tường mới
     else if (e.type === 'unlock') { this.addUnlocked(e.id); this.syncPads(); if ((e.id.startsWith('table') && this.sim.decor.has('cloth')) || (e.id === 'yard' && this.sim.decor.has('fountain'))) this.buildDecor(); }
     else if (e.type === 'decor') { if (e.id === 'floor' || /^fl\d/.test(e.id)) this.layFloor(); else this.buildDecor(); }
     else if (e.type === 'shopUp') this.syncPads(); // lên cấp: ô cấp mới hết khoá ngay
