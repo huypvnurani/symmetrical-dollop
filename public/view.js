@@ -158,7 +158,7 @@ export class View {
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(this.tableKind(sim.tables[0])), sim.tables[0].x, sim.tables[0].z);
     this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.ferryMesh = null; this.pierMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
-    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.blades = null; this.board = null; this.lotMesh = null; this.carSlots = null; this.carMesh = null; this.bridgeMesh = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null; this.bigMascot = null; this.adMesh = null;
+    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.signPost = null; this.blades = null; this.board = null; this.lotMesh = null; this.carSlots = null; this.carMesh = null; this.bridgeMesh = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null; this.bigMascot = null; this.adMesh = null;
     for (const o of deco) this.occluder(o); // cây / toà nhà trang trí che nhân vật thì mờ đi
     this.decor = new THREE.Group(); w.add(this.decor);
     this.fieldMeshes = {}; this.cows = []; this.fires = []; this.truckMesh = null; this.trays = null; this.trayKey = null; this.rackMesh = null; this.rackKey = null; this.yachtMesh = null; this.lightBase = null; this.nightK = 0;
@@ -506,7 +506,10 @@ export class View {
       const post = add(M.signBoard(), 13.9, -1.2, Math.PI / 4); post.scale.setScalar(0.8 + lv('sign') * 0.25);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.2), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
       m.position.set(0, 2.6, 0.1); post.add(m);
-    }
+      // Bảng hiệu đứng giữa camera và khu giao hàng: mờ đi khi nhân vật tới đó (hoặc bị che) để thấy chữ ở khu giao hàng
+      if (this.signPost) this.occluders = this.occluders.filter((o) => o !== this.signPost);
+      this.signPost = post; this.occluder(post);
+    } else if (this.signPost) { this.occluders = this.occluders.filter((o) => o !== this.signPost); this.signPost = null; }
     // Bồn hoa
     [[12.6, -6, Math.PI / 2], [12.6, -2.5, Math.PI / 2], [12.6, 6.2, Math.PI / 2], [12.6, 9.6, Math.PI / 2], [-6, 14.6, 0], [6, 14.6, 0]].slice(0, lv('flowers') * 2).forEach(([x, z, r]) => add(M.flowerBed(3), x, z, r));
     // Đèn đường
@@ -653,7 +656,8 @@ export class View {
       this.occHit = hit;
     }
     for (const m of [this.wallMesh, ...(this.occluders || [])]) {
-      if (!m) continue; const goal = this.occHit && this.occHit.has(m) ? 0.25 : 1; const u = m.userData;
+      if (!m) continue; const p = sim.player; const nearDeliv = m === this.signPost && p.x > 8.4 && p.x < 13.8 && p.z > -8.8 + this.wz && p.z < -1.4; // khu giao hàng sau bảng hiệu
+      const goal = (this.occHit && this.occHit.has(m)) || nearDeliv ? 0.25 : 1; const u = m.userData;
       const f = u.fade = (u.fade ?? 1) + (goal - (u.fade ?? 1)) * Math.min(1, dt * 8);
       m.traverse((o) => { if (o.material && o.material.transparent) { o.material.opacity = f; o.material.depthWrite = f > 0.95; } });
       if (m === this.wallMesh) { m.castShadow = f > 0.95; if (this.nameBoard) this.nameBoard.material.opacity = f; }
