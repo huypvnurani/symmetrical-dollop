@@ -261,7 +261,7 @@ export class View {
       this.board = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); this.board.renderOrder = 9; this.board.center.set(0.5, 0);
       this.boardTex = canvasTex(256, 128, (ctx, list) => {
         ctx.fillStyle = 'rgba(58,32,24,.85)'; ctx.beginPath(); ctx.roundRect(4, 4, 248, 120, 24); ctx.fill();
-        ctx.fillStyle = '#fff'; font(ctx, 26); ctx.fillText(sim.map === 1 ? 'Đơn mang đi' : 'Đơn giao', 128, 30);
+        ctx.fillStyle = '#fff'; font(ctx, 26); ctx.fillText('Đơn giao', 128, 30);
         fitText(ctx, list.length ? list.join('  ·  ') : 'chưa có', 46, 236); ctx.fillText(list.length ? list.join('  ·  ') : 'chưa có', 128, 82);
       });
       this.board.material.map = this.boardTex; this.board.position.set(10.9, 2.6, -6.3 + sim.kz); this.board.scale.set(2.2, 1.1, 1); this.world.add(this.board); this.boardKey = null;
@@ -277,10 +277,9 @@ export class View {
     else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
     else if (id === 'bridge') o = this.put(M.footBridge(BRIDGE, BUS_LANE), 0, 0);
     else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
-    else if ((id === 'bicycle' || id === 'bicycle2') && sim.deliv) { const i = id === 'bicycle' ? 0 : 1; const b = sim.deliv.bikes.find((q) => q.cycle && q.i === i); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
     else if (id === 'bike3' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.i === -1); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
     else if (id === 'cashier4') o = this.put(M.counterEnd(), 6.75, 0.3);
-    else if (id === 'stall' && sim.map === 1) { o = this.put(M.pushcart(), 22.6, 3.2); this.put(M.person('cashier', 0.4), 21.4, 3.2, Math.PI / 4); }
+    else if (id === 'stall' && sim.map === 1) { o = this.put(M.pushcart(), 24.2, -6.6); this.put(M.person('cashier', 0.4), 23, -6.6, Math.PI / 4); } // phía bắc bãi giữ xe
     else if (id === 'billboard') { o = this.put(M.billboard(), 24, -11, Math.PI / 4); this.adMesh = o.userData.face; this.adFace(); }
     else if (id === 'vip') {
       o = this.put(M.vipLounge(), -13.2, 11.3);
@@ -396,7 +395,7 @@ export class View {
   }
   addBike(b) {
     if (b.drone) { this.put(M.dronePad(), DRONE_DOCK.x, DRONE_DOCK.z); const g = this.put(M.drone(), DRONE_DOCK.x, DRONE_DOCK.z); g.scale.setScalar(1.7); this.bikes.push({ g, b }); return; }
-    const g = this.put(b.cycle ? M.deliveryBicycle() : M.deliveryBike(), 13.6, -6.3 + b.i * 1.7); this.bikes.push({ g, b });
+    const g = this.put(M.deliveryBike(), 13.6, -6.3 + b.i * 1.7); this.bikes.push({ g, b });
   }
   // Khu dân cư: đường ngang + nhà của các khu đã mở (vẽ lại khi mở thêm khu)
   buildHomes() {
@@ -715,7 +714,6 @@ export class View {
       if (b.drone) { g.position.set(px, 0.3, pz); continue; }
       const p = sim.bikePos(b); // vị trí theo luật làn trong sim.js
       g.position.set(p.x, Math.abs(Math.sin(t * 20)) * 0.02, p.z); g.rotation.y = Math.atan2(p.hx, p.hz);
-      if (g.userData.legs) g.userData.legs.forEach((l, i) => { l.rotation.x = -0.95 + Math.sin(t * 9 + i * Math.PI) * 0.4; }); // đạp xe
     }
     this.renderFarm(dt, t);
     if (this.board) {

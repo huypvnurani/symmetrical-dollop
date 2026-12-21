@@ -9,15 +9,15 @@ Người chơi đứng lên ô để trả tiền dần, đủ tiền thì mở.
 | Bếp | Máy nhào (1 · 60), Đầu bếp (1 · 90), Băng chuyền 1 (2 · 220), Mở rộng bếp (3 · 450: tường sau lùi 3 m, máy nhào / bàn topping / tủ đệm / lò lùi 2,5 m, giữa bếp rộng gấp đôi; bắt buộc trước Băng chuyền 2, Lò nướng 2, Máy nhào 2 + Bàn topping 2 (hàng thứ 2 ở z −4,1, chừa lối đi trước quầy bán), Giao hàng, Quầy bán 3, Máy làm phô mai, Kho lạnh), Băng chuyền 2 (3 · 480), Lò nướng 2 (3 · 700), Máy nhào 2 (3 · 650), Bàn topping 2 (4 · 1.400), Băng chuyền 3 (4 · 900) |
 | Bán & phục vụ | Thu ngân (1 · 45), Quầy bán 2 (3 · 600), Quầy bán 3 (5 · 2.000), Bưng bánh (2 · 320), Bưng bánh 2 (5 · 7.500), Dọn bàn (1 · 150), Dọn bàn 2 (4 · 2.800), Phục vụ bàn (2 · 400, cần có máy món phụ), Quản lý (4 · 6.500) |
 | Chỗ ngồi | Bàn 2–3 (1 · 30–110), Mở sân (4 · 2.000), Bàn 4–6 trên sân (4–6 · 1.500–10.000) |
-| Giao hàng & xe | Giao hàng (4 · 1.200), Xe giao 2 (5 · 5.500), Bãi giữ xe (3 · 500), Người giữ xe (3 · 350), Bãi đỗ ô tô (5 · 3.200, cần Bãi giữ xe, không có ở Phố cổ) |
-| Khu dân cư (giao hàng) | Khu dân cư (4 · 2.500), Khu dân cư 2 (5 · 5.000), Drone giao hàng (6 · 7.000), Khu chung cư (6 · 9.000, cần Drone). Không có ở Phố cổ |
+| Giao hàng & xe | Giao hàng (4 · 1.200), Xe giao 2 (5 · 5.500), Bãi giữ xe (3 · 500), Người giữ xe (3 · 350), Bãi đỗ ô tô (5 · 3.200, cần Bãi giữ xe) |
+| Khu dân cư (giao hàng) | Khu dân cư (4 · 2.500), Khu dân cư 2 (5 · 5.000), Drone giao hàng (6 · 7.000), Khu chung cư (6 · 9.000, cần Drone) |
 | Nông trại & nguyên liệu | Ruộng 1–4 (3–6 · 400–8.000), Cối xay bột (4 · 600), Nông dân (4 · 500), Nông dân 2 (5 · 2.200, cần Ruộng 2; 2 người chia ruộng, không gặt chung), Máy ép sốt (2 · 800), Chuồng bò sữa (3 · 2.600), Chuồng gà (4 · 3.000), Máy làm phô mai (4 · 3.200), Kho lạnh + xe tải (4 · 4.200), Nhân viên kho (4 · 3.500), Nhân viên kho 2 (5 · 6.000: 2 người chia nhau món cần chở; thuê ngay được ở mục **Thuê thêm** trong bảng Nhân viên, không cần đứng trên ô) |
 | Phương tiện chở khách | Trạm xe buýt (4 · 1.800, trạm ở phía nam sân sát khu dân cư), Cầu qua đường (5 · 3.200, cần Bãi giữ xe; khách +10%, khách ngoài tiệm đi nhanh hơn 30%), Ga tàu điện (5 · 4.500), Sân bay (6 · 12.000) |
 | Riêng bản đồ Đồi thông | Lò sưởi (1 · 150) |
 | Cấp 7–10 (người) | Dọn bàn 3 (7 · 9.500), Bưng bánh 3 (7 · 11.000), Phục vụ bàn 3 (8 · 14.000), Phụ bếp (8 · 15.000: đầu bếp thứ 2 cùng phủ topping ở bàn topping chính) |
-| Cấp 7–10 (bán & giao) | Xe giao 3 (7 · 13.000, không có ở Phố cổ; đỗ phía bắc xe 1), Quầy bán 4 (10 · 45.000: đoạn quầy ngắn nối tiếp, thêm 1 hàng khách) |
+| Cấp 7–10 (bán & giao) | Xe giao 3 (7 · 13.000; đỗ phía bắc xe 1), Quầy bán 4 (10 · 45.000: đoạn quầy ngắn nối tiếp, thêm 1 hàng khách) |
 | Cấp 7–10 (kéo khách) | Biển quảng cáo lớn (9 · 32.000: khách +15%, biển 2 cột bên kia đường in tên tiệm), Phòng VIP (9 · 38.000, cần Mở sân: khách VIP tới nhiều gấp rưỡi, VIP boa thêm 40%; nhà kính mái tím ngoài sân bên trái), Linh vật pizza (10 · 52.000, cần Mở sân: khách +10%, vui +3; linh vật bơm hơi to ở góc sân) |
-| Riêng bản đồ Phố cổ | Xe đạp giao (4 · 1.500, cần Giao hàng), Xe đạp giao 2 (6 · 6.000): chậm hơn xe máy 20%, có xe đạp thì khoảng 55% đơn chở tận nơi (trả ×1,5), còn lại khách tự tới quầy mang đi (×1,2); đơn chờ xe quá 45 giây thì khách tự tới lấy; mỗi xe đạp thêm 25% đơn; mở nâng cấp Xe giao. Xe đẩy pizza (7 · 12.000: khách +20%, xe đẩy + dù sọc trên phố chỗ bãi xe) |
+| Riêng bản đồ Phố cổ | Xe đẩy pizza (7 · 12.000: khách +20%, xe đẩy + dù sọc trên bãi cỏ phía bắc bãi giữ xe). Phố cổ có xe máy giao, bãi xe, ô tô, khu dân cư như mọi bản đồ (bỏ cấm 12/2026; ô Xe đạp giao đã bỏ, ai mua rồi được hoàn tiền) |
 
 ## 2.2 Cấp tiệm (1 → 10)
 

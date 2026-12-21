@@ -50,7 +50,7 @@ const RECIPE_NEED = [null, null, 'mill', 'farm2', 'farm2'];
 // Bản đồ chi nhánh: mỗi chi nhánh một bản đồ có luật riêng, hết 5 bản đồ thì lặp lại
 export const MAPS = [
   { name: 'Phố thường', info: 'Tiệm tiêu chuẩn' },
-  { name: 'Phố cổ', info: 'Phố nhỏ không có bãi xe và xe giao hàng: khách tới quầy mang đi. Giờ cao điểm dài 50 giây. Món riêng: bánh mì bơ tỏi, trà sen' },
+  { name: 'Phố cổ', info: 'Phố nhỏ khách du lịch đông hơn 30%, đoàn khách tới dày hơn. Giờ cao điểm dài 50 giây. Món riêng: bánh mì bơ tỏi, trà sen' },
   { name: 'Bãi biển', info: 'Đồ lạnh từ bến cá rẻ một nửa, du thuyền chở 8–10 khách VIP. Món riêng: nước dừa, kem trái cây, sinh tố xoài' },
   { name: 'Phố đêm', info: 'Đêm chiếm 70% thời gian: ban đêm khách ngồi lâu hơn nhưng boa đậm hơn. Món riêng: xiên nướng' },
   { name: 'Đồi thông', info: 'Trời lạnh, phải có lò sưởi khách mới vui. Món riêng: pizza nấm rừng, socola nóng, súp bí đỏ' },
@@ -125,13 +125,13 @@ export const PADS = [
   { id: 'belt1', lv: 2, name: 'Băng chuyền', cost: 220, at: [-3.9, -5.9] },
   { id: 'runner', lv: 2, name: 'Bưng bánh', cost: 320, at: [6.4, -1.3] },
   { id: 'guard', lv: 3, name: 'Người giữ xe', cost: 350, at: [20.4, -2.6], need: ['parking'] },
-  { id: 'bridge', lv: 5, name: 'Cầu qua đường', cost: 3200, at: [13.9, -2.4], need: ['parking'], noMaps: [1] },
+  { id: 'bridge', lv: 5, name: 'Cầu qua đường', cost: 3200, at: [13.9, -2.4], need: ['parking'] },
   { id: 'farm', lv: 3, name: 'Ruộng lúa mì', cost: 400, at: [-18, -5.6] },
   { id: 'waiter', lv: 2, name: 'Phục vụ bàn', cost: 400, at: [-6.6, 3], needAny: ['drink', 'coconut', 'cocoa'] },
   { id: 'waiter2', lv: 4, name: 'Phục vụ bàn', cost: 1800, at: [-6.2, 7.6], need: ['waiter'] },
   { id: 'belt2', lv: 3, name: 'Băng chuyền', cost: 480, at: [1.2, -8.4], need: ['kitchenXL'] },
-  { id: 'parking', lv: 4, name: 'Bãi giữ xe', cost: 500, at: [22.8, 2.6], need: ['yard'], noMaps: [1] },
-  { id: 'carpark', lv: 5, name: 'Bãi đỗ ô tô', cost: 3200, at: [22.6, 12.2], need: ['parking'], noMaps: [1] },
+  { id: 'parking', lv: 4, name: 'Bãi giữ xe', cost: 500, at: [22.8, 2.6], need: ['yard'] },
+  { id: 'carpark', lv: 5, name: 'Bãi đỗ ô tô', cost: 3200, at: [22.6, 12.2], need: ['parking'] },
   { id: 'farmer', lv: 4, name: 'Nông dân', cost: 500, at: [-14.4, -1.4], need: ['mill'] },
   { id: 'farmer2', lv: 5, name: 'Nông dân', cost: 2200, at: [-11.6, 6.4], need: ['farmer', 'farm2'] },
   { id: 'mill', lv: 4, name: 'Cối xay bột', cost: 600, at: [-12.2, -6.6], need: ['farm'] },
@@ -143,7 +143,7 @@ export const PADS = [
   { id: 'farm2', lv: 5, name: 'Ruộng 2', cost: 3500, at: [-18, 2], need: ['farm'] },
   { id: 'table5', lv: 5, name: 'Bàn ăn', cost: 4500, at: [1, 11], need: ['yard'] },
   { id: 'cleaner2', lv: 4, name: 'Dọn bàn', cost: 2800, at: [-5.2, -0.8], need: ['cleaner'] },
-  { id: 'bike2', lv: 5, name: 'Xe giao 2', cost: 5500, at: [10.6, -2.1], need: ['delivery'], noMaps: [1] },
+  { id: 'bike2', lv: 5, name: 'Xe giao 2', cost: 5500, at: [10.6, -2.1], need: ['delivery'] },
   { id: 'runner2', lv: 5, name: 'Bưng bánh', cost: 7500, at: [8.4, -0.5], need: ['runner'] },
   { id: 'table6', lv: 6, name: 'Bàn ăn', cost: 10000, at: [6, 11], need: ['yard'] },
   { id: 'manager', lv: 4, name: 'Quản lý', cost: 6500, at: [10, 6.6] },
@@ -155,10 +155,10 @@ export const PADS = [
   { id: 'airport', lv: 6, name: 'Sân bay', cost: 12000, at: [27.4, 5], need: ['tram'] },
   { id: 'belt3', lv: 4, name: 'Băng chuyền', cost: 900, at: [-3.9, -2.7], need: ['mixer2', 'prep2'] }, // máy nhào 2 → bàn topping 2
   // Khu dân cư cho giao hàng: thêm đơn, xe chạy tới nhà; drone bay thẳng tới nhà
-  { id: 'homes1', lv: 4, name: 'Khu dân cư', cost: 2500, at: [14.2, 12.4], need: ['delivery'], noMaps: [1] },
-  { id: 'homes2', lv: 5, name: 'Khu dân cư 2', cost: 5000, at: [14.2, 12.4], need: ['homes1'], noMaps: [1] },
-  { id: 'drone', lv: 6, name: 'Drone giao hàng', cost: 7000, at: [14.2, 12.4], need: ['homes2'], noMaps: [1] },
-  { id: 'homes3', lv: 6, name: 'Khu chung cư', cost: 9000, at: [14.2, 12.4], need: ['drone'], noMaps: [1] }, // toà cao tầng: đơn 8–10 bánh, cao điểm trưa
+  { id: 'homes1', lv: 4, name: 'Khu dân cư', cost: 2500, at: [14.2, 12.4], need: ['delivery'] },
+  { id: 'homes2', lv: 5, name: 'Khu dân cư 2', cost: 5000, at: [14.2, 12.4], need: ['homes1'] },
+  { id: 'drone', lv: 6, name: 'Drone giao hàng', cost: 7000, at: [14.2, 12.4], need: ['homes2'] },
+  { id: 'homes3', lv: 6, name: 'Khu chung cư', cost: 9000, at: [14.2, 12.4], need: ['drone'] }, // toà cao tầng: đơn 8–10 bánh, cao điểm trưa
   { id: 'cashier3', lv: 5, name: 'Quầy bán 3', cost: 2000, at: [5, -2.4], need: ['cashier2', 'kitchenXL'] },
   // Nguyên liệu: máy ép sốt (cà chua), chuồng bò (phô mai), kho lạnh + xe tải (đồ lạnh), thêm ruộng, nhân viên kho
   { id: 'press', lv: 2, name: 'Máy ép sốt', cost: 800, at: [-11.6, 3.3], need: ['farm'] },
@@ -174,11 +174,11 @@ export const PADS = [
   // Cấp tiệm 7–10: thêm người, xe giao 3, quầy bán 4, và mấy thứ kéo khách (phòng VIP, biển quảng cáo lớn, linh vật, xe đẩy Phố cổ)
   { id: 'cleaner3', lv: 7, name: 'Dọn bàn', cost: 9500, at: [-2.2, 2.6], need: ['cleaner2'] },
   { id: 'runner3', lv: 7, name: 'Bưng bánh', cost: 11000, at: [7.8, -4.8], need: ['runner2'] },
-  { id: 'bike3', lv: 7, name: 'Xe giao 3', cost: 13000, at: [10.2, -4.4], need: ['bike2'], noMaps: [1] },
-  // Phố cổ: xe đạp giao trong phố nhỏ (chậm hơn xe máy 20%), quầy mang đi vẫn giữ: khoảng nửa số đơn khách tự tới lấy
-  { id: 'bicycle', lv: 4, name: 'Xe đạp giao', cost: 1500, at: [10.6, -2.1], need: ['delivery'], maps: [1] },
-  { id: 'bicycle2', lv: 6, name: 'Xe đạp giao 2', cost: 6000, at: [10.2, -4.4], need: ['bicycle'], maps: [1] },
-  { id: 'stall', lv: 7, name: 'Xe đẩy pizza', cost: 12000, at: [21, 5.4], maps: [1] }, // Phố cổ: xe đẩy bán dạo trên phố, khách +20%
+  { id: 'bike3', lv: 7, name: 'Xe giao 3', cost: 13000, at: [10.2, -4.4], need: ['bike2'] },
+  // Xe đạp giao Phố cổ (12/2026) đã bỏ: Phố cổ giờ có xe máy, bãi xe như mọi bản đồ. Giữ id để bản lưu cũ nạp được; ai đã mua thì hoàn tiền
+  { id: 'bicycle', lv: 4, name: 'Xe đạp giao', cost: 1500, at: [10.6, -2.1], need: ['delivery'], maps: [] },
+  { id: 'bicycle2', lv: 6, name: 'Xe đạp giao 2', cost: 6000, at: [10.2, -4.4], need: ['bicycle'], maps: [] },
+  { id: 'stall', lv: 7, name: 'Xe đẩy pizza', cost: 12000, at: [22.4, -5.2], maps: [1] }, // Phố cổ: xe đẩy bán dạo trên phố, khách +20%
   { id: 'waiter3', lv: 8, name: 'Phục vụ bàn', cost: 14000, at: [3.5, 8], need: ['waiter2'] },
   { id: 'sous', lv: 8, name: 'Phụ bếp', cost: 15000, at: [-8.8, -5.2], need: ['chef'] }, // đầu bếp thứ 2 ở bàn topping chính
   { id: 'stocker2', lv: 5, name: 'Nhân viên kho', cost: 6000, at: [-12.4, -3.2], need: ['stocker'] }, // thuê được cả ở bảng Nhân viên (HIRE)
@@ -460,6 +460,7 @@ export class Sim {
     this.earnedHere = save && save.earnedHere != null ? s.earnedHere : s.earned; // bản cũ: cả tiệm là chi nhánh đầu
     this.rate = s.rate; this.tut = s.tut; this.rating = s.rating; this.branch = s.branch; this.name = cleanName(s.name);
     this.unlocked = new Set(s.unlocked.filter((id) => PAD[id] || DISH[id]));
+    for (const id of ['bicycle', 'bicycle2']) if (this.unlocked.delete(id)) this.money += PAD[id].cost; // xe đạp Phố cổ đã bỏ: hoàn tiền
     // Bản cũ đã có lò 2 / băng chuyền 2 / giao hàng / máy phô mai / kho lạnh / quầy 3 thì coi như đã mở rộng bếp (miễn phí)
     if (!this.unlocked.has('kitchenXL') && XL_AFTER.some((id) => this.unlocked.has(id))) this.unlocked.add('kitchenXL');
     this.kz = this.unlocked.has('kitchenXL') ? KZ : 0; // hàng máy phía sau bếp lùi theo tường
@@ -710,7 +711,7 @@ export class Sim {
   // Món riêng bản đồ thế chỗ món thường; tiệm cũ đã có món ở chỗ đó thì giữ món cũ
   dishShown(d) { return this.has(d.id) || (inMap(d, this.map) && !this.sides.some((s) => s.dish.z === d.z)); }
   needOk(n) { return n === 'sides' ? this.sides.length > 0 : this.has(n); } // 'sides' = có máy món phụ bất kỳ (Bãi biển, Đồi thông không có Nước ngọt)
-  upHidden(id) { return (this.map === 1 && ((id === 'scooter' && !this.has('bicycle')) || id === 'lot')) || (id === 'neon' && this.map !== 3); } // Phố cổ không có xe giao, bãi xe; neon chỉ ở Phố đêm
+  upHidden(id) { return id === 'neon' && this.map !== 3; } // Phố cổ không có xe giao, bãi xe; neon chỉ ở Phố đêm
   dishLocked(id) { const d = DISH[id]; return !this.has('table2') ? 'table2' : d.lv > this.shopLv ? 'shop:' + d.lv : (d.need || []).find((n) => !this.has(n)) || null; }
   capOf(a) { return a.kind === 'player' ? 4 + 2 * this.lv('cap') + 2 * this.metaLv('arm') + (this.hasAch('farm') ? 1 : 0) : 3 + this.lv('staff') + this.staffLv(a); }
   // ---------- cấp từng nhân viên ----------
@@ -973,17 +974,15 @@ export class Sim {
     } else if (id === 'delivery') {
       this.deliv = { id: 'deliv', zone: { x: 10.9, z: -4.5 + this.kz, r: 1.2 }, box: [10.9, -6.3 + this.kz, 1.3, 1.9], in: pile('pizza', 14, 10.9, 1.0, -6.1 + this.kz),
         orders: [], orderT: 4, bikes: [], cash: { id: 'cashD', x: 9.4, z: -3.1, n: 0 } };
-      if (this.map !== 1) this.deliv.bikes.push({ i: 0, state: 'park', t: 0, T: 1, n: 0, pay: 0 }); // Phố cổ: quầy mang đi, không có xe
-      if (this.has('bike2') && this.map !== 1) this.deliv.bikes.push({ i: 1, state: 'park', t: 0, T: 1, n: 0, pay: 0 });
+      this.deliv.bikes.push({ i: 0, state: 'park', t: 0, T: 1, n: 0, pay: 0 });
+      if (this.has('bike2')) this.deliv.bikes.push({ i: 1, state: 'park', t: 0, T: 1, n: 0, pay: 0 });
       if (this.has('homes3')) this.deliv.in.max = 20;
-      if (this.has('drone') && this.map !== 1) this.deliv.bikes.push({ i: 2, drone: true, state: 'park', t: 0, T: 1, n: 0, pay: 0 });
-      if (this.has('bike3') && this.map !== 1) this.deliv.bikes.push({ i: -1, state: 'park', t: 0, T: 1, n: 0, pay: 0 });
-      if (this.map === 1) for (const [k, i] of [['bicycle', 0], ['bicycle2', 1]]) if (this.has(k)) this.deliv.bikes.push({ i, cycle: true, state: 'park', t: 0, T: 1, n: 0, pay: 0 });
-    } else if (id === 'bike3') { if (this.deliv && this.map !== 1 && !this.deliv.bikes.some((b) => b.i === -1)) this.deliv.bikes.push({ i: -1, state: 'park', t: 0, T: 1, n: 0, pay: 0 }); } // xe 3 đỗ phía bắc xe 1 (i = −1), chỗ i = 3 vướng biển hiệu
-    else if ((id === 'bicycle' || id === 'bicycle2') && this.deliv && this.map === 1) { const i = id === 'bicycle' ? 0 : 1; if (!this.deliv.bikes.some((b) => b.i === i)) this.deliv.bikes.push({ i, cycle: true, state: 'park', t: 0, T: 1, n: 0, pay: 0 }); }
-    else if (id === 'bike2') { if (this.deliv && this.map !== 1 && !this.deliv.bikes.some((b) => b.i === 1)) this.deliv.bikes.push({ i: 1, state: 'park', t: 0, T: 1, n: 0, pay: 0 }); }
+      if (this.has('drone')) this.deliv.bikes.push({ i: 2, drone: true, state: 'park', t: 0, T: 1, n: 0, pay: 0 });
+      if (this.has('bike3')) this.deliv.bikes.push({ i: -1, state: 'park', t: 0, T: 1, n: 0, pay: 0 });
+    } else if (id === 'bike3') { if (this.deliv && !this.deliv.bikes.some((b) => b.i === -1)) this.deliv.bikes.push({ i: -1, state: 'park', t: 0, T: 1, n: 0, pay: 0 }); } // xe 3 đỗ phía bắc xe 1 (i = −1), chỗ i = 3 vướng biển hiệu
+    else if (id === 'bike2') { if (this.deliv && !this.deliv.bikes.some((b) => b.i === 1)) this.deliv.bikes.push({ i: 1, state: 'park', t: 0, T: 1, n: 0, pay: 0 }); }
     else if (id === 'homes3') { if (this.deliv) this.deliv.in.max = 20; } // quầy giao chứa thêm cho đơn chung cư
-    else if (id === 'drone') { if (this.deliv && this.map !== 1 && !this.deliv.bikes.some((b) => b.drone)) this.deliv.bikes.push({ i: 2, drone: true, state: 'park', t: 0, T: 1, n: 0, pay: 0 }); }
+    else if (id === 'drone') { if (this.deliv && !this.deliv.bikes.some((b) => b.drone)) this.deliv.bikes.push({ i: 2, drone: true, state: 'park', t: 0, T: 1, n: 0, pay: 0 }); }
     else if (FIELD_Z[id] != null) this.addField(id);
     else if (id === 'press') { this.ensureRack(); this.sauceM = { id, zone: { x: -11.6, z: 3.3, r: 0.95 }, box: [-11.6, 1.8, 1.5, 1.3], in: pile('tomato', 8, -12, 1.02, 1.8), out: pile('sauce', 8, -11.15, 1.02, 1.8), t: 0 }; }
     else if (id === 'barn') { this.ensureRack(); this.barn = { id, zone: { x: -23.6, z: -4, r: 1.1 }, box: [-23.6, -6.4, 3.4, 2.4], ins: [pile('grass', 10, -24.6, 0.02, -4.85), pile('wheat', 10, -23.6, 0.02, -4.85)], out: pile(this.has('dairy') ? 'milk' : 'cheese', 8, -22.6, 0.02, -4.85), t: 0 }; }
@@ -998,8 +997,8 @@ export class Sim {
     else if (id === 'stocker' || id === 'stocker2') this.staff.push(this.agent('stocker', PAD[id].at[0], PAD[id].at[1]));
     else if (id === 'heater') this.heater = true;
     else if (id === 'mill') this.mill = { id: 'mill', zone: { x: -12.2, z: -4.4, r: 1.2 }, box: [-12.2, -6.6, 2, 2], in: pile('wheat', 10, -12.2, 0.25, -5.25), t: 0 };
-    else if (id === 'parking' && this.map !== 1) { this.lot = { slots: [], cash: { id: 'cashP', x: 19.2, z: -1.2, n: 0 } }; this.fitLot(); }
-    else if (id === 'carpark' && this.map !== 1) this.cars = { slots: CARPARK.xs.map((x, i) => ({ i, x, z: CARPARK.z, sq: i === 0, state: 'free', t: 0, who: [], n: 0, kind: 'car', col: 0 })), carT: 4, sqT: 25 };
+    else if (id === 'parking') { this.lot = { slots: [], cash: { id: 'cashP', x: 19.2, z: -1.2, n: 0 } }; this.fitLot(); }
+    else if (id === 'carpark') this.cars = { slots: CARPARK.xs.map((x, i) => ({ i, x, z: CARPARK.z, sq: i === 0, state: 'free', t: 0, who: [], n: 0, kind: 'car', col: 0 })), carT: 4, sqT: 25 };
     else if (id === 'cashier') this.staff.push(Object.assign(this.agent('cashier', 3.8, -1.3), { home: [1, -0.9], lane: 0 }));
     else if (id === 'cashier2' || id === 'cashier3' || id === 'cashier4') { const k = +id.slice(7) - 1; this.counter.lanes[k] = pile('pizza', 12, LANE_PILE_X[k], 1.05, 0.3); this.staff.push(Object.assign(this.agent('cashier', PAD[id].at[0], PAD[id].at[1]), { home: [LANE_X[k], -0.9], lane: k })); }
     else if (id === 'mixer2') this.mixer2 = { id: 'mixer2', zone: { x: -6.4, z: -2.4, r: 1.2 }, box: [-6.4, -4.1, 2.9, 1.8], out: pile('dough', 12, -5.5, 0.75, -4.1, 2), t: 0, use: 0 };
@@ -1073,7 +1072,7 @@ export class Sim {
     if (this.has('prep2')) b.push([-1.5, -4.1, 2.9, 1.7]);
     if (this.has('cashier2')) b.push([4.2, 0.3, 3.2, 1]); // quầy nối dài
     if (this.has('cashier4')) b.push([6.75, 0.3, 1.6, 1]); // quầy bán 4 nối tiếp
-    if (this.has('stall') && this.map === 1) b.push([22.4, 3.2, 2.4, 1.1]); // xe đẩy pizza Phố cổ + người bán
+    if (this.has('stall') && this.map === 1) b.push([24, -6.6, 2.4, 1.1]); // xe đẩy pizza Phố cổ + người bán
     if (this.has('busstop')) b.push([BUS_STOP.x + 0.4, BUS_STOP.z, 0.9, 2.4]); // mái chờ xe buýt
     if (this.has('tram')) b.push([TRAM_STOP.x + 0.7, TRAM_STOP.z, 1.2, 6]); // sân ga
     if (this.has('airport')) b.push([AIRPORT.x + 3.4, AIRPORT.z, 3.6, 7]); // nhà ga sân bay
@@ -1673,8 +1672,8 @@ export class Sim {
     return c;
   }
   // Khu dân cư
-  get districts() { return this.map === 1 ? 0 : (this.has('homes1') ? 1 : 0) + (this.has('homes2') ? 1 : 0) + (this.has('homes3') ? 1 : 0); }
-  get lunch() { return this.map !== 1 && this.has('homes3') && this.time % LUNCH.every < LUNCH.len; }
+  get districts() { return (this.has('homes1') ? 1 : 0) + (this.has('homes2') ? 1 : 0) + (this.has('homes3') ? 1 : 0); }
+  get lunch() { return this.has('homes3') && this.time % LUNCH.every < LUNCH.len; }
   homePay(h) { return h.d === 3 ? 1.9 : h.d === 2 ? 1.6 : 1.25; }
   get homes() { const n = this.districts; return HOUSES.map((h, i) => (h.d <= n ? i : -1)).filter((i) => i >= 0); }
   get regulars() { return this.homes.filter((i) => this.love[i] >= 3).length; } // số nhà khách quen (từ 3 tim)
@@ -1792,33 +1791,22 @@ export class Sim {
     if ((d.orderT -= dt) <= 0 && d.orders.filter((q) => !q.big).length < this.maxOrders) {
       const house = this.homes.length ? this.pickHouse() : -1;
       const n = house >= 0 && HOUSES[house].d === 3 ? 8 + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 4) + Math.min(2, this.districts); // chung cư: đơn 8–10 bánh
-      const cyc = this.map === 1 ? d.bikes.filter((b) => b.cycle).length : 0;
-      d.orders.push({ n, age: 0, skus: this.pickSkus(n), house, walk: this.map === 1 ? !cyc || Math.random() < 0.45 : undefined }); // Phố cổ: đơn khách tự tới lấy hoặc đơn chở xe đạp
-      d.orderT = (12 + Math.random() * 10) / Math.sqrt(this.attract) / (this.weather === 'rain' ? 2 : 1) / (this.night ? 1.5 : 1) / (1 + 0.35 * this.districts + (this.has('drone') ? 0.5 : 0)) / (1 + 0.08 * this.regulars) / (this.lunch ? 2.2 : 1) / (1 + 0.25 * (this.map === 1 ? d.bikes.filter((b) => b.cycle).length : 0));
+      d.orders.push({ n, age: 0, skus: this.pickSkus(n), house });
+      d.orderT = (12 + Math.random() * 10) / Math.sqrt(this.attract) / (this.weather === 'rain' ? 2 : 1) / (this.night ? 1.5 : 1) / (1 + 0.35 * this.districts + (this.has('drone') ? 0.5 : 0)) / (1 + 0.08 * this.regulars) / (this.lunch ? 2.2 : 1);
     }
     if (this.lunch !== !!this.lunchOn) { this.lunchOn = this.lunch; if (this.lunchOn) this.emit('lunch', {}); }
     for (let i = 0; i < this.mad.length; i++) if (this.mad[i] > 0) this.mad[i] -= dt;
     this.updateBooking(dt);
-    for (const o of d.orders) { o.age += dt; if (o.walk === false && o.age > 45 && !d.bikes.some((b) => b.state === 'park')) o.walk = true; } // Phố cổ: chờ xe đạp lâu thì khách tự tới lấy
+    for (const o of d.orders) o.age += dt;
     // Đơn tiệc quá 90 giây thì thành đơn thường (mất thưởng, không bị trừ sao)
     for (const o of d.orders) if (o.big && o.age > 90) { o.big = false; o.age = 0; if (this.party && this.party.order === o) this.partyEnd(false); }
     if (d.orders.length && !d.orders[0].big && d.orders[0].age > 120) { const lost = d.orders.shift(); this.homeLove(lost.house, -2); this.rating = Math.max(0, this.rating - 1); this.emit('orderLost', {}); }
-    const w = this.map === 1 ? d.orders.find((q) => q.walk !== false) : null; // Phố cổ: đơn tự lấy và đơn xe đạp không chặn nhau
-    const o = this.map === 1 ? d.orders.find((q) => q.walk === false) : d.orders[0]; const bike = d.bikes.find((b) => b.state === 'park' && !b.drone) || (o && o.n < 8 ? d.bikes.find((b) => b.state === 'park') : null); // drone không chở đơn to
-    // Phố cổ: khách tới quầy mang đi lấy luôn, không cần xe
-    if (w && d.in.n >= w.n) {
-      const o = w; d.in.n -= o.n; d.orders.splice(d.orders.indexOf(o), 1);
-      let pay = Math.round(this.sellSkus(o.skus || this.pickSkus(o.n)) * 1.2 * (o.age < 40 ? 1.2 : 1));
-      if (o.big && this.party && this.party.order === o) { pay = Math.round(pay * 2); this.partyEnd(true, Math.round(pay * 0.4)); }
-      for (let i = 0; i < o.n; i++) this.emit('move', { item: 'pizza', from: { x: d.in.x, y: 1.1, z: d.in.z }, to: { x: 12.4, y: 1, z: -6.3 } });
-      d.cash.n += pay; this.income(pay); this.served++; this.stat.sold += o.n; this.count('sold', o.n); this.count('deliv');
-      if (o.age < 40) this.count('fast');
-      this.emit('sale', { at: d.cash, v: pay, mood: 80 });
-    } else if (o && bike && d.in.n >= o.n + (this.book && !this.book.out && this.book.due - this.time < 40 ? this.book.n : 0)) {
-      d.in.n -= o.n; d.orders.splice(d.orders.indexOf(o), 1);
+    const o = d.orders[0]; const bike = d.bikes.find((b) => b.state === 'park' && !b.drone) || (o && o.n < 8 ? d.bikes.find((b) => b.state === 'park') : null); // drone không chở đơn to
+    if (o && bike && d.in.n >= o.n + (this.book && !this.book.out && this.book.due - this.time < 40 ? this.book.n : 0)) {
+      d.in.n -= o.n; d.orders.shift();
       const pay = Math.round(this.sellSkus(o.skus || this.pickSkus(o.n)) * 1.5 * (o.age < 40 ? 1.2 : 1) * (this.weather === 'rain' ? 1.3 : 1));
       const h = HOUSES[o.house];
-      Object.assign(bike, { state: 'out', t: 0, T: this.tripTime * (bike.cycle ? 1.2 : 1), n: o.n, pay, fast: o.age < 40, big: o.big, house: h ? o.house : -1, route: null });
+      Object.assign(bike, { state: 'out', t: 0, T: this.tripTime, n: o.n, pay, fast: o.age < 40, big: o.big, house: h ? o.house : -1, route: null });
       if (h) { const r = this.routeTo(bike, h); bike.route = r.pts; bike.T = r.T; bike.pay = Math.round(pay * this.homePay(h) * (1 + 0.06 * this.love[o.house])); bike.late = o.age > 60; } // khách quen boa thêm
       if (o.big && this.party && this.party.order === o) { bike.pay = Math.round(o.n * this.price * 2.5); this.partyEnd(true, Math.round(bike.pay * 0.4)); }
       for (let i = 0; i < o.n; i++) this.emit('move', { item: 'pizza', from: { x: d.in.x, y: 1.1, z: d.in.z }, to: { x: 13.6, y: 0.9, z: -6.3 + bike.i * 1.7 } });
@@ -1841,7 +1829,7 @@ export class Sim {
   updateBooking(dt) {
     const d = this.deliv; const B = this.book;
     if (!B) {
-      if (this.districts && this.tut >= 7 && this.map !== 1 && (this.bookT -= dt) <= 0) {
+      if (this.districts && this.tut >= 7 && (this.bookT -= dt) <= 0) {
         this.bookT = 100 + Math.random() * 60; const house = this.pickHouse(); if (house < 0) return;
         const n = 4 + Math.floor(Math.random() * 3);
         this.book = { house, n, due: this.time + 75 + Math.random() * 30, skus: this.pickSkus(n), out: false };
