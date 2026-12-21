@@ -47,7 +47,7 @@
 | `BUS_STOP`, `BUS_LANE`, `TRAM_STOP`, `RAIL_CROSS`, `AIRPORT`, `TRUCK` | Toạ độ trạm, làn xe |
 | `FERRY`, `RIDES.ferry` | Bến tàu du lịch (ô `ferry`): tàu chạy dọc x 23,6 tới z −21,6 rồi quay ra (`back`); mặt nước phía bắc z < −18,4 (biển ở Bãi biển, hồ ở bản đồ khác); `M.ferry/pier`, view `ferryMesh` |
 | `M.seaBridge`, `view.seaBridge` | Bãi biển: làn xe buýt, đường ray, đường băng bắc qua biển vẽ thành cầu (dầm, thành cầu, lan can, trụ) |
-| `BRIDGE`, `br`, `bridgeY`, `onBridge` | Cầu qua đường (ô `bridge`; `br` = BRIDGE rộng thêm theo nâng cấp `bridgeW`, view `buildBridge`): qua 2 làn chỉ ở dải z −0,6…1,2, người trên cầu được nâng lên (`bridgeY`), xe không dừng chờ người trên cầu |
+| `BRIDGE`, `br`, `bridgeY`, `onBridge` | Cầu qua đường (ô `bridge`; hình `M.footBridge`: mái vòm ống xanh + vòng tròn, viền 7 màu, cột chữ Y, bậc thang viền đỏ/xanh, 2 tháp thang máy kính `BRIDGE_TOWERS` (vật cản trong `boxes`); `br` = BRIDGE rộng thêm theo nâng cấp `bridgeW`, view `buildBridge`): qua 2 làn chỉ ở dải z −0,6…1,2, người trên cầu được nâng lên (`bridgeY`), xe không dừng chờ người trên cầu |
 
 ## Các hàm chính của `Sim`
 

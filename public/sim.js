@@ -1104,6 +1104,7 @@ export class Sim {
     for (const st of [this.sauceM, this.barn, this.coop, this.store, this.rack, this.dairy]) if (st) b.push(st.box);
     if (this.has('heater')) b.push([-7.6, -0.5, 0.9, 0.9]);
     if (this.has('parking')) b.push([20.4, -3.9, 1.6, 1.2]); // chòi giữ xe
+    if (this.has('bridge')) b.push([14.3, -1.7, 1, 1], [20.1, 2.3, 1, 1]); // 2 tháp thang máy kính của cầu đi bộ (BRIDGE_TOWERS trong models.js)
     if (this.has('belt1')) b.push([-3.9, -6.2 + this.kz, 2.2, 1]);
     if (this.has('mixer2')) b.push([-6.4, -4.1, 2.9, 1.8]);
     if (this.has('belt3')) b.push([-3.9, -4.1, 2.2, 1]);
