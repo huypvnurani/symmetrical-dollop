@@ -11,7 +11,7 @@ Bột ──► Máy nhào ──► Bàn topping ──► Lò nướng ──�
 - **Đứng trong vòng tròn mới làm việc.** Mỗi trạm có một vòng tròn nét đứt. Người chơi phải dừng lại trong vòng tròn khoảng 0,25 giây (hoặc lững thững trong đó 0,8 giây) thì mới làm. Đi ngang qua thì không tính.
 - Người chơi bưng tối đa 4 món lúc đầu. Nâng cấp hoặc dùng điểm thương hiệu để bưng được nhiều hơn.
 - Bỏ đồ xuống bàn, khay, lò, quầy, tủ đệm **không giới hạn**: mang tới bao nhiêu nhận bấy nhiêu (người chơi và nhân viên). Hình chỉ vẽ tối đa bằng sức chứa của khay (vd bàn topping 10 cái), nhiều hơn thì hiện thẻ số "×N" trên đỉnh chồng. Máy tự làm / tự chuyển (máy nhào, băng chuyền, cối xay…) vẫn dừng khi khay đủ sức chứa.
-- **Người chơi đi tự do khắp bản đồ** (`roam()` trong `sim.js`; khách và nhân viên vẫn đi theo `WALK`): trong tiệm chỉ đi trên sàn và qua cửa (không xuyên tường, hàng rào sân); không xuyên nhà dân, chung cư, máy móc; đường lớn có làn xe buýt thì chỉ qua ở vạch, đã mua Cầu qua đường thì chỉ qua bằng cầu; ray tàu điện chỉ qua ở vạch (khi có sân bay); không xuống nước – biển (Bãi biển) và sông phía bắc chỉ đi trên bến tàu du lịch, sông qua bằng **cầu đi bộ qua sông** (`RIVER_BRIDGE`, có sẵn ở các bản đồ không có biển, tàu du lịch chạy bên dưới).
+- **Người chơi đi tự do khắp bản đồ** (`roam()` trong `sim.js`; khách và nhân viên vẫn đi theo `WALK`): trong tiệm chỉ đi trên sàn và qua cửa (không xuyên tường, hàng rào sân); không xuyên nhà dân, chung cư, máy móc; đường lớn có làn xe buýt thì chỉ qua ở vạch, đã mua Cầu qua đường hoặc Hầm đi bộ thì chỉ qua bằng cầu / hầm; ray tàu điện chỉ qua ở vạch (khi có sân bay); không xuống sông phía bắc, chỉ đi được trên bến tàu du lịch. Cầu qua sông chỉ dành cho xe, không có cầu đi bộ ở đó.
 - **Cầm đồ mà không bỏ xuống được** (vd tay đầy bột, bàn topping và khay bánh sống đều đầy): đứng yên ở trạm làm ra món đó thì trả lại vào khay (không tự lấy lên lại tới khi bước ra khỏi vòng); hoặc đứng ở thùng rác 1 giây thì bỏ hết đồ đang cầm (rác thì bỏ ngay). Cầm đồ quá 12 giây không bỏ xuống được thì có gợi ý chỉ tới thùng rác.
 - Mỗi bước đều làm tay được. Thuê người hoặc mua máy thì bước đó tự chạy:
 
@@ -47,7 +47,7 @@ Bột ──► Máy nhào ──► Bàn topping ──► Lò nướng ──�
 
 ## Giao hàng và khu dân cư
 
-Phố dân cư nằm xa tiệm (đường ngang z 28, chừa chỗ cho Mở rộng sân), vỉa hè 2 bên rộng 1,6 m. Trạm xe buýt ở z 22,5 sát đầu phố.
+Phố dân cư nằm xa tiệm (đường ngang z 40, chừa chỗ cho Mở rộng sân), vỉa hè 2 bên rộng 2 m. Trạm xe buýt ở z 31 sát đầu phố.
 
 - Có ô **Giao hàng** thì đơn giao hiện trên bảng ở quầy giao. Nhân viên bưng bánh đặt đủ số bánh, xe giao chở đi, về thì có tiền ở quầy giao. Đơn giao trả gấp 1,5 so với bán tại quầy, giao trong 40 giây đầu được thêm 20%.
 - **Khu dân cư** (phía dưới bên trái bản đồ, dọc một đường ngang nối với đường lớn):

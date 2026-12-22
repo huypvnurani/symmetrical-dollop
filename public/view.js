@@ -2,10 +2,14 @@
 import * as THREE from 'three';
 import * as M from './models.js';
 
-export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
+const YACHT_Z = -36.4; // du thuyền đậu cuối cầu tàu
+const SEA_Z = -50; // Bãi biển: phía bắc sông là dải cát rồi tới biển
+const VIP_GATE = [11.9, 13.7]; // lối vào phòng VIP trên hàng rào trái sân
+
+export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.8;
 import { staffName } from './sim.js';
-import { CARPARK, CAR_ROWS, FERRY, WZ, RIVER_BRIDGE, STAIRS } from './sim.js';
-import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, EAST_WALK, BRIDGE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
+import { CARPARK, CAR_ROWS, FERRY, WZ, STAIRS, RIVER, LOT, lotRows, TUNNEL, WEST_WALK, roadSegs, DOOR, BACK_DOOR, FARM, MILL, DAIRY, HEATER, BOOTH, STALL, BIKE_AT, K_X, BK, BK2, BELT1, BELT2_Z, CZ, SIDE_X, ROAD_N, ROAD_S } from './sim.js';
+import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 const FLY = 0.24; // giây bay của món đồ
@@ -101,7 +105,7 @@ export class View {
     this.bubbles = []; // bong bóng số bánh của khách đầu mỗi quầy
     this.floatTex = new Map();
     this.setSim(sim);
-    this.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, +localStorage.getItem('yuhpizza.zoom') || 1));
+    this.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, +localStorage.getItem('yuhpizza.zoom') || 1.15));
     this.resize();
     addEventListener('resize', () => this.resize());
   }
@@ -118,35 +122,25 @@ export class View {
     const put = (o, x, z, ry = 0) => { o.position.x = x; o.position.z = z; o.rotation.y = ry; w.add(o); return o; };
     this.put = put;
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: T.grass }));
-    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.14; ground.receiveShadow = true; w.add(ground);
-    // Hồ / sông phía bắc cho tàu du lịch ở các bản đồ không có biển (không cắt qua đường ray x 31)
-    if (!T.sea) { const lake = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 60), new THREE.MeshLambertMaterial({ color: T.snow ? 0x9fd3e6 : T.dusk ? 0x3f6f8f : 0x5cc4e0 })); lake.rotation.x = -Math.PI / 2; lake.position.set(24.6, -0.12, -48.4); w.add(lake); w.add(M.footBridge(RIVER_BRIDGE, { x0: RIVER_BRIDGE.l0, x1: RIVER_BRIDGE.l1 })); /* cầu đi bộ qua sông, tàu du lịch chạy bên dưới */ w.add(new M.Build().box(9, 0.1, 0.5, 0xb9a98a, 24.6, -0.15, -18.3).mesh(false)); }
-    if (T.sea) { const sea = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), new THREE.MeshLambertMaterial({ color: 0x5cc4e0 })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.12, -48); w.add(sea); }
-    const path = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 200), new THREE.MeshLambertMaterial({ color: T.path })); // vỉa hè đường lớn x 11,9–15,1 (sát tường tiệm) + nền đường
-    path.rotation.x = -Math.PI / 2; path.position.set(15.6, -0.13, 0); path.receiveShadow = true; w.add(path);
-    { const sb = new M.Build(); const seam = T.dusk ? 0x333b45 : 0xbfb29a; // ron gạch + bó vỉa dọc mép đường
-      sb.box(0.12, 0.1, 200, T.dusk ? 0x56606b : 0xb8ae9c, 15.05, -0.12, 0, 0, 0.01);
-      for (const x of [12.95, 14]) sb.box(0.04, 0.02, 200, seam, x, -0.115, 0, 0, 0.005);
-      for (let z = -99.5; z < 100; z += 1.05) sb.box(3.1, 0.02, 0.04, seam, 13.5, -0.115, z, 0, 0.005);
-      // vỉa hè bên kia đường (EAST_WALK): nền gạch + bó vỉa ở mép đường
-      sb.box(EAST_WALK.x1 - EAST_WALK.x0, 0.06, 200, T.path, (EAST_WALK.x0 + EAST_WALK.x1) / 2, -0.14, 0, 0, 0.01);
-      sb.box(0.12, 0.1, 200, T.dusk ? 0x56606b : 0xb8ae9c, EAST_WALK.x0 + 0.05, -0.12, 0, 0, 0.01);
-      sb.box(0.04, 0.02, 200, seam, (EAST_WALK.x0 + EAST_WALK.x1) / 2, -0.105, 0, 0, 0.005);
-      for (let z = -99.5; z < 100; z += 1.05) sb.box(EAST_WALK.x1 - EAST_WALK.x0 - 0.1, 0.02, 0.04, seam, (EAST_WALK.x0 + EAST_WALK.x1) / 2, -0.105, z, 0, 0.005);
-      w.add(sb.mesh(false)); }
-    w.add(new M.Build().box(2, 0.12, 4, T.path, 13, -0.14, 2.4).mesh(false));
-    w.add(new M.Build().box(1.2, 0.1, 1.6, T.path, -10.6, -0.13, -1.4).mesh(false)); // bậc cửa sau
+    // Mặt đất chia 2 phần, giữa là lòng sông thấp chảy ngang phía bắc (mọi bản đồ); Bãi biển: xa hơn nữa là biển
+    const flat = (x, z, w, d, col, y, mat = {}) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color: col, ...mat })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; w0.add(m); return m; };
+    const w0 = w; const GX = 15; const GW = 260; const water = T.snow ? 0x9fd3e6 : T.dusk ? 0x3f6f8f : 0x5cc4e0;
+    flat(GX, (RIVER.z1 + 130) / 2, GW, 130 - RIVER.z1, T.grass, -0.14);
+    const nz = T.sea ? SEA_Z : -130; flat(GX, (nz + RIVER.z0) / 2, GW, RIVER.z0 - nz, T.grass, -0.14);
+    if (T.sea) flat(GX, SEA_Z - 45, GW, 90, 0x5cc4e0, -0.3);
+    flat(GX, (RIVER.z0 + RIVER.z1) / 2, GW, RIVER.z1 - RIVER.z0 + 0.4, water, RIVER.y); w.add(M.riverBanks(RIVER, GW, GX));
+    this.roadMesh = null; this.buildRoads(); this.overWater(BUS_LANE.mid, BUS_LANE.x1 - BUS_LANE.x0); // đường lớn + cầu xe qua sông: có sẵn từ đầu
+    w.add(new M.Build().box(1.4, 0.12, DOOR.z1 - DOOR.z0, T.path, FLOOR.x1 + 0.1, -0.14, (DOOR.z0 + DOOR.z1) / 2).mesh(false));
+    w.add(new M.Build().box(1.3, 0.1, 1.8, T.path, FLOOR.x0 - 0.6, -0.13, (BACK_DOOR.z0 + BACK_DOOR.z1) / 2).mesh(false)); // bậc cửa sau
     this.floorMesh = null; this.layFloor();
     this.wallMesh = null; this.paintWalls();
-    put(M.fence(8.6 - this.wz), 11.9, -4.4 + this.wz / 2, Math.PI / 2); put(M.fence(4), 11.9, 6.3, Math.PI / 2);
-    put(M.plant(1.1), 11.2, -0.6); put(M.plant(1.1), 11.2, 4.8); // 2 bên cửa ra vào (khe z −0,1…4,3), không chắn lối put(M.plant(0.9), 11.2, -8.2);
-    // Cây / toà nhà (Phố đêm) trang trí: đặt ngoài mọi chỗ chơi (đường ray x 31, lối qua ray z 5,6–7,6, bãi ô tô, phố dân cư z 23–33),
-    // không đứng phía trước (x, z lớn hơn) ô mua nào để khỏi che; lỡ che nhân vật thì mờ đi như nhà kho
-    const trees = [[36, -6, 1.5], [36, -17, 1.2], [40, 27, 1.6], [-16.2, 12.6, 1.5], [-21, 12, 1.3], [-25, 30, 1.4], [25, 36, 1.2], [5.5, -18.6, 1.6], [-8, -18.6, 1.3], [-29, -2, 1.4], [-28, 8, 1.2], [44, -24, 1.3], [-18, -13, 1.4]];
+    const fx = FLOOR.x1 - 0.1; const fz0 = FLOOR.z0 + this.wz; put(M.fence(DOOR.z0 - fz0), fx, (fz0 + DOOR.z0) / 2, Math.PI / 2); put(M.fence(FLOOR.z1 - 0.1 - DOOR.z1), fx, (DOOR.z1 + FLOOR.z1 - 0.1) / 2, Math.PI / 2);
+    put(M.plant(1.1), 15.1, DOOR.z0 - 0.7); put(M.plant(1.1), 15.1, DOOR.z1 + 0.6); // 2 bên cửa ra vào, không chắn lối
+    // Cây / toà nhà (Phố đêm) trang trí: đặt ngoài mọi chỗ chơi; lỡ che nhân vật thì mờ đi như nhà kho
+    const trees = [[43.6, 14, 1.3], [43.6, 38, 1.2], [53.6, -23, 1.5], [55, 20, 1.6], [55, 34, 1.3], [-21, 25, 1.5], [-30, 27, 1.3], [-34, 36, 1.4], [-31, 46, 1.2], [-24, -21, 1.6], [-33, -22, 1.3], [-10, -25.5, 1.4], [4, -25.8, 1.2]];
     const deco = [];
     for (const [x, z, s] of trees) {
-      const o = T.tree === 'palm' ? M.palm(s) : T.tree === 'pine' ? M.pine(s, T.snow) : T.tree === 'building' ? M.building(3 + s * 2, 3 + s * 3, 3, [0x6c5b8a, 0x4b6584, 0x8a5b6c][Math.round(s * 10) % 3]) : M.tree(s);
+      const o = T.tree === 'palm' ? M.palm(s) : T.tree === 'pine' ? M.pine(s, T.snow) : T.tree === 'building' ? M.building(1.6 + s, 3 + s * 3, 2.6, [0x6c5b8a, 0x4b6584, 0x8a5b6c][Math.round(s * 10) % 3]) : M.tree(s);
       put(o, x, z, T.tree === 'building' ? 0 : x); deco.push(o);
     }
 
@@ -157,14 +151,14 @@ export class View {
     for (const st of [sim.mixer, sim.prep, sim.counter]) this.zone(st);
     this.ovens = []; sim.ovens.slice(0, 1).forEach((o) => this.addOven(o));
     put(M.table(this.tableKind(sim.tables[0])), sim.tables[0].x, sim.tables[0].z);
-    this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.ferryMesh = null; this.pierMesh = null; this.railMesh = null; this.walkMesh = null; this.etas = [];
-    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.signPost = null; this.blades = null; this.board = null; this.lotMesh = null; this.carSlots = null; this.carMesh = null; this.bridgeMesh = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null; this.bigMascot = null; this.adMesh = null;
+    this.hook2 = null; this.busMesh = null; this.tramMesh = null; this.planeMesh = null; this.ferryMesh = null; this.pierMesh = null; this.railMesh = null; this.etas = [];
+    this.belts = {}; this.bikes = []; this.slots = []; this.mascots = []; this.occluders = []; this.signPost = null; this.blades = null; this.board = null; this.carSlots = null; this.bridgeMesh = null; this.homesMesh = null; this.homePins = []; this.hearts = []; this.heartKey = null; this.bookTag = null; this.bookKey = null; this.bigMascot = null; this.bigMascotBox = null; this.adMesh = null;
     for (const o of deco) this.occluder(o); // cây / toà nhà trang trí che nhân vật thì mờ đi
     this.decor = new THREE.Group(); w.add(this.decor);
     this.fieldMeshes = {}; this.cows = []; this.fires = []; this.truckMesh = null; this.trays = null; this.trayKey = null; this.rackMesh = null; this.rackKey = null; this.yachtMesh = null; this.lightBase = null; this.nightK = 0;
     this.mapDecor();
     for (const id of sim.unlocked) this.addUnlocked(id, false);
-    if (!sim.has('yard')) this.edge = put(M.fence(22), 1, FLOOR.z1 - 0.1);
+    if (!sim.has('yard')) this.edge = put(M.fence(FLOOR.x1 - FLOOR.x0 - 0.2), (FLOOR.x0 + FLOOR.x1) / 2, FLOOR.z1 - 0.1);
     this.buildDecor();
     this.syncPads();
     this.tier = -1;
@@ -214,12 +208,12 @@ export class View {
   layFloor() {
     if (this.floorMesh) this.world.remove(this.floorMesh);
     const st = M.FLOOR_STYLES[this.sim.floorStyle];
-    this.floorMesh = M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z0 + this.wz, FLOOR.z1, -2, st ? { ...this.theme, ...st } : this.theme); this.world.add(this.floorMesh);
+    this.floorMesh = M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z0 + this.wz, FLOOR.z1, -1.2, st ? { ...this.theme, ...st } : this.theme); this.world.add(this.floorMesh);
   }
   paintWalls() {
     const T = this.theme; const p = PAINT[this.sim.lv('paint')];
     if (this.wallMesh) this.world.remove(this.wallMesh);
-    this.wallMesh = M.walls(p || T.wall || M.C.wall, T.trim || M.C.red, T.base || M.C.teal, this.wz); this.world.add(this.wallMesh);
+    this.wallMesh = M.walls(FLOOR, BACK_DOOR, p || T.wall || M.C.wall, T.trim || M.C.red, T.base || M.C.teal, this.wz); this.world.add(this.wallMesh);
     this.wallMesh.material = this.wallMesh.material.clone(); this.wallMesh.material.transparent = true; this.wallFade = 1; // để làm mờ khi đứng sau bếp
   }
 
@@ -232,12 +226,32 @@ export class View {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
     this.put(m, st.zone.x, st.zone.z).position.y = 0.015; m.scale.setScalar(Math.min(1, st.zone.r / 1.3)); this.zones.push({ m, st });
   }
-  // Hàng rào trái sân: có phòng VIP thì chừa lối 1,8m ngay thảm đỏ (z 10,4…12,2)
+  // Hàng rào trái sân: có phòng VIP thì chừa lối 1,8m ngay thảm đỏ (VIP_GATE)
   yardFenceL() {
     if (!this.sim.has('yard')) return;
     for (const f of this.fenceL || []) this.world.remove(f);
-    const zEnd = this.sim.has('yard2') ? FLOOR.yardZ2 : FLOOR.yardZ1; const seg = (a, b) => this.put(M.fence(b - a), -9.9, (a + b) / 2, Math.PI / 2);
-    this.fenceL = this.sim.has('vip') ? [seg(8.6, 10.4), seg(12.2, zEnd)] : [seg(8.6, zEnd)];
+    const a0 = FLOOR.z1 + 0.2; const zEnd = this.sim.yardEnd; const seg = (a, b) => this.put(M.fence(b - a), FLOOR.x0 + 0.1, (a + b) / 2, Math.PI / 2);
+    this.fenceL = this.sim.has('vip') ? [seg(VIP_GATE[0] - 0.1, VIP_GATE[0]), seg(VIP_GATE[1], zEnd)] : [seg(a0, zEnd)];
+  }
+  // Mặt đường: vẽ lại mỗi khi có thêm đường / bãi (bộ đường chung M.roads, khai báo ở roadSegs trong sim.js)
+  buildRoads() {
+    const sim = this.sim; const T = this.theme; if (this.roadMesh) this.world.remove(this.roadMesh);
+    const bays = [];
+    if (sim.lot) { const n = sim.lot.slots.length; for (let r = 0; r < lotRows(sim.lv('lot')); r++) for (let i = 0; i <= Math.min(LOT.per, n - r * LOT.per); i++) bays.push([LOT.sx + (i - 0.5) * LOT.dx, LOT.sz + r * LOT.dz, 0.07, 1.8]); }
+    if (sim.cars) {
+      for (const r of CAR_ROWS.slice(0, 1 + sim.lv('carLot'))) for (let i = 0; i <= CARPARK.xs.length; i++) bays.push([CARPARK.xs[0] + (i - 0.5) * CARPARK.bay, r.z, 0.08, CARPARK.deep - 0.5]);
+      const s = CAR_ROWS[0]; bays.push([CARPARK.xs[0], s.z, 0.9, 0.18, 0xffd23f], [CARPARK.xs[0], s.z, 0.18, 0.9, 0xffd23f]); // chỗ đầu hàng đầu dành xe ưu tiên
+    }
+    const skip = [[RIVER.z0 - 0.3, RIVER.z1 + 0.3]]; if (T.sea) skip.push([-200, SEA_Z + 0.3]);
+    this.roadMesh = M.roads(roadSegs(sim), {
+      walk: T.path, seam: T.dusk ? 0x333b45 : 0xbfb29a, kerb: T.dusk ? 0x7a8592 : 0, skip, bays,
+      cross: sim.has('bridge') || sim.has('tunnel') ? null : { x0: BUS_LANE.x0, x1: BUS_LANE.x1, z0: BUS_LANE.cross0, z1: BUS_LANE.cross1 }, // có cầu / hầm thì bỏ vạch qua đường
+      plazas: SIDEWALKS.filter((q) => sim.has(q[4])),
+    }); this.world.add(this.roadMesh);
+  }
+  // Đường / ray / đường băng đi qua sông (và biển ở Bãi biển) thì có cầu đỡ
+  overWater(cx, w) {
+    this.put(M.roadBridge(w, RIVER.z0 - 0.4, RIVER.z1 + 0.4, -RIVER.y), cx, 0); if (this.theme.sea) this.put(M.roadBridge(w, ROAD_N - 44, SEA_Z + 0.4), cx, 0);
   }
   // Nhà lớn có thể che nhân vật: tách vật liệu riêng (trong suốt được) để làm mờ khi đứng sau
   occluder(o) {
@@ -250,34 +264,34 @@ export class View {
     const sim = this.sim; let o = null;
     if (id.startsWith('table')) { const t = sim.tables.find((q) => q.id === id); o = this.put(M.table(this.tableKind(t)), t.x, t.z); }
     else if (id === 'oven2') o = this.addOven(sim.ovens[1]);
-    else if (id === 'belt1') { o = this.put(M.belt(2.1), -3.9, -6 + sim.kz); this.belts.belt1 = o; }
+    else if (id === 'belt1') { o = this.put(M.belt(BELT1.len), BELT1.x, BK + sim.kz); this.belts.belt1 = o; }
     else if (id === 'belt2') this.makeBelt2();
-    else if (DISHES.some((d) => d.id === id)) { const s = sim.sides.find((q) => q.id === id); o = this.put(M.sideMachine(id), s.box[0], s.box[1], s.turn ? Math.PI / 2 : 0); this.zone(s); if (s.z > 12 && this.yardPlant) this.yardPlant.visible = false; }
+    else if (DISHES.some((d) => d.id === id)) { const s = sim.sides.find((q) => q.id === id); o = this.put(M.sideMachine(id), s.box[0], s.box[1]); this.zone(s); if (s.z > 18 && this.yardPlant && !sim.has('yard2')) this.yardPlant.visible = false; }
     else if (sim.fields.some((q) => q.id === id)) {
       const f = sim.fields.find((q) => q.id === id);
       o = this.drawField(f); this.put(M.cart(), f.box[0], f.box[1]); this.zone(f);
-      if (id === 'farm') { this.put(M.fence(15.4), -18.1, -8.9); this.put(M.fence(16.6), -25.8, -0.5, Math.PI / 2); this.put(M.fence(15.4), -18.1, 8.2); }
-    } else if (id === 'press') { this.addRack(); o = this.put(M.saucePress(), sim.sauceM.box[0], sim.sauceM.box[1]); this.zone(sim.sauceM); this.put(M.tomatoBed(), -13, 1.9); }
+      if (id === 'farm') { const F = FARM; this.put(M.fence(F.x1 - 3.4 - F.x0), (F.x0 + F.x1 - 3.4) / 2, F.z0); this.put(M.fence(F.z1 - F.z0), F.x0, (F.z0 + F.z1) / 2, Math.PI / 2); this.put(M.fence(F.x1 - F.x0), (F.x0 + F.x1) / 2, F.z1); }
+    } else if (id === 'press') { this.addRack(); o = this.put(M.saucePress(), sim.sauceM.box[0], sim.sauceM.box[1]); this.zone(sim.sauceM); this.put(M.tomatoBed(), -15.6, 2.2); }
     else if (id === 'dairy') {
-      o = this.put(M.dairy(), sim.dairy.box[0], sim.dairy.box[1]); this.zone(sim.dairy); this.occluder(o);
+      o = this.put(M.dairy(BK + sim.kz - DAIRY.z), sim.dairy.box[0], sim.dairy.box[1]); this.zone(sim.dairy); this.occluder(o);
     }
     else if (id === 'barn') {
       this.addRack(); o = this.put(M.barn(), sim.barn.box[0], sim.barn.box[1]); this.zone(sim.barn); this.occluder(o);
-      this.world.add(new M.Build().box(15, 0.08, 3.2, this.theme.path, -4.5, -0.12, -14, 0, 0.01).box(1.6, 0.08, 4.2, this.theme.path, -11.2, -0.12, -10.5, 0, 0.01).mesh(false)); // lối sau bếp tới máy làm phô mai
-      for (let i = 0; i < 3; i++) { const c = this.put(M.cow(i / 3), -24 + i * 0.9, -1 + i * 1.3, i * 2); c.userData = { ph: i * 2.1, x: -24 + i * 0.9, z: -1 + i * 1.3 }; this.cows.push(c); }
+      this.world.add(new M.Build().box(25.2, 0.08, 4.4, this.theme.path, -3.8, -0.12, -17.5, 0, 0.01).box(1.8, 0.08, 4, this.theme.path, -15.5, -0.12, -13.4, 0, 0.01).mesh(false)); // lối sau bếp tới máy làm phô mai
+      for (let i = 0; i < 3; i++) { const c = this.put(M.cow(i / 3), -34.6 + i * 1.3, -3.4 + i * 2.2, i * 2); c.userData = { ph: i * 2.1, x: -34.6 + i * 1.3, z: -3.4 + i * 2.2 }; this.cows.push(c); }
     } else if (id === 'coop') {
       this.addRack(); o = this.put(M.coop(), sim.coop.box[0], sim.coop.box[1]); this.zone(sim.coop); this.occluder(o);
-      for (let i = 0; i < 4; i++) { const x = -25 + (i % 2) * 2.2; const z = 3.2 + Math.floor(i / 2) * 0.5; const c = this.put(M.chicken(i / 4), x, z, i); c.userData = { ph: i * 1.7, x, z, s: 0.5 }; this.cows.push(c); }
+      for (let i = 0; i < 4; i++) { const x = -35.6 + (i % 2) * 4.6; const z = 7.4 + Math.floor(i / 2) * 1.4; const c = this.put(M.chicken(i / 4), x, z, i); c.userData = { ph: i * 1.7, x, z, s: 0.5 }; this.cows.push(c); }
     } else if (id === 'cold') {
       // Kho lạnh sau tường sau, góc phải; xe tải đỗ làn trong bên phải, dỡ thùng ra pallet
       this.addRack(); o = this.put(M.coldStore(), sim.store.box[0], sim.store.box[1]); this.zone(sim.store); this.occluder(o);
-      this.world.add(new M.Build().box(9.9, 0.08, 3.2, this.theme.path, 7.95, -0.12, -14, 0, 0.01).box(1.2, 0.08, 4.2, this.theme.path, 12.8, -0.12, -10.5, 0, 0.01).mesh(false));
+      this.world.add(new M.Build().box(7.4, 0.08, 4.4, this.theme.path, 12.5, -0.12, -17.5, 0, 0.01).mesh(false));
       this.put(M.pallet(), PALLET.x, PALLET.z); this.zone(sim.pallet);
-      this.truckMesh = this.put(sim.map === 2 ? M.cargoBoat() : M.truck(), TRUCK.x, TRUCK.fromZ); // Bãi biển: tàu hàng cập cầu cảng thay xe tải
-    } else if (id === 'heater') { o = this.put(M.heater(), -7.6, -0.5, Math.PI / 2); this.fires.push(o.userData.fire); }
+      this.truckMesh = this.put(sim.map === 2 ? M.cargoBoat() : M.truck(), TRUCK.x, TRUCK.fromZ); // Bãi biển: tàu hàng chạy dưới sông thay xe tải
+    } else if (id === 'heater') { o = this.put(M.heater(), HEATER.x, HEATER.z, Math.PI / 2); this.fires.push(o.userData.fire); }
     else if (id === 'mill') {
-      o = this.put(M.mill(), sim.mill.box[0], sim.mill.box[1]); this.blades = o.userData.blades; this.zone(sim.mill);
-      if (sim.kz) this.world.add(new M.Build().box(0.26, 0.26, 2.9, M.C.steel, -7.7, 1.57, -7.4, 0, 0.12).mesh(false)); // ống bột nối dài tới máy nhào đã lùi
+      o = this.put(M.mill(K_X.mixer - 1.3 - MILL.x), sim.mill.box[0], sim.mill.box[1]); this.blades = o.userData.blades; this.zone(sim.mill);
+      if (sim.kz) this.world.add(new M.Build().box(0.26, 0.26, 3.6, M.C.steel, K_X.mixer - 1.3, 1.57, BK - 1.5, 0, 0.12).mesh(false)); // ống bột nối dài tới máy nhào đã lùi
     }
     else if (id === 'delivery') {
       o = this.put(M.shelf(), sim.deliv.box[0], sim.deliv.box[1]); this.zone(sim.deliv);
@@ -287,52 +301,53 @@ export class View {
         ctx.fillStyle = '#fff'; font(ctx, 26); ctx.fillText('Đơn giao', 128, 30);
         fitText(ctx, list.length ? list.join('  ·  ') : 'chưa có', 46, 236); ctx.fillText(list.length ? list.join('  ·  ') : 'chưa có', 128, 82);
       });
-      this.board.material.map = this.boardTex; this.board.position.set(10.9, 2.6, -6.3 + sim.kz); this.board.scale.set(2.2, 1.1, 1); this.world.add(this.board); this.boardKey = null;
+      this.board.material.map = this.boardTex; this.board.position.set(K_X.deliv, 2.6, BK + sim.kz); this.board.scale.set(2.2, 1.1, 1); this.world.add(this.board); this.boardKey = null;
       for (const b of sim.deliv.bikes) this.addBike(b);
     } else if (id === 'bike2' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.i === 1); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
     else if (id === 'drone' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.drone); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
     else if (id === 'homes1' || id === 'homes2' || id === 'homes3') this.buildHomes();
-    else if (id === 'parking') { o = this.put(M.booth(), 20.4, -3.9); this.buildLot(); }
+    else if (id === 'parking') { o = this.put(M.booth(), BOOTH.x, BOOTH.z); this.buildLot(); }
     else if (id === 'carpark' && sim.cars) this.buildCars();
-    else if (id === 'mixer2') { o = this.put(M.mixer(), -6.4, -4.1); this.hook2 = o.userData.hook; this.zone(sim.mixer2); } // khay bột quay về phía băng chuyền 3
-    else if (id === 'belt3') { o = this.put(M.belt(2.1), -3.9, -4.1); this.belts.belt3 = o; }
-    else if (id === 'prep2') { o = this.put(M.prep(), -1.5, -4.1, Math.PI); if (sim.prep2) this.zone(sim.prep2); }
-    else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, 0.3); this.put(M.register(), 3.1, 0.2).position.y = 1.03; }
-    else if (id === 'bridge') this.buildBridge();
-    else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.put(M.busLane(BUS_LANE), 0, 0); this.seaBridge((BUS_LANE.x0 + BUS_LANE.x1) / 2, BUS_LANE.x1 - BUS_LANE.x0); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
+    else if (id === 'mixer2') { o = this.put(M.mixer(), K_X.mixer, BK2); this.hook2 = o.userData.hook; this.zone(sim.mixer2); } // khay bột quay về phía băng chuyền 3
+    else if (id === 'belt3') { o = this.put(M.belt(BELT1.len), BELT1.x, BK2); this.belts.belt3 = o; }
+    else if (id === 'prep2') { o = this.put(M.prep(), K_X.prep, BK2, Math.PI); if (sim.prep2) this.zone(sim.prep2); }
+    else if (id === 'cashier2') { o = this.put(M.counter(), 4.2, CZ); this.put(M.register(), 3.1, CZ - 0.1).position.y = 1.03; }
+    else if (id === 'bridge') { this.buildBridge(); this.buildRoads(); }
+    else if (id === 'tunnel') { o = this.put(M.tunnelGates(TUNNEL, BUS_LANE), 0, 0); o.name = 'tunnel'; this.buildRoads(); }
+    else if (id === 'busstop') { o = this.put(M.busStop(), BUS_STOP.x, BUS_STOP.z); this.busMesh = this.put(M.bus(), BUS_STOP.road, -40); this.addEta('bus', BUS_STOP.x, 3.1, BUS_STOP.z); }
     else if (id === 'bike3' && sim.deliv) { const b = sim.deliv.bikes.find((q) => q.i === -1); if (b && !this.bikes.some((q) => q.b === b)) this.addBike(b); }
-    else if (id === 'cashier4') o = this.put(M.counterEnd(), 6.75, 0.3);
-    else if (id === 'stall' && sim.map === 1) { o = this.put(M.pushcart(), 24.4, 1.4); this.put(M.person('cashier', 0.4), 23.2, 1.4, Math.PI / 4); } // giữa cầu đi bộ và bãi ô tô
-    else if (id === 'ferry') { this.buildPier(); o = this.pierMesh; this.ferryMesh = this.put(M.ferry(), FERRY.road, -45); this.addEta('ferry', FERRY.x - 2.4, 3.4, FERRY.shore + 0.9); }
-    else if (id === 'billboard') { o = this.put(M.billboard(), 35, -14, Math.PI / 4); /* bên kia đường ray, không che bãi xe / bến tàu */ this.adMesh = o.userData.face; this.adFace(); }
+    else if (id === 'cashier4') o = this.put(M.counterEnd(), 6.75, CZ);
+    else if (id === 'stall' && sim.map === 1) { o = this.put(M.pushcart(), STALL.x, STALL.z); this.put(M.person('cashier', 0.4), STALL.x - 1.5, STALL.z, Math.PI / 4); }
+    else if (id === 'ferry') { this.buildPier(); o = this.pierMesh; this.ferryMesh = this.put(M.ferry(), FERRY.px + 60, FERRY.berth[0]); this.addEta('ferry', FERRY.x - 2.4, 3.4, FERRY.shore + 0.9); }
+    else if (id === 'billboard') { o = this.put(M.billboard(), 53, -13, Math.PI / 4); /* bên kia đường ray, không che bãi xe / bến tàu */ this.adMesh = o.userData.face; this.adFace(); }
     else if (id === 'vip') {
-      o = this.put(M.vipLounge(), -13.2, 11.3);
+      o = this.put(M.vipLounge(), FLOOR.x0 - 3.3, (VIP_GATE[0] + VIP_GATE[1]) / 2);
       const tex = canvasTex(256, 100, (ctx) => {
         ctx.fillStyle = '#5b2a7a'; ctx.beginPath(); ctx.roundRect(4, 4, 248, 92, 22); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#ffc22e'; ctx.stroke();
         ctx.fillStyle = '#ffc22e'; font(ctx, 62); ctx.fillText('VIP', 128, 54);
       }); tex.userData.redraw(); o.userData.sign.material.map = tex;
       this.yardFenceL();
     } else if (id === 'mascot') { // linh vật pizza bơm hơi ở góc sân, ngoài hàng rào
-      o = new THREE.Group(); const p = M.person('mascot', 0.55); p.scale.setScalar(1.8); o.add(p); this.put(o, 12.2, 15.9, Math.PI / 4); this.bigMascot = p;
+      o = new THREE.Group(); const p = M.person('mascot', 0.55); p.scale.setScalar(1.8); o.add(p); this.put(o, 11.5, sim.yardEnd + 2.2, Math.PI / 4); this.bigMascot = p; this.bigMascotBox = o;
     }
-    if (id === 'tram' || id === 'airport') { this.world.remove(this.walkMesh); this.walkMesh = this.put(M.sidewalk(SIDEWALKS.filter((w) => sim.has(w[4]))), 0, 0); }
+    if (id === 'tram' || id === 'airport') this.buildRoads();
     if (id === 'airport') {
-      if (this.railMesh) { this.world.remove(this.railMesh); this.railMesh = this.put(M.rails(140, RAIL_CROSS), TRAM_STOP.road, 0); }
-      this.put(M.runway(160), AIRPORT.road, 0); this.seaBridge(AIRPORT.road, 7); o = this.put(M.terminal(), AIRPORT.x + 3.4, AIRPORT.z);
+      if (this.railMesh) { this.world.remove(this.railMesh); this.railMesh = this.put(M.rails(200, RAIL_CROSS), TRAM_STOP.road, 0); }
+      this.put(M.runway(220), AIRPORT.road, 0); this.overWater(AIRPORT.road, 7); o = this.put(M.terminal(), AIRPORT.x + 3.4, AIRPORT.z);
       this.planeMesh = this.put(M.plane(), AIRPORT.road, -45); this.addEta('plane', AIRPORT.x + 1.6, 3.6, AIRPORT.z);
     }
     else if (id === 'tram') {
-      this.railMesh = this.put(M.rails(140, sim.has('airport') && RAIL_CROSS), TRAM_STOP.road, 0); this.seaBridge(TRAM_STOP.road, 3.4); o = this.put(M.tramStation(), TRAM_STOP.x + 0.7, TRAM_STOP.z);
+      this.railMesh = this.put(M.rails(200, sim.has('airport') && RAIL_CROSS), TRAM_STOP.road, 0); this.overWater(TRAM_STOP.road, 3.4); o = this.put(M.tramStation(), TRAM_STOP.x + 0.7, TRAM_STOP.z);
       this.tramMesh = this.put(M.tram(), TRAM_STOP.road, -45); this.addEta('tram', TRAM_STOP.x + 0.7, 3.9, TRAM_STOP.z);
     }
     else if (id === 'yard') {
-      const zEnd = sim.has('yard2') ? FLOOR.yardZ2 : FLOOR.yardZ1; // Mở rộng sân: sân sâu tới yardZ2
+      const zEnd = sim.yardEnd; const xc = (FLOOR.x0 + FLOOR.x1) / 2; // sân sâu tới yardZ1, đã Mở rộng sân thì tới yardZ2
       o = this.put(M.floor(FLOOR.x0, FLOOR.x1, FLOOR.z1, zEnd, 'yard', this.theme), 0, 0);
       if (this.edge) { this.world.remove(this.edge); this.edge = null; }
-      this.put(M.fence(22), 1, zEnd - 0.1); this.yardFenceL(); this.put(M.fence(zEnd - 8.6), 11.9, (8.6 + zEnd) / 2, Math.PI / 2);
-      // Cây góc trái sân nhường chỗ cho máy món phụ cuối cột (z 12,9)
-      if (!sim.sides.some((q) => q.z > 12)) this.yardPlant = this.put(M.plant(1.2), -9.2, 13.3);
-      this.put(M.plant(1.2), 11.2, 13.3);
+      this.put(M.fence(FLOOR.x1 - FLOOR.x0 - 0.2), xc, zEnd - 0.1); this.yardFenceL(); this.put(M.fence(zEnd - FLOOR.z1 - 0.2), FLOOR.x1 - 0.1, (FLOOR.z1 + 0.2 + zEnd) / 2, Math.PI / 2);
+      // Cây 2 góc ngoài của sân; góc trái nhường chỗ cho máy món phụ cuối cột khi sân chưa mở rộng
+      if (sim.has('yard2') || !sim.sides.some((q) => q.z > 18)) this.yardPlant = this.put(M.plant(1.2), FLOOR.x0 + 1, zEnd - 1);
+      this.put(M.plant(1.2), FLOOR.x1 - 1, zEnd - 1);
     }
     if (id === 'oven2' && this.belts.belt2) this.makeBelt2();
     if (o && anim) this.pops.push({ o, t: 0 });
@@ -408,28 +423,24 @@ export class View {
   // Trang trí riêng từng bản đồ
   mapDecor() {
     const m = this.sim.map; const put = this.put;
-    if (m === 1) { // phố cổ: dây đèn lồng trước tiệm
-      for (let x = -8; x <= 10; x += 3) put(M.lantern(x % 2 ? 0xd9432f : 0xffb02e), x, 8.9).position.y = 2.2;
-      for (let z = -6; z <= 6; z += 4) put(M.lantern(0xd9432f), 12.4, z).position.y = 2.2;
-    } else if (m === 2) { // bãi biển: cầu tàu, ghế dài + dù
-      put(M.dock(14), 4, -17); this.yachtMesh = put(M.yacht(), -20, -30); this.yachtMesh.visible = false;
-      [[-6, 17, 0xff6b8a], [-2, 17.5, 0x2f8fc4], [2, 17, 0xffc22e], [8, 17.5, 0xff6b8a], [-24, 12, 0x2f8fc4]].forEach(([x, z, c]) => put(M.lounger(c), x, z, Math.PI));
+    if (m === 2) { // bãi biển: cầu tàu cho du thuyền ở bờ sông, ghế dài + dù
+      put(M.dock(5), 15.4, RIVER.z1 + 0.4); this.yachtMesh = put(M.yacht(), -50, YACHT_Z); this.yachtMesh.visible = false; this.yachtMesh.position.y = RIVER.y - 0.2;
+      [[-22, -26.4, 0xff6b8a], [-17.5, -26.8, 0x2f8fc4], [-3, -26.4, 0xffc22e], [9.4, -26.4, 0xff6b8a], [-24, 15, 0x2f8fc4]].forEach(([x, z, c]) => put(M.lounger(c), x, z, Math.PI));
     } else if (m === 4) { // đồi thông: lều cắm trại + lửa trại
-      [[-26, 13, 0xd9432f], [-22.5, 15, 0x2f8a45], [-7, 18, 0xf2a93b]].forEach(([x, z, c], i) => put(M.tent(c), x, z, i));
-      const f = put(M.campfire(), -24, 17); this.fires.push(f.userData.fire);
+      [[-33, 15, 0xd9432f], [-28.6, 18.6, 0x2f8a45], [-23.6, 16, 0xf2a93b]].forEach(([x, z, c], i) => put(M.tent(c), x, z, i));
+      const f = put(M.campfire(), -28.4, 14.8); this.fires.push(f.userData.fire);
     }
   }
   addBike(b) {
     if (b.drone) { this.put(M.dronePad(), DRONE_DOCK.x, DRONE_DOCK.z); const g = this.put(M.drone(), DRONE_DOCK.x, DRONE_DOCK.z); g.scale.setScalar(1.7); this.bikes.push({ g, b }); return; }
-    const g = this.put(M.deliveryBike(), 13.6, -6.3 + b.i * 1.7); this.bikes.push({ g, b });
+    const g = this.put(M.deliveryBike(), ...BIKE_AT(b.i)); this.bikes.push({ g, b });
   }
   // Khu dân cư: đường ngang + nhà của các khu đã mở (vẽ lại khi mở thêm khu)
   buildHomes() {
     const n = this.sim.districts; if (!n) return;
     if (this.homesMesh) this.world.remove(this.homesMesh);
     const grp = this.homesMesh = new THREE.Group(); this.homePins = [];
-    const x0 = Math.min(...HOUSES.filter((h) => h.d <= n).map((h) => h.x)) - 2;
-    grp.add(M.street(x0, STREET.road - 1.3, STREET.z));
+    this.buildRoads();
     HOUSES.forEach((h, i) => {
       if (h.d > n) { this.homePins.push(null); return; }
       const o = h.d === 3 ? M.apartment(i) : M.house(i * 3 + h.d); o.position.set(h.x, 0, h.z); o.rotation.y = h.z > STREET.z ? Math.PI : 0; grp.add(o);
@@ -437,12 +448,10 @@ export class View {
     });
     this.world.add(grp);
   }
-  seaBridge(cx, w) { if (this.theme.sea) this.put(M.seaBridge(w), cx, 0); } // Bãi biển: đường bắc qua biển thành cầu
   // Bãi ô tô: vẽ lại khi nâng cấp mở thêm hàng (giữ xe đang chạy)
   buildCars() {
     const sim = this.sim; if (!sim.cars) return;
-    if (this.carMesh) this.world.remove(this.carMesh);
-    this.carMesh = M.carpark(CARPARK.xs, CAR_ROWS.slice(0, 1 + sim.lv('carLot'))); this.world.add(this.carMesh);
+    this.buildRoads();
     this.carSlots ||= [];
     for (const q of sim.cars.slots) if (!this.carSlots.some((v) => v.q === q)) this.carSlots.push({ q, g: null, key: null });
   }
@@ -453,8 +462,7 @@ export class View {
   }
   buildLot() {
     const sim = this.sim; if (!sim.lot) return;
-    if (this.lotMesh) this.world.remove(this.lotMesh);
-    this.lotMesh = M.lot(sim.lv('lot')); this.world.add(this.lotMesh);
+    this.buildRoads();
     while (this.slots.length < sim.lot.slots.length) {
       const s = sim.lot.slots[this.slots.length];
       const g = this.put(M.scooter(SCOOTER_COLS[s.i % SCOOTER_COLS.length]), s.x, s.z); g.visible = false; this.slots.push({ g, s, k: 0 });
@@ -462,8 +470,8 @@ export class View {
   }
   makeBelt2() {
     if (this.belts.belt2) this.world.remove(this.belts.belt2);
-    const x1 = this.sim.ovens[this.sim.ovens.length - 1].x - 0.9; const x0 = -1;
-    this.belts.belt2 = this.put(M.belt(x1 - x0), (x0 + x1) / 2, -7.6 + this.sim.kz);
+    const x1 = this.sim.ovens[this.sim.ovens.length - 1].x - 0.9; const x0 = K_X.prep + 0.6;
+    this.belts.belt2 = this.put(M.belt(x1 - x0), (x0 + x1) / 2, BELT2_Z + this.sim.kz);
   }
 
   // Trang trí theo cấp nội thất / ngoại thất
@@ -473,11 +481,11 @@ export class View {
     const add = (o, x, z, ry = 0) => { o.position.x = x; o.position.z = z; o.rotation.y = ry; d.add(o); return o; };
     // Trang trí đã mua
     const has = (id) => sim.decor.has(id);
-    if (has('art')) [[-9.95, 1.0, 0, 0], [-9.95, -3.5, 0, 1], [8.6, -8.97 + this.wz, -Math.PI / 2, 2]].forEach(([x, z, ry, i]) => { const o = add(M.painting(i), x, z, ry); o.position.y = 1.3; });
+    if (has('art')) [[FLOOR.x0 + 0.05, 1.9, 0, 0], [FLOOR.x0 + 0.05, -0.6, 0, 1], [9.5, FLOOR.z0 + 0.03 + this.wz, -Math.PI / 2, 2]].forEach(([x, z, ry, i]) => { const o = add(M.painting(i), x, z, ry); o.position.y = 1.3; });
     if (has('cloth')) for (const t of sim.tables) if (!this.tableKind(t)) add(M.tablecloth(), t.x, t.z);
-    if (has('fish')) { const o = add(M.fishTank(), -9.55, 5); this.fishes = o.userData.fish; } // sát tường trái, giữa 2 cửa sổ (trước nằm giữa cửa ra vào)
-    if (has('piano')) add(M.piano(), 10.6, 6.9, Math.PI); // góc phải phòng ăn, phím quay vào trong
-    if (has('fountain') && sim.has('yard')) this.jet = add(M.fountain(), 9.9, 11.4).userData.jet;
+    if (has('fish')) { const o = add(M.fishTank(), 15.35, 7.6); this.fishes = o.userData.fish; } // sát hàng rào phải phòng ăn
+    if (has('piano')) add(M.piano(), 15.2, 10, Math.PI); // góc phải phòng ăn, phím quay vào trong
+    if (has('fountain') && sim.has('yard')) this.jet = add(M.fountain(), 13, sim.has('yard2') ? 22 : 15.6).userData.jet;
     // Bảng tên tiệm trên tường bếp
     const nameTex = canvasTex(1024, 192, (ctx) => {
       ctx.fillStyle = '#3a2018'; ctx.beginPath(); ctx.roundRect(8, 8, 1008, 176, 40); ctx.fill();
@@ -485,17 +493,17 @@ export class View {
       ctx.fillStyle = '#fff'; fitText(ctx, sim.title, 112, 940); ctx.fillText(sim.title, 512, 100);
     }); nameTex.userData.redraw();
     const nameBoard = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.2), new THREE.MeshBasicMaterial({ map: nameTex, transparent: true }));
-    nameBoard.position.set(1, 3.05, -9.05 + this.wz); d.add(nameBoard); this.nameBoard = nameBoard;
+    nameBoard.position.set(1, 3.05, FLOOR.z0 - 0.05 + this.wz); d.add(nameBoard); this.nameBoard = nameBoard;
     this.adFace(); // biển quảng cáo lớn cũng in tên tiệm
     // Đèn treo
     if (lv('lamp')) for (const t of sim.tables) add(M.lamp(), t.x, t.z).position.y = 0.4;
-    if (lv('lamp') >= 2) for (const [x, z] of [[1, -1.6], [-1.5, -3], [6, -3]]) add(M.lamp(), x, z).position.y = 0.4;
-    if (lv('lamp') >= 3) for (let x = -8; x <= 10; x += 2) add(new M.Build().ball(0.09, [0xffd23f, 0xff6b8a, 0x6bd3ff][Math.abs(x / 2) % 3], 0, 2.6 - Math.abs(Math.sin(x)) * 0.25, 0, 6).mesh(false), x, 3.4);
+    if (lv('lamp') >= 2) for (const [x, z] of [[1, -1.6], [-3.8, -2.6], [8, -4]]) add(M.lamp(), x, z).position.y = 0.4;
+    if (lv('lamp') >= 3) for (let x = -12; x <= 14; x += 2) add(new M.Build().ball(0.09, [0xffd23f, 0xff6b8a, 0x6bd3ff][Math.abs(x / 2) % 3], 0, 2.6 - Math.abs(Math.sin(x)) * 0.25, 0, 6).mesh(false), x, 4.4);
     // Cây cảnh
-    const plants = [[11.2, 5.7], [-6.6, 7.8], [3.6, 7.8], [8.6, 7.8], [-1.5, 7.8], [-9.3, 8.0], [6.6, 3.3], [-1.6, 3.3], [3.5, 3.3]];
+    const plants = [[4.5, 7.4], [-5, 10.6], [4.5, 10.6], [11.4, 10.6], [-7.2, 10.6], [0.9, 10.6], [8, 10.6], [6.2, 10.6], [-2.5, 6.9]];
     plants.slice(0, lv('plants') * 3).forEach(([x, z], i) => add(M.plant(0.8 + (i % 3) * 0.15), x, z));
     // Loa nhạc
-    [[-9.5, 2.5], [11.3, 4.7], [11.3, 7.9]].slice(0, lv('music')).forEach(([x, z], i) => add(M.speaker(), x, z, x < 0 ? Math.PI / 2 : -Math.PI / 2).scale.setScalar(i === 2 ? 1.4 : 1));
+    [[-13.4, 10.6, Math.PI / 2], [13, 10.8, Math.PI], [-11.7, 10.8, Math.PI]].slice(0, lv('music')).forEach(([x, z, ry], i) => add(M.speaker(), x, z, ry).scale.setScalar(i === 2 ? 1.4 : 1));
     // Biển hiệu ngoài đường
     if (lv('sign')) {
       const tex = canvasTex(512, 200, (ctx) => {
@@ -503,24 +511,30 @@ export class View {
         ctx.lineWidth = 10; ctx.strokeStyle = lv('sign') >= 3 ? '#ffd23f' : '#fff'; ctx.stroke();
         ctx.fillStyle = '#fff'; fitText(ctx, sim.title, 92, 460); ctx.fillText(sim.title, 256, 86); font(ctx, 38); ctx.fillStyle = '#ffe9a0'; ctx.fillText(branchName(sim.branch, sim.map), 256, 154);
       }); tex.userData.redraw();
-      const post = add(M.signBoard(), 13.9, -1.2, Math.PI / 4); post.scale.setScalar(0.8 + lv('sign') * 0.25);
+      const post = add(M.signBoard(), 19.4, 17.4, Math.PI / 4); post.scale.setScalar(0.8 + lv('sign') * 0.25);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.2), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
       m.position.set(0, 2.6, 0.1); post.add(m);
-      // Bảng hiệu đứng giữa camera và khu giao hàng: mờ đi khi nhân vật tới đó (hoặc bị che) để thấy chữ ở khu giao hàng
+      // Bảng hiệu đứng riêng phía nam cầu đi bộ, xa cửa cho thoáng; che nhân vật thì mờ đi
       if (this.signPost) this.occluders = this.occluders.filter((o) => o !== this.signPost);
       this.signPost = post; this.occluder(post);
     } else if (this.signPost) { this.occluders = this.occluders.filter((o) => o !== this.signPost); this.signPost = null; }
-    // Bồn hoa
-    [[12.6, -6, Math.PI / 2], [12.6, -2.5, Math.PI / 2], [12.6, 6.2, Math.PI / 2], [12.6, 9.6, Math.PI / 2], [-6, 14.6, 0], [6, 14.6, 0]].slice(0, lv('flowers') * 2).forEach(([x, z, r]) => add(M.flowerBed(3), x, z, r));
+    if (sim.map === 1) { // phố cổ: dây đèn lồng dọc mép trước tiệm (chạy ra theo khi mở sân) và dọc vỉa hè
+      for (let x = -12; x <= 14; x += 3) add(M.lantern(x % 2 ? 0xd9432f : 0xffb02e), x, sim.yardEnd + 0.3).position.y = 2.2;
+      for (const z of [-10, -5, 7, 11]) add(M.lantern(0xd9432f), 16.3, z).position.y = 2.2;
+    }
+    if (this.bigMascotBox) this.bigMascotBox.position.z = sim.yardEnd + 2.2;
+    // Bồn hoa: 4 bồn dọc hàng rào vỉa hè, 2 bồn trước mép sân (chạy ra theo khi mở sân)
+    [[16.8, -7.8, Math.PI / 2], [16.8, -2.4, Math.PI / 2], [16.8, 7.2, Math.PI / 2], [16.8, 13.4, Math.PI / 2], [-7, sim.yardEnd + 0.8, 0], [6, sim.yardEnd + 0.8, 0]].slice(0, lv('flowers') * 2).forEach(([x, z, r]) => add(M.flowerBed(3), x, z, r));
     // Đèn đường
     // Phố đêm: 1 biển neon sẵn, mỗi cấp Đèn neon thêm biển
     if (sim.map === 3) {
-      [[1, -9.1 + this.wz, 0x2fd0c8, 3, 3.9, 0], [12.3, -3, 0xff5fa2, 2.4, 2.4, 1], [-6, -9.1 + this.wz, 0xff5fa2, 3, 3.9, 0], [12.3, 5, 0xffe14d, 2.4, 2.4, 1], [8, -9.1 + this.wz, 0xffe14d, 3, 3.9, 0], [12.3, 1, 0x2fd0c8, 2.4, 2.4, 1]]
+      const zw = FLOOR.z0 - 0.1 + this.wz;
+      [[1, zw, 0x2fd0c8, 3, 3.9, 0], [16.2, -3, 0xff5fa2, 2.4, 2.4, 1], [-7, zw, 0xff5fa2, 3, 3.9, 0], [16.2, 8, 0xffe14d, 2.4, 2.4, 1], [9, zw, 0xffe14d, 3, 3.9, 0], [16.2, 2.9, 0x2fd0c8, 2.4, 2.4, 1]]
         .slice(0, 1 + lv('neon') * 2 - (lv('neon') ? 1 : 0)).forEach(([x, z, c, w, y, r]) => { add(M.neon(w, c), x, z, r ? Math.PI / 2 : 0).position.y = y; });
     }
-    [[19.4, -7], [12.8, 5.2], [12.8, -0.6], [19.4, 7], [19.4, 13], [12.8, -8.8]].slice(0, lv('lights') * 2).forEach(([x, z]) => add(M.streetLamp(), x, z, x > 16 ? Math.PI : 0));
+    [[29.6, -13], [21.9, 6.6], [21.9, -1.4], [29.6, 3.6], [29.6, 26], [21.9, -12.1]].slice(0, lv('lights') * 2).forEach(([x, z]) => add(M.streetLamp(), x, z, x > 25 ? Math.PI : 0));
     // Người phát tờ rơi
-    [[23.4, -2.8], [19.9, 9.8], [19.9, -6.4], [19.9, 11.6]].slice(0, lv('flyer')).forEach(([x, z], i) => {
+    [[32.4, 6.6], [31.6, 12.6], [30.4, -14.6], [30.2, 28.4]].slice(0, lv('flyer')).forEach(([x, z], i) => {
       this.mascots.push(add(M.person('mascot', 0.3 + i * 0.2), x, z, Math.PI / 4)); // quay mặt ra phía người xem
     });
   }
@@ -562,8 +576,8 @@ export class View {
       if (this.fly.length < 140) { this.fly.push({ item: e.item, a: this.spot(e.from, e.item, 1), to: e.to, t: 0, pend }); if (pend) this.hidden.set(pend, (this.hidden.get(pend) || 0) + 1); }
     } else if (e.type === 'coin' || e.type === 'pay') {
       if (this.fly.length < 140) this.fly.push({ item: 'coin', a: this.spot(e.from, 'coin', 0), to: e.to, t: 0, coin: true });
-    } else if (e.type === 'unlock' && (e.id === 'kitchenXL' || e.id === 'yard2')) this.setSim(this.sim); // dựng lại cả tiệm với tường mới
-    else if (e.type === 'unlock') { this.addUnlocked(e.id); this.syncPads(); if ((e.id.startsWith('table') && this.sim.decor.has('cloth')) || (e.id === 'yard' && this.sim.decor.has('fountain'))) this.buildDecor(); }
+    } else if (e.type === 'unlock' && (e.id === 'kitchenXL' || e.id === 'yard' || e.id === 'yard2')) this.setSim(this.sim); // dựng lại cả tiệm với tường mới
+    else if (e.type === 'unlock') { this.addUnlocked(e.id); this.syncPads(); if ((e.id.startsWith('table') && this.sim.decor.has('cloth'))) this.buildDecor(); }
     else if (e.type === 'decor') { if (e.id === 'floor' || /^fl\d/.test(e.id)) this.layFloor(); else this.buildDecor(); }
     else if (e.type === 'shopUp') this.syncPads(); // lên cấp: ô cấp mới hết khoá ngay
     else if (e.type === 'upgrade') {
@@ -656,8 +670,8 @@ export class View {
       this.occHit = hit;
     }
     for (const m of [this.wallMesh, ...(this.occluders || [])]) {
-      if (!m) continue; const p = sim.player; const nearDeliv = m === this.signPost && p.x > 8.4 && p.x < 13.8 && p.z > -8.8 + this.wz && p.z < -1.4; // khu giao hàng sau bảng hiệu
-      const goal = (this.occHit && this.occHit.has(m)) || nearDeliv ? 0.25 : 1; const u = m.userData;
+      if (!m) continue; const p = sim.player
+      const goal = (this.occHit && this.occHit.has(m)) ? 0.25 : 1; const u = m.userData;
       const f = u.fade = (u.fade ?? 1) + (goal - (u.fade ?? 1)) * Math.min(1, dt * 8);
       m.traverse((o) => { if (o.material && o.material.transparent) { o.material.opacity = f; o.material.depthWrite = f > 0.95; } });
       if (m === this.wallMesh) { m.castShadow = f > 0.95; if (this.nameBoard) this.nameBoard.material.opacity = f; }
@@ -692,9 +706,9 @@ export class View {
       for (let i = 0; i < n; i++) { this.slot(p, i, v); this.item(p.item, v.x, v.y, v.z, i * 1.3); }
       this.pileTag(p, p.n > p.max ? p.n : 0, v);
     }
-    for (const b of sim.belts.belt1) this.item(b.item, b.x, 0.86, -6 + sim.kz);
-    for (const b of sim.belts.belt2) this.item(b.item, b.x, 0.86, -7.6 + sim.kz, b.x);
-    for (const b of sim.belts.belt3) this.item(b.item, b.x, 0.86, -4.1);
+    for (const b of sim.belts.belt1) this.item(b.item, b.x, 0.86, BK + sim.kz);
+    for (const b of sim.belts.belt2) this.item(b.item, b.x, 0.86, BELT2_Z + sim.kz, b.x);
+    for (const b of sim.belts.belt3) this.item(b.item, b.x, 0.86, BK2);
     for (const tb of sim.tables) for (const s of tb.seats) {
       if (s.food) this.item('pizza', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dx, 0.78);
       if (s.trash) this.item('trash', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dz * 2, 0.85);
@@ -711,7 +725,10 @@ export class View {
     // Máy móc
     if (sim.mixer.on) this.hook.rotation.y += dt * 9;
     if (this.hook2 && sim.mixer2 && sim.mixer2.on) this.hook2.rotation.y += dt * 9;
-    for (const [m, r] of [[this.busMesh, sim.bus], [this.tramMesh, sim.tram], [this.planeMesh, sim.plane], [this.ferryMesh, sim.ferry]]) if (m && r) { m.position.z = r.z; m.visible = r.state !== 'away'; if (m === this.ferryMesh) { m.rotation.y = r.state === 'go' ? Math.PI : 0; m.position.y = Math.sin(sim.time * 1.6) * 0.06; } }
+    for (const [m, r] of [[this.busMesh, sim.bus], [this.tramMesh, sim.tram], [this.planeMesh, sim.plane], [this.ferryMesh, sim.ferry]]) if (m && r) {
+      m.visible = r.state !== 'away';
+      if (m === this.ferryMesh) { m.position.set(FERRY.px - r.z, RIVER.y + 0.2 + Math.sin(sim.time * 1.6) * 0.06, FERRY.berth[sim.lv('port')]); m.rotation.y = r.state === 'go' ? Math.PI / 2 : -Math.PI / 2; } else m.position.z = r.z; // tàu du lịch chạy dọc sông (trục x)
+    }
     if (this.planeMesh && sim.plane) { // máy bay: hạ độ cao khi tới gần, cất cánh khi đi
       const r = sim.plane; const d = r.state === 'come' ? AIRPORT.z - 14 - r.z : r.state === 'go' ? r.z - AIRPORT.z - 14 : 0;
       this.planeMesh.position.y = Math.max(0, d) * 0.35; this.planeMesh.rotation.x = r.state === 'come' && d > 0 ? 0.08 : r.state === 'go' && d > 0 ? -0.12 : 0;
@@ -766,7 +783,7 @@ export class View {
       }
     }
     for (const { g, b } of this.bikes) {
-      const px = b.drone ? DRONE_DOCK.x : 13.6; const pz = b.drone ? DRONE_DOCK.z : -6.3 + b.i * 1.7;
+      const [px, pz] = b.drone ? [DRONE_DOCK.x, DRONE_DOCK.z] : BIKE_AT(b.i);
       if (b.drone) for (const r of g.userData.rotors) r.rotation.y += dt * (b.state === 'out' ? 40 : 4);
       if (b.state !== 'out') { g.position.set(px, b.drone ? 0.3 : 0, pz); g.rotation.y = 0; continue; }
       if (b.drone && b.route) { // drone bay thẳng tới cửa nhà rồi về
@@ -850,8 +867,8 @@ export class View {
     const sim = this.sim;
     if (this.truckMesh && sim.truck) {
       const T = sim.truck; this.truckMesh.visible = T.state !== 'away';
-      // Bãi biển: tàu tới và đi đều ở phía tây (x < 6,6), không chạy ngang qua đường lớn / đường ray bắc qua biển ở phía đông
-      if (sim.map === 2) { const k = (T.z - TRUCK.fromZ) / (TRUCK.stopZ - TRUCK.fromZ); this.truckMesh.position.set(6.6 - Math.abs(1 - k) * 50, 0.05, -26); this.truckMesh.rotation.y = k < 1 ? Math.PI : 0; }
+      // Bãi biển: tàu hàng tới từ phía tây theo sông, đậu sát bờ cạnh kho lạnh
+      if (sim.map === 2) { const k = (T.z - TRUCK.fromZ) / (TRUCK.stopZ - TRUCK.fromZ); this.truckMesh.position.set(6 - Math.abs(1 - k) * 60, RIVER.y - 0.1, RIVER.z1 - 2.2); this.truckMesh.rotation.y = k < 1 ? Math.PI : 0; }
       else { this.truckMesh.position.set(T.x ?? TRUCK.x, this.truckMesh.position.y, T.z); this.truckMesh.rotation.y = Math.atan2(T.hx ?? 0, T.hz ?? 1) + Math.PI; }
     }
     for (const c of this.cows) { const u = c.userData; const k = t * 0.25 + u.ph; const a = u.s || 1; c.position.x = u.x + Math.sin(k) * 0.8 * a; c.position.z = u.z + Math.sin(k * 0.7) * 0.6 * a; c.rotation.y = Math.atan2(-Math.cos(k * 0.7) * 0.42, Math.cos(k) * 0.8); }
@@ -871,7 +888,7 @@ export class View {
         this.trays = this.put(b.mesh(), sim.prep.box[0], sim.prep.box[1] + 0.7); this.trays.position.y = 0.94;
       }
     }
-    if (this.yachtMesh) { const on = !!(sim.party && sim.party.yacht); this.yachtMesh.visible = on || this.yachtMesh.position.x > -19; this.yachtMesh.position.x += ((on ? 1 : -20) - this.yachtMesh.position.x) * Math.min(1, dt * 0.6); }
+    if (this.yachtMesh) { const on = !!(sim.party && sim.party.yacht); this.yachtMesh.visible = on || this.yachtMesh.position.x > -48; this.yachtMesh.position.x += ((on ? 15.4 : -50) - this.yachtMesh.position.x) * Math.min(1, dt * 0.6); }
     if (sim.map === 3 && this.lightBase) { // phố đêm: trời tối dần khi vào đêm
       this.nightK += ((sim.night ? 1 : 0) - this.nightK) * Math.min(1, dt * 0.8);
       const k = this.nightK; const L = this.lightBase;

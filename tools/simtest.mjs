@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 // public/ không có package.json type=module nên nạp qua data URL
 const src = readFileSync(new URL('../public/sim.js', import.meta.url), 'utf8');
-const { Sim, PADS, UPGRADES, DISHES, ING_IDS, newSave } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+const { Sim, PADS, UPGRADES, DISHES, ING_IDS, newSave, BIN_AT } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
 
 const MIN = +(process.argv[2] || 40);
 const FORK_PICK = process.argv[3] || null; // A / B: luôn chọn hướng này khi tới mốc chuyên môn
@@ -21,14 +21,14 @@ function decide() {
   const z = (s) => [s.zone.x, s.zone.z];
   const pad = sim.openPads().filter((q) => sim.money >= q.cost - (sim.paid[q.id] || 0)).sort((a, b) => a.cost - b.cost)[0];
   if (pad) return pad.at;
-  if (p.item === 'trash' && (p.n >= sim.capOf(p) || !sim.tables.some((t) => t.seats.some((s) => s.trash)))) return [-7.4, 1.2];
-  if (p.item === 'wheat') return sim.mill ? z(sim.mill) : sim.barn ? z(sim.barn) : [-7.4, 1.2];
+  if (p.item === 'trash' && (p.n >= sim.capOf(p) || !sim.tables.some((t) => t.seats.some((s) => s.trash)))) return BIN_AT;
+  if (p.item === 'wheat') return sim.mill ? z(sim.mill) : sim.barn ? z(sim.barn) : BIN_AT;
   if (p.item === 'tomato' && sim.sauceM) return z(sim.sauceM);
   if (p.item === 'grass' && sim.barn) return z(sim.barn);
   if (p.item === 'cold' && sim.pallet && !p.fromStore) return z(sim.store); // thùng từ pallet xe tải → kho lạnh
   if (!p.n && sim.pallet && !sim.has('stocker') && sim.pallet.out.n >= 2 && sim.store.out.n < 4) return z(sim.pallet);
-  if (ING_IDS.includes(p.item) && sim.rack) return sim.rackPile(p.item).n < 8 ? z(sim.rack) : [-7.4, 1.2];
-  if (p.item && p.item !== 'pizza' && p.item !== 'raw' && p.item !== 'dough') return [-7.4, 1.2];
+  if (ING_IDS.includes(p.item) && sim.rack) return sim.rackPile(p.item).n < 8 ? z(sim.rack) : BIN_AT;
+  if (p.item && p.item !== 'pizza' && p.item !== 'raw' && p.item !== 'dough') return BIN_AT;
   // Chưa có nhân viên kho: tủ đệm sắp hết thì tự đi lấy
   const k = sim.rack && !sim.has('stocker') && ING_IDS.find((i) => sim.stock(i) < 30 && sim.ingSrc(i) && sim.ingSrc(i).out.n > 0);
   if (k && !p.n) return z(sim.ingSrc(k));
@@ -39,7 +39,7 @@ function decide() {
   if (sim.mixer.starved && !sim.has('farmer') && (!p.n || p.item === 'wheat')) return z(sim.fields.find((f) => f.crop === 'w') || sim.fields[0]);
   if (p.item === 'pizza') return z(sim.counter);
   if (p.item === 'raw') return z(sim.ovens.reduce((a, b) => (b.in.n < a.in.n ? b : a)));
-  if (p.item === 'dough') return sim.prep.in.n >= sim.prep.in.max ? [-7.4, 1.2] : z(sim.prep); // bàn đầy → bỏ bớt
+  if (p.item === 'dough') return sim.prep.in.n >= sim.prep.in.max ? BIN_AT : z(sim.prep); // bàn đầy → bỏ bớt
   const cash = sim.cashPiles.filter((c) => c.n > 0).sort((a, b) => b.n - a.n)[0];
   if (cash && cash.n > 3 * sim.price) return [cash.x, cash.z];
   const dirty = sim.tables.find((t) => t.seats.filter((s) => s.trash).length > (p.item === 'trash' ? 0 : 1));
