@@ -225,6 +225,16 @@ export function importChip(sim) {
   const k = sim.shortIng; if (!k) return '';
   const s = sim.stock(k); return `${s <= 0 ? 'Hết' : 'Sắp hết'} ${INGS[k].name.toLowerCase()} · Nhập gấp ${fmt(sim.importCost(k))} xu`;
 }
+const F2_TIP = {
+  floor2: 'Có tầng 2! Đứng yên ở chân cầu thang để lên. Bỏ pizza vào thang máy cạnh lò, bánh tự lên tầng 2',
+  f2table1: 'Khách VIP trả gấp 3, boa nhiều. Chưa thuê phục vụ thì họ chỉ lên khi bạn đang ở tầng 2',
+  f2waiter1: 'Phục vụ VIP tự bưng bánh, đồ uống và dọn bàn. Tầng 2 giờ đón khách cả khi bạn ở tầng 1',
+  f2bar: 'Khách VIP gọi thêm đồ uống. Sốt cà chua, sữa và phô mai từ nông trại tự lên theo thang máy',
+  f2grill: 'Nướng pizza thường thành Pizza Thượng Hạng, giá thêm 40%',
+  f2resv: 'Vài phút có 1 đoàn đặt bàn. Bày đủ khay trước khi họ ngồi xuống để được x3 tiền',
+  f2stage: 'Khách tầng 2 vui sẵn hơn. Đứng ở sân khấu để mở Giờ Nhạc Sống, boa tăng 50%',
+  f2manager: 'Quản lý VIP tự gom tiền tầng 2 và tự mở Giờ Nhạc Sống',
+};
 export function toastText(e) {
   switch (e.type) {
     case 'reward': return `${e.what}: +${fmt(e.v)} xu`;
@@ -254,7 +264,14 @@ export function toastText(e) {
     case 'weather': return e.w === 'normal' ? 'Trời đẹp trở lại' : WEATHER[e.w];
     case 'truckBroke': return 'Không đủ tiền trả thùng đồ lạnh, chuyến hàng quay về';
     case 'crop': return `Ruộng đổi sang ${CROPS[e.c].name.toLowerCase()}`;
-    case 'unlock': return e.id === 'press' ? 'Đứng ở biển báo đầu ruộng để trồng cà chua cho máy ép sốt' : e.id === 'barn' ? 'Bò ăn cỏ hoặc lúa mì, làm ra phô mai. Trồng cỏ ở biển báo đầu ruộng' : e.id === 'coop' ? 'Gà tự đẻ trứng chậm, cho ăn lúa mì thì đẻ nhanh. Có trứng thì bán được pizza trứng bacon'
+    case 'live': return 'Giờ Nhạc Sống! Boa ở tầng 2 tăng 50%';
+    case 'resvWarn': return `Đoàn ${e.n} khách đặt bàn VIP tới sau 60 giây! Bày sẵn ${e.p} bánh và ${e.n} đồ uống lên khay để được x3`;
+    case 'resvCome': return 'Đoàn đặt bàn tới rồi, đang lên tầng 2';
+    case 'resvLate': return 'Khay chưa đủ món! Đoàn chờ thêm một lúc, bày kịp vẫn được trả giá thường';
+    case 'resvOk': return `Đoàn đặt bàn rất hài lòng: +${fmt(e.v)} xu (x3)`;
+    case 'resvLateOk': return `Bày kịp món cho đoàn đặt bàn: +${fmt(e.v)} xu`;
+    case 'resvFail': return 'Đoàn đặt bàn chờ lâu quá, bỏ về rồi';
+    case 'unlock': return F2_TIP[e.id] || (e.id === 'press' ? 'Đứng ở biển báo đầu ruộng để trồng cà chua cho máy ép sốt' : e.id === 'barn' ? 'Bò ăn cỏ hoặc lúa mì, làm ra phô mai. Trồng cỏ ở biển báo đầu ruộng' : e.id === 'coop' ? 'Gà tự đẻ trứng chậm, cho ăn lúa mì thì đẻ nhanh. Có trứng thì bán được pizza trứng bacon'
       : e.crop && e.id !== 'farm' ? `Ruộng mới trồng sẵn ${CROPS[e.crop].name.toLowerCase()}. Muốn đổi cây thì đứng ở biển báo đầu ruộng`
       : e.id === 'kitchenXL' ? 'Bếp rộng thêm: tường sau lùi ra, giữa bếp thoáng cho nhân viên đi lại. Giờ mua được lò nướng 2'
       : e.id === 'carpark' ? 'Khách đi ô tô tới theo nhóm 2–4 người. Thỉnh thoảng có xe cảnh sát, cứu hỏa, cấp cứu ghé mua'
@@ -263,7 +280,7 @@ export function toastText(e) {
       : e.id === 'homes3' ? 'Toà chung cư đặt đơn to 8–10 bánh, trả gần gấp đôi. Giờ trưa đơn tới dồn dập, nhớ để sẵn bánh ở quầy giao'
       : e.id === 'drone' ? 'Drone bay thẳng tới nhà khách, nhanh gấp đôi xe máy'
       : e.id === 'dairy' ? 'Bò giờ cho sữa nhanh hơn. Mang sữa ra sau bếp, máy làm phô mai đưa thẳng vào tủ đệm'
-      : e.id === 'cold' ? 'Chuyến hàng lạnh dỡ thùng ra pallet sau tiệm (trả tiền theo thùng). Bưng thùng vào kho lạnh' : null;
+      : e.id === 'cold' ? 'Chuyến hàng lạnh dỡ thùng ra pallet sau tiệm (trả tiền theo thùng). Bưng thùng vào kho lạnh' : null);
     default: return null;
   }
 }

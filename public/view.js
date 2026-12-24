@@ -1,19 +1,22 @@
 // Vẽ tiệm bằng Three.js: đọc trạng thái từ Sim mỗi khung hình, không tự quyết định luật chơi.
 import * as THREE from 'three';
 import * as M from './models.js';
+import * as F2V from './floor2.js';
 
 const YACHT_Z = -36.4; // du thuyền đậu cuối cầu tàu
 const SEA_Z = -50; // Bãi biển: phía bắc sông là dải cát rồi tới biển
 const VIP_GATE = [11.9, 13.7]; // lối vào phòng VIP trên hàng rào trái sân
 
 export const ZOOM_MIN = 0.7, ZOOM_MAX = 2.8;
-import { staffName } from './sim.js';
+import { staffName, F2, F2_AT, LIFT2, STAIR2 } from './sim.js';
 import { CARPARK, CAR_ROWS, FERRY, WZ, STAIRS, RIVER, LOT, lotRows, TUNNEL, WEST_WALK, roadSegs, DOOR, BACK_DOOR, FARM, MILL, DAIRY, HEATER, BOOTH, STALL, BIKE_AT, K_X, BK, BK2, BELT1, BELT2_Z, CZ, SIDE_X, ROAD_N, ROAD_S } from './sim.js';
 import { FLOOR, PADS, DISHES, BUS_STOP, BUS_LANE, TRAM_STOP, RAIL_CROSS, AIRPORT, SIDEWALKS, STREET, HOUSES, DRONE_DOCK, branchName, TRUCK, PALLET, ING_IDS, INGS, PORTION, RACK_MAX, SKUS } from './sim.js';
 
 const FONT = '800 {s}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 const FLY = 0.24; // giây bay của món đồ
 const COIN_MAX = 60;
+const fl = (o) => (o && o.f === 2 ? 2 : 1); // vật / người thuộc tầng nào
+const MID = 2.2; // giữa cầu thang: qua mốc này thì đổi sang vẽ tầng kia
 
 // Khung cảnh từng chi nhánh (chi nhánh thứ 5 quay lại cảnh đầu)
 const THEMES = [ // theo bản đồ: Phố thường, Phố cổ, Bãi biển, Phố đêm, Đồi thông
@@ -66,11 +69,25 @@ function dishIcon(ctx, id, x, y) {
     ctx.fillStyle = '#d9a35b'; ctx.beginPath(); ctx.moveTo(x - 18, y - 4); ctx.lineTo(x + 18, y - 4); ctx.lineTo(x, y + 32); ctx.fill();
     ctx.fillStyle = '#ffc6d9'; ctx.beginPath(); ctx.arc(x, y - 12, 19, 0, 7); ctx.fill();
     ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.arc(x, y - 28, 13, 0, 7); ctx.fill();
+  } else if (id === 'pizza') {
+    ctx.fillStyle = '#d9963f'; ctx.beginPath(); ctx.arc(x, y, 36, 0, 7); ctx.fill(); ctx.fillStyle = '#ffcf4d'; ctx.beginPath(); ctx.arc(x, y, 29, 0, 7); ctx.fill();
+    ctx.fillStyle = '#a8281c'; for (const [dx, dy] of [[-10, -11], [12, -5], [-2, 13]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, 6.5, 0, 7); ctx.fill(); }
+  } else if (id === 'juice2') { // cocktail cà chua
+    ctx.fillStyle = '#e8453a'; ctx.beginPath(); ctx.moveTo(x - 28, y - 24); ctx.lineTo(x + 28, y - 24); ctx.lineTo(x, y + 8); ctx.fill();
+    ctx.fillStyle = '#8fb8c8'; ctx.fillRect(x - 2.5, y + 6, 5, 22); ctx.fillRect(x - 15, y + 27, 30, 5); ctx.fillStyle = '#3f9142'; ctx.fillRect(x + 8, y - 42, 5, 26);
+  } else if (id === 'shake2') { // milkshake kem
+    ctx.fillStyle = '#f59ab9'; ctx.beginPath(); ctx.moveTo(x - 19, y - 14); ctx.lineTo(x + 19, y - 14); ctx.lineTo(x + 13, y + 32); ctx.lineTo(x - 13, y + 32); ctx.fill();
+    ctx.fillStyle = '#ffe9c9'; ctx.beginPath(); ctx.arc(x, y - 18, 18, 0, 7); ctx.fill(); ctx.fillStyle = '#e8453a'; ctx.beginPath(); ctx.arc(x, y - 38, 6, 0, 7); ctx.fill();
+  } else if (id === 'macc2') { // macchiato phô mai
+    ctx.fillStyle = '#8a5a34'; ctx.beginPath(); ctx.roundRect(x - 20, y - 20, 40, 50, 8); ctx.fill(); ctx.fillStyle = '#ffdf8a'; ctx.beginPath(); ctx.roundRect(x - 20, y - 26, 40, 18, 8); ctx.fill();
+    ctx.strokeStyle = '#8a5a34'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x + 22, y + 6, 11, -1.4, 1.4); ctx.stroke();
   } else {
     ctx.fillStyle = '#d9432f'; ctx.fillRect(x - 24, y - 2, 48, 30); ctx.fillStyle = '#fff'; ctx.fillRect(x - 24, y + 6, 48, 5);
     ctx.fillStyle = '#c4762a'; for (const [dx, dy] of [[-10, -8], [10, -10], [0, -18]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, 11, 0, 7); ctx.fill(); }
   }
 }
+
+const dishIconAt = (ctx, id, x, y) => { ctx.save(); ctx.translate(x, y); ctx.scale(0.62, 0.62); dishIcon(ctx, id, 0, 0); ctx.restore(); };
 
 export class View {
   constructor(canvas, sim) {
@@ -85,6 +102,9 @@ export class View {
     const sun = this.sun = new THREE.DirectionalLight(0xffe9c4, 2.2); sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
     s.add(sun, sun.target);
+    // Lớp vẽ 0 = tầng 1, lớp 1 = tầng 2. Xem tầng 2 thì vẽ 2 lượt: tầng 1 → màng tối → tầng 2 (render)
+    this.hemi.layers.enable(1); sun.layers.enable(1); this.vf = 1; this.peek = null; this.dimK = 0;
+    this.dim = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ color: 0x1a1016, transparent: true, opacity: 0, depthTest: false })); this.dimScene = new THREE.Scene(); this.dimScene.add(this.dim); this.dimCam = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
 
     // Món đồ: mỗi loại 1 InstancedMesh
     this.inst = {};
@@ -118,9 +138,10 @@ export class View {
     this.scene.background = new THREE.Color(T.grass);
     this.hemi.intensity = T.dusk ? 1.5 : 2.1; this.sun.intensity = T.dusk ? 1.4 : 2.2; this.sun.color.setHex(T.dusk ? 0xffc8a0 : 0xffe9c4);
     const w = this.world = new THREE.Group(); this.scene.add(w);
-    this.people = new Map(); this.fly = []; this.pads = new Map(); this.pops = []; this.zones = []; this.hidden = new Map(); this.time = 0; this.floats = [];
+    this.people = new Map(); this.fly = []; this.pads = new Map(); this.pops = []; this.zones = []; this.hidden = new Map(); this.time = 0; this.f2 = null; this.f2Decor = null; this.f2Parts = {}; this.resvTag = null; for (const q of this.pileTags?.values() || []) this.scene.remove(q.s); this.pileTags = new Map(); this.floats = [];
     const put = (o, x, z, ry = 0) => { o.position.x = x; o.position.z = z; o.rotation.y = ry; w.add(o); return o; };
     this.put = put;
+    this.put2 = (o, x, z, ry = 0) => { o.position.x = x; o.position.z = z; o.rotation.y = ry; o.traverse((q) => q.layers.set(1)); this.f2.add(o); return o; }; // đặt lên tầng 2
 
     // Mặt đất chia 2 phần, giữa là lòng sông thấp chảy ngang phía bắc (mọi bản đồ); Bãi biển: xa hơn nữa là biển
     const flat = (x, z, w, d, col, y, mat = {}) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color: col, ...mat })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; w0.add(m); return m; };
@@ -162,7 +183,7 @@ export class View {
     this.buildDecor();
     this.syncPads();
     this.tier = -1;
-    this.look.set(sim.player.x, 0, sim.player.z);
+    this.look.set(sim.player.x, sim.floorY(sim.player), sim.player.z); this.peek = null; this.setFloor(this.wantFloor());
     this.faultG = null; this.rain = null; this.setWeather();
   }
   // Thời tiết: mưa thì tối trời + hạt mưa rơi quanh camera, nắng thì sáng hơn
@@ -224,7 +245,7 @@ export class View {
     const idx = []; for (let i = 0; i < 14; i++) { const o = i * 4; idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); }
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); geo.setIndex(idx);
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
-    this.put(m, st.zone.x, st.zone.z).position.y = 0.015; m.scale.setScalar(Math.min(1, st.zone.r / 1.3)); this.zones.push({ m, st });
+    (st.f === 2 ? this.put2 : this.put)(m, st.zone.x, st.zone.z).position.y = 0.015; m.scale.setScalar(Math.min(1, st.zone.r / 1.3)); this.zones.push({ m, st });
   }
   // Hàng rào trái sân: có phòng VIP thì chừa lối 1,8m ngay thảm đỏ (VIP_GATE)
   yardFenceL() {
@@ -260,8 +281,89 @@ export class View {
   }
   addOven(o) { const g = this.put(M.oven(), o.box[0], o.box[1]); this.ovens.push({ g, o }); this.zone(o); return g; }
 
+  // ---------- tầng 2 ----------
+  // Tầng đang vẽ: người chơi tự xem tầng kia (peek) hoặc theo nhân vật; đang đi cầu thang thì đổi ở giữa chừng
+  wantFloor() { const p = this.sim.player; if (!this.f2) return 1; return this.peek || (p.climb ? (this.sim.floorY(p) > MID ? 2 : 1) : fl(p)); }
+  setFloor(f) {
+    if (this.vf === f) return; this.vf = f;
+    for (const o of [...Object.values(this.inst), this.arrow, this.ring]) o.layers.set(f - 1);
+  }
+  add2(id) { // dựng phần tầng 2; trả về vật để nảy lên khi vừa mua
+    const sim = this.sim; const map = sim.map; const P = this.f2Parts;
+    if (id === 'floor2') {
+      const o = this.put(F2V.stairs1(map), STAIR2.x, 0); P.lift1 = this.put(F2V.lift(false), LIFT2.x, LIFT2.z); this.zone(sim.lift);
+      this.f2 = new THREE.Group(); this.f2.position.y = F2.h; this.world.add(this.f2);
+      const base = this.put2(F2V.base(map), 0, 0); if (base.userData.fire) this.fires.push(base.userData.fire);
+      P.lift2 = this.put2(F2V.lift(true), LIFT2.x, LIFT2.z); this.zone(sim.liftTop);
+      // Vòng sáng ở 2 đầu cầu thang: đứng yên vào đây để lên / xuống
+      P.rings = [STAIR2.a, STAIR2.b].map(([x, z], i) => { const r = new THREE.Mesh(new THREE.RingGeometry(0.5, STAIR2.r, 28), new THREE.MeshBasicMaterial({ color: 0xffc22e, transparent: true, opacity: 0.8 })); (i ? this.put2 : this.put)(r, x, z).position.y = 0.02; r.rotation.x = -Math.PI / 2; return r; });
+      this.buildDecor2(); this.buildDecor(); return o;
+    }
+    if (!this.f2) return null;
+    if (id.startsWith('f2table')) { const t = sim.tables2.find((q) => q.id === id); return this.put2(F2V.table2(map), t.x, t.z); }
+    if (id === 'f2bin') { this.zone(sim.bin2); return this.put2(M.bin(), ...F2_AT.bin); }
+    if (id === 'f2bar') { this.zone(sim.bar); return this.put2(F2V.bar(map), ...F2_AT.bar); }
+    if (id === 'f2grill') { this.zone(sim.grill); return (P.grill = this.put2(F2V.grill(), ...F2_AT.grill)); }
+    if (id === 'f2resv') { const R = sim.resv; return this.put2(F2V.resvTable(map, R.seats.map((s) => [s.dx + s.x - R.x, s.z - R.z])), R.x, R.z); }
+    if (id === 'f2stage') { this.zone(sim.stage); return (P.stage = this.put2(F2V.stage(map), ...F2_AT.stage)); }
+    return null;
+  }
+  buildDecor2() {
+    if (!this.f2) return; if (this.f2Decor) { this.f2.remove(this.f2Decor); this.f2Decor.traverse((o) => o.geometry?.dispose()); }
+    this.f2Decor = this.put2(F2V.decor2(this.sim.map, this.sim.lv('f2decor'), this.sim.lv('f2ac')), 0, 0);
+  }
+  // Chồng đồ chỉ vẽ tới số này, nhiều hơn thì hiện thẻ ×N (khoang thang máy thấp, quầy bar hẹp)
+  cap(p) { const s = this.sim; return p === s.lift?.in || p === s.liftTop?.out ? 9 : p.f === 2 && M.ITEM_H[p.item] > 0.25 ? 2 : p.max; }
+  // Đồ ăn, khay, đèn, thẻ đếm giờ của tầng 2 (chỉ gọi khi đang xem tầng 2)
+  drawF2(t) {
+    const sim = this.sim; const H = F2.h; const low = sim.map === 1 ? -0.24 : 0;
+    for (const tb of sim.tables2) for (const s of tb.seats) {
+      const c = s.who; const x = tb.x + s.dx * 0.4; const z = tb.z + s.dz * 0.4;
+      if (s.food) this.item(c && c.lux ? 'deluxe' : 'pizza', x, H + 0.86 + low, z, s.dx, 0.78);
+      if (s.trash) this.item('trash', x, H + 0.86 + low, z, s.dz * 2, 0.85);
+      if (c && c.drinkOk && c.drink) this.item(c.drink, x + (s.dx ? 0 : 0.36), H + 0.86 + low, z + (s.dz ? 0 : 0.36), 0, 0.8);
+    }
+    const R = sim.resv; if (!R) return;
+    for (const s of R.seats) { const z = R.z + Math.sign(s.dz) * 0.5; if (s.food) this.item('pizza', s.x, H + 0.87, z, s.x, 0.72); if (s.trash) this.item('trash', s.x, H + 0.87, z, s.x, 0.8); }
+    if (R.need && R.state !== 'eat') {
+      for (let i = 0; i < R.tray.p; i++) this.item(i < R.tray.lux ? 'deluxe' : 'pizza', R.x - 0.45 + (i % 2) * 0.9, H + 0.88 + (i >> 1) * 0.125, R.z, i, 0.85);
+      let k = 0; for (const [id, n] of Object.entries(R.tray.d)) for (let i = 0; i < n; i++, k++) this.item(id, R.x + (k % 2 ? 1 : -1) * (1.15 + (k >> 1) * 0.36), H + 0.88, R.z, 0, 0.85);
+    }
+  }
+  // Thẻ trên bàn đặt trước: giây còn lại + số bánh / đồ uống đã bày
+  drawResv() {
+    const R = this.sim.resv; if (!R || !this.f2) return; const q = this.sim.resvInfo;
+    if (!this.resvTag) {
+      const tex = canvasTex(320, 128, (ctx, v) => {
+        ctx.fillStyle = !v ? 'rgba(58,32,24,.7)' : v.full ? 'rgba(47,138,69,.94)' : v.state === 'late' ? 'rgba(200,50,35,.94)' : 'rgba(58,32,24,.9)'; ctx.beginPath(); ctx.roundRect(4, 4, 312, 120, 30); ctx.fill();
+        ctx.fillStyle = '#fff'; font(ctx, 36);
+        if (!v) { ctx.fillText('Bàn đặt trước', 160, 66); return; }
+        ctx.fillStyle = '#ffe08a'; ctx.fillText(v.state === 'come' ? 'Khách đang lên' : v.state === 'late' ? `Chờ thêm ${v.t}s` : `Khách tới: ${v.t}s`, 160, 38);
+        dishIconAt(ctx, 'pizza', 46, 88); dishIconAt(ctx, 'shake2', 196, 90); ctx.fillStyle = '#fff'; font(ctx, 38); ctx.fillText(`${v.p}/${v.np}`, 112, 90); ctx.fillText(`${v.d}/${v.nd}`, 258, 90);
+      });
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })); s.renderOrder = 9; s.center.set(0.5, 0); s.scale.set(2.5, 1, 1);
+      this.put2(s, R.x, R.z); s.position.y = 2.1; this.resvTag = { s, tex, key: null };
+    }
+    const eat = R.state === 'eat'; const key = q ? JSON.stringify(q) : ''; this.resvTag.s.visible = !eat;
+    if (key !== this.resvTag.key) { this.resvTag.key = key; this.resvTag.tex.userData.redraw(q); }
+  }
+  animF2(dt, t) {
+    const sim = this.sim; const P = this.f2Parts; if (!this.f2) return; const L = sim.lift;
+    const col = L.jam ? 0xe2382e : L.state === 'idle' ? 0x3fae55 : Math.sin(t * 12) > 0 ? 0xffc22e : 0x8a5a00;
+    for (const g of [P.lift1, P.lift2]) g.userData.lamp.material.color.setHex(col);
+    for (const r of P.rings) r.material.opacity = 0.55 + Math.sin(t * 4) * 0.3;
+    if (P.grill) P.grill.userData.mouth.material.color.setHex(sim.grill.on ? 0xff7a1f : 0x3a1a12);
+    if (P.stage) {
+      const u = P.stage.userData; const live = sim.live; u.lights.visible = live; u.ball.rotation.y += dt * 2; const a = u.player.userData.arms; const k = live ? 9 : 3;
+      a[0].rotation.x = -1.1 + Math.sin(t * k) * 0.3; a[1].rotation.x = -1.2 - Math.sin(t * k + 1) * 0.3; u.player.position.y = 0.26 + (live ? Math.abs(Math.sin(t * 6)) * 0.1 : 0);
+      u.lights.children.slice(0, 3).forEach((m, i) => { m.rotation.z = Math.sin(t * 2.4 + i * 2) * 0.25; m.material.opacity = 0.16 + Math.sin(t * 7 + i) * 0.08; });
+    }
+    this.drawResv();
+  }
+
   addUnlocked(id, anim = true) {
     const sim = this.sim; let o = null;
+    if (id === 'floor2' || id.startsWith('f2')) o = this.add2(id); else
     if (id.startsWith('table')) { const t = sim.tables.find((q) => q.id === id); o = this.put(M.table(this.tableKind(t)), t.x, t.z); }
     else if (id === 'oven2') o = this.addOven(sim.ovens[1]);
     else if (id === 'belt1') { o = this.put(M.belt(BELT1.len), BELT1.x, BK + sim.kz); this.belts.belt1 = o; }
@@ -501,9 +603,9 @@ export class View {
     if (lv('lamp') >= 3) for (let x = -12; x <= 14; x += 2) add(new M.Build().ball(0.09, [0xffd23f, 0xff6b8a, 0x6bd3ff][Math.abs(x / 2) % 3], 0, 2.6 - Math.abs(Math.sin(x)) * 0.25, 0, 6).mesh(false), x, 4.4);
     // Cây cảnh
     const plants = [[4.5, 7.4], [-5, 10.6], [4.5, 10.6], [11.4, 10.6], [-7.2, 10.6], [0.9, 10.6], [8, 10.6], [6.2, 10.6], [-2.5, 6.9]];
-    plants.slice(0, lv('plants') * 3).forEach(([x, z], i) => add(M.plant(0.8 + (i % 3) * 0.15), x, z));
+    plants.slice(0, lv('plants') * 3).forEach(([x, z], i) => (x === 11.4 && sim.has('floor2')) || add(M.plant(0.8 + (i % 3) * 0.15), x, z));
     // Loa nhạc
-    [[-13.4, 10.6, Math.PI / 2], [13, 10.8, Math.PI], [-11.7, 10.8, Math.PI]].slice(0, lv('music')).forEach(([x, z, ry], i) => add(M.speaker(), x, z, ry).scale.setScalar(i === 2 ? 1.4 : 1));
+    [[-13.4, 10.6, Math.PI / 2], [sim.has('floor2') ? 9.6 : 13, 10.8, Math.PI], [-11.7, 10.8, Math.PI]].slice(0, lv('music')).forEach(([x, z, ry], i) => add(M.speaker(), x, z, ry).scale.setScalar(i === 2 ? 1.4 : 1));
     // Biển hiệu ngoài đường
     if (lv('sign')) {
       const tex = canvasTex(512, 200, (ctx) => {
@@ -543,7 +645,7 @@ export class View {
   syncPads() {
     const sim = this.sim; const open = new Set(sim.openPads().map((p) => p.id)); const next = new Set(sim.nextPads().map((p) => p.id));
     // Ô đổi trạng thái (khoá → mở) thì vẽ lại
-    for (const [id, p] of this.pads) if (!(open.has(id) || next.has(id)) || p.locked !== next.has(id)) { this.world.remove(p.m); p.tex.dispose(); this.pads.delete(id); }
+    for (const [id, p] of this.pads) if (!(open.has(id) || next.has(id)) || p.locked !== next.has(id)) { p.m.parent?.remove(p.m); p.tex.dispose(); this.pads.delete(id); }
     for (const pad of PADS) {
       if (!(open.has(pad.id) || next.has(pad.id)) || this.pads.has(pad.id)) continue;
       const locked = next.has(pad.id);
@@ -560,11 +662,11 @@ export class View {
           font(ctx, 36); ctx.fillText('Cấp ' + pad.lv, 152, 164);
           return;
         }
-        font(ctx, 60); const tw = ctx.measureText(left).width; coinIcon(ctx, 128 - tw / 2 - 8, 158, 25); ctx.fillText(left, 128 + 24, 161);
+        fitText(ctx, left, 60, 150); const tw = ctx.measureText(left).width; coinIcon(ctx, 128 - tw / 2 - 8, 158, 25); ctx.fillText(left, 128 + 24, 161);
       });
       // Xoay 45° để chữ thẳng với màn hình
       const m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 3), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-      m.rotation.set(-Math.PI / 2, 0, Math.PI / 4); m.position.set(pad.at[0], 0.03, pad.at[1]); this.world.add(m);
+      if (pad.f === 2) this.put2(m, ...pad.at); else this.put(m, ...pad.at); m.position.y = 0.03; m.rotation.set(-Math.PI / 2, 0, Math.PI / 4);
       this.pads.set(pad.id, { m, tex, pad, shown: null, locked });
     }
   }
@@ -573,9 +675,9 @@ export class View {
   event(e) {
     if (e.type === 'move') {
       const pend = e.to.id || e.to.max ? e.to : null;
-      if (this.fly.length < 140) { this.fly.push({ item: e.item, a: this.spot(e.from, e.item, 1), to: e.to, t: 0, pend }); if (pend) this.hidden.set(pend, (this.hidden.get(pend) || 0) + 1); }
+      if (this.fly.length < 140) { this.fly.push({ item: e.item, a: this.spot(e.from, e.item, 1), to: e.to, t: 0, pend, f: Math.max(fl(e.from), fl(e.to)) }); if (pend) this.hidden.set(pend, (this.hidden.get(pend) || 0) + 1); }
     } else if (e.type === 'coin' || e.type === 'pay') {
-      if (this.fly.length < 140) this.fly.push({ item: 'coin', a: this.spot(e.from, 'coin', 0), to: e.to, t: 0, coin: true });
+      if (this.fly.length < 140) this.fly.push({ item: 'coin', a: this.spot(e.from, 'coin', 0), to: e.to, t: 0, coin: true, f: Math.max(fl(e.from), fl(e.to)) });
     } else if (e.type === 'unlock' && (e.id === 'kitchenXL' || e.id === 'yard' || e.id === 'yard2')) this.setSim(this.sim); // dựng lại cả tiệm với tường mới
     else if (e.type === 'unlock') { this.addUnlocked(e.id); this.syncPads(); if ((e.id.startsWith('table') && this.sim.decor.has('cloth'))) this.buildDecor(); }
     else if (e.type === 'decor') { if (e.id === 'floor' || /^fl\d/.test(e.id)) this.layFloor(); else this.buildDecor(); }
@@ -586,12 +688,13 @@ export class View {
       else if (e.id === 'carLot') this.buildCars();
       else if (e.id === 'port') this.buildPier();
       else if (e.id === 'bridgeW') this.buildBridge();
+      else if (e.id === 'f2decor' || e.id === 'f2ac') this.buildDecor2();
       else if (['lamp', 'plants', 'music', 'sign', 'flowers', 'lights', 'flyer', 'neon'].includes(e.id)) this.buildDecor();
     } else if (e.type === 'crop') { const f = this.sim.fields.find((q) => q.id === e.id); if (f) this.pops.push({ o: this.drawField(f), t: 0 }); }
     else if (e.type === 'crate') this.floatText('-' + e.v, 40, PALLET.x, 2.2, PALLET.z);
     else if (e.type === 'import' && this.sim.rack) this.floatText('-' + e.v, 40, this.sim.rack.box[0], 2.6, this.sim.rack.box[1]);
-    else if (e.type === 'sale' || e.type === 'tip') this.floatText('+' + e.v, e.mood, e.at.x, 1.6, e.at.z);
-    else if (e.type === 'angry') this.floatText('Bỏ về', 0, e.who.x, 2.2, e.who.z);
+    else if (e.type === 'sale' || e.type === 'tip') this.floatText('+' + e.v, e.mood, e.at.x, 1.6, e.at.z, fl(e.at));
+    else if (e.type === 'angry') this.floatText('Bỏ về', 0, e.who.x, 2.2, e.who.z, fl(e.who));
     else if (e.type === 'vip') this.floatText('VIP', 100, e.who.x, 2.4, e.who.z);
     else if (e.type === 'critic') this.floatText('Phê bình', 70, e.who.x, 2.4, e.who.z);
     else if (e.type === 'press') this.floatText('Lên báo!', 100, e.who.x, 2.4, e.who.z);
@@ -600,7 +703,7 @@ export class View {
     else if (e.type === 'fixed') this.floatText('+' + e.v, 100, e.x, 1.6, e.z);
     else if (e.type === 'weather') this.setWeather();
   }
-  floatText(text, mood, x, y, z) {
+  floatText(text, mood, x, y, z, f = 1) {
     if (this.floats.length > 24) return;
     const key = moodKey(mood ?? 70); const id = text + key;
     let tex = this.floatTex.get(id);
@@ -613,17 +716,17 @@ export class View {
       }); tex.userData.redraw(); this.floatTex.set(id, tex);
     }
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })); s.renderOrder = 12;
-    s.position.set(x, y, z); s.scale.set(1.6, 0.6, 1); this.scene.add(s); this.floats.push({ s, t: 0 });
+    s.position.set(x, y + (f === 2 ? F2.h : 0), z); s.scale.set(1.6, 0.6, 1); s.layers.set(f - 1); s.visible = f === this.vf; this.scene.add(s); this.floats.push({ s, t: 0, f });
   }
   // Vị trí đỉnh chồng (người hoặc kệ); extra = số món tính thêm
   spot(o, item, extra) {
     const v = new THREE.Vector3();
-    if (o.max) return this.slot(o, Math.max(0, Math.min(o.max, o.n + extra) - 1), v); // vượt số vẽ được thì bay vào đỉnh chồng
+    if (o.max) return this.slot(o, Math.max(0, Math.min(this.cap(o), o.n + extra) - 1), v); // vượt số vẽ được thì bay vào đỉnh chồng
     if (o.kind) {
-      if (item === 'coin') return v.set(o.x, 0.9, o.z);
-      return v.set(o.x + Math.sin(o.dir) * 0.5, 0.72 + Math.max(0, o.n - 1 + extra) * M.ITEM_H[item], o.z + Math.cos(o.dir) * 0.5);
+      const H = this.sim.floorY(o); if (item === 'coin') return v.set(o.x, H + 0.9, o.z);
+      return v.set(o.x + Math.sin(o.dir) * 0.5, H + 0.72 + Math.max(0, o.n - 1 + extra) * M.ITEM_H[item], o.z + Math.cos(o.dir) * 0.5);
     }
-    return v.set(o.x, o.y || 0, o.z);
+    return v.set(o.x, (o.y || 0) + (o.f === 2 ? F2.h : 0), o.z);
   }
   // Thẻ số trên chồng đồ vượt số vẽ được
   pileTag(p, n, v) {
@@ -635,18 +738,18 @@ export class View {
         ctx.clearRect(0, 0, 128, 64); ctx.fillStyle = '#3a2018'; ctx.beginPath(); ctx.roundRect(6, 8, 116, 48, 24); ctx.fill();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke(); font(ctx, 34); ctx.fillStyle = '#ffc22e'; ctx.fillText('×' + k, 64, 33);
       });
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })); s.renderOrder = 11; s.scale.set(0.8, 0.4, 1);
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })); s.renderOrder = 11; s.scale.set(0.8, 0.4, 1); s.layers.set(fl(p) - 1);
       this.scene.add(s); t = { s, tex, n: 0 }; this.pileTags.set(p, t);
     }
     if (t.n !== n) { t.n = n; t.tex.userData.redraw(n); }
-    this.slot(p, p.max - 1, v); t.s.position.set(v.x, v.y + 0.55, v.z); t.s.visible = true;
+    this.slot(p, this.cap(p) - 1, v); t.s.position.set(v.x, v.y + 0.55, v.z); t.s.visible = true;
   }
   slot(p, i, v) {
-    const c = p.cols; const k = i % (c * c); const h = M.ITEM_H[p.item];
+    const c = p.cols; const k = i % (c * c); const h = M.ITEM_H[p.item]; const py = p.y + (p.f === 2 ? F2.h : 0);
     const gap = p.item === 'dough' ? 0.52 : 0.8;
     // quầy: 2 cột ngang; khay bột: 2×2
-    if (p.item === 'pizza' && c === 2) return v.set(p.x - 0.42 + (i % 2) * 0.82, p.y + Math.floor(i / 2) * h, p.z);
-    return v.set(p.x + (k % c - (c - 1) / 2) * gap, p.y + Math.floor(i / (c * c)) * h, p.z + (Math.floor(k / c) - (c - 1) / 2) * gap);
+    if (p.item === 'pizza' && c === 2) return v.set(p.x - 0.42 + (i % 2) * 0.82, py + Math.floor(i / 2) * h, p.z);
+    return v.set(p.x + (k % c - (c - 1) / 2) * gap, py + Math.floor(i / (c * c)) * h, p.z + (Math.floor(k / c) - (c - 1) / 2) * gap);
   }
   item(kind, x, y, z, ry = 0, s = 1) {
     const m = this.inst[kind]; if (!m || m.count >= m.instanceMatrix.count) return;
@@ -659,8 +762,10 @@ export class View {
     // Ô trên nền đổi trạng thái (lên cấp, ô cần ô khác vừa đủ điều kiện…): kiểm tra lại mỗi nửa giây, chỉ vẽ lại ô thay đổi
     if ((this.padT = (this.padT || 0) - dt) <= 0) { this.padT = 0.5; this.syncPads(); }
     const sim = this.sim; this.time += dt; const t = this.time;
+    this.setFloor(this.wantFloor()); const vf = this.vf; const T1 = vf === 1;
     // Tường / nhà lớn che nhân vật (nhìn từ camera) thì mờ đi để còn thấy người: dò tia từ camera tới đầu và chân nhân vật
-    if ((this.occT = (this.occT || 0) - dt) <= 0) {
+    if (!T1) this.occHit = null;
+    else if ((this.occT = (this.occT || 0) - dt) <= 0) {
       this.occT = 0.1; const list = [this.wallMesh, ...(this.occluders || [])].filter(Boolean); const hit = new Set();
       const ray = this.occRay ||= new THREE.Raycaster(); const from = this.cam.position; const to = new THREE.Vector3();
       for (const y of [0.3, 1.4]) {
@@ -686,7 +791,7 @@ export class View {
     // Đồ đang bay
     for (const f of this.fly) {
       f.t += dt / FLY; const k = Math.min(1, f.t); const b = this.spot(f.to, f.item, 0);
-      this.item(f.item, f.a.x + (b.x - f.a.x) * k, f.a.y + (b.y - f.a.y) * k + Math.sin(k * Math.PI) * 0.9, f.a.z + (b.z - f.a.z) * k, k * 3, f.coin ? 1.1 - k * 0.4 : 1);
+      if (f.f === vf) this.item(f.item, f.a.x + (b.x - f.a.x) * k, f.a.y + (b.y - f.a.y) * k + Math.sin(k * Math.PI) * 0.9, f.a.z + (b.z - f.a.z) * k, k * 3, f.coin ? 1.1 - k * 0.4 : 1);
       if (f.t >= 1 && f.pend) { const n = this.hidden.get(f.pend) - 1; if (n > 0) this.hidden.set(f.pend, n); else this.hidden.delete(f.pend); }
     }
     this.fly = this.fly.filter((f) => f.t < 1);
@@ -700,28 +805,40 @@ export class View {
     if (sim.prep2) piles.push(sim.prep2.out);
     if (sim.deliv) piles.push(sim.deliv.in);
     for (const st of [sim.sauceM, sim.barn, sim.coop, sim.store, sim.pallet, sim.rack]) if (st) piles.push(...(st.ins || (st.in ? [st.in] : [])), ...(st.out ? [st.out] : []));
+    if (sim.lift) piles.push(sim.lift.in, sim.liftTop.out);
+    if (sim.grill) piles.push(sim.grill.in, sim.grill.out);
+    if (sim.bar) piles.push(...sim.bar.outs, ...Object.values(sim.bar.ing));
     // Bàn nhận không giới hạn (sim.give) nhưng chỉ vẽ tối đa p.max món; nhiều hơn thì hiện thẻ số "×N" trên đỉnh chồng
     for (const p of piles) {
-      const n = Math.min(p.max, p.n - (this.hidden.get(p) || 0));
+      if (fl(p) !== vf) { this.pileTag(p, 0); continue; } // tầng đang ẩn: không vẽ
+      const cap = this.cap(p); const n = Math.min(cap, p.n - (this.hidden.get(p) || 0));
       for (let i = 0; i < n; i++) { this.slot(p, i, v); this.item(p.item, v.x, v.y, v.z, i * 1.3); }
-      this.pileTag(p, p.n > p.max ? p.n : 0, v);
+      this.pileTag(p, p.n > cap ? p.n : 0, v);
     }
-    for (const b of sim.belts.belt1) this.item(b.item, b.x, 0.86, BK + sim.kz);
-    for (const b of sim.belts.belt2) this.item(b.item, b.x, 0.86, BELT2_Z + sim.kz, b.x);
-    for (const b of sim.belts.belt3) this.item(b.item, b.x, 0.86, BK2);
-    for (const tb of sim.tables) for (const s of tb.seats) {
-      if (s.food) this.item('pizza', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dx, 0.78);
-      if (s.trash) this.item('trash', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dz * 2, 0.85);
-      if (s.who && s.who.sideOk && s.who.side) this.item(s.who.side, tb.x + s.dx * 0.55, 0.86, tb.z + s.dz * 0.55, 0, 0.8);
+    if (T1) {
+      for (const b of sim.belts.belt1) this.item(b.item, b.x, 0.86, BK + sim.kz);
+      for (const b of sim.belts.belt2) this.item(b.item, b.x, 0.86, BELT2_Z + sim.kz, b.x);
+      for (const b of sim.belts.belt3) this.item(b.item, b.x, 0.86, BK2);
+      for (const tb of sim.tables) for (const s of tb.seats) {
+        if (s.food) this.item('pizza', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dx, 0.78);
+        if (s.trash) this.item('trash', tb.x + s.dx * 0.4, 0.86, tb.z + s.dz * 0.4, s.dz * 2, 0.85);
+        if (s.who && s.who.sideOk && s.who.side) this.item(s.who.side, tb.x + s.dx * 0.55, 0.86, tb.z + s.dz * 0.55, 0, 0.8);
+      }
+    } else this.drawF2(t);
+    if (sim.lift && sim.lift.load) { // bánh đang đi trong thang máy
+      const k = sim.lift.k; const y = T1 ? 0.95 + k * 2.6 : F2.h + 0.95 - (1 - k) * 2.6;
+      if (T1 ? k < 0.35 : k > 0.65) for (let i = 0; i < Math.min(6, sim.lift.load); i++) this.item('pizza', LIFT2.x, y + i * 0.115, LIFT2.z, i, 0.95);
     }
     for (const c of sim.cashPiles) {
+      if (fl(c) !== vf) continue; const H = T1 ? 0 : F2.h;
       const n = Math.min(COIN_MAX, Math.ceil(c.n / Math.max(1, sim.price / 5)));
-      for (let i = 0; i < n; i++) { const k = i % 4; this.item('coin', c.x + (k % 2 - 0.5) * 0.46, Math.floor(i / 4) * M.ITEM_H.coin, c.z + ((k >> 1) - 0.5) * 0.46, i); }
+      for (let i = 0; i < n; i++) { const k = i % 4; this.item('coin', c.x + (k % 2 - 0.5) * 0.46, H + Math.floor(i / 4) * M.ITEM_H.coin, c.z + ((k >> 1) - 0.5) * 0.46, i); }
     }
 
     this.drawPeople(dt, t);
     for (const m of Object.values(this.inst)) m.instanceMatrix.needsUpdate = true;
 
+    this.animF2(dt, t);
     // Máy móc
     if (sim.mixer.on) this.hook.rotation.y += dt * 9;
     if (this.hook2 && sim.mixer2 && sim.mixer2.on) this.hook2.rotation.y += dt * 9;
@@ -822,9 +939,10 @@ export class View {
     for (const [id, p] of this.pads) {
       const paid = sim.paid[id] || 0;
       if (p.locked) { if (p.shown == null) { p.shown = 0; p.tex.userData.redraw(); p.m.scale.setScalar(0.85); p.m.material.opacity = 0.75; } continue; }
-      if (p.shown !== paid) { p.shown = paid; p.tex.userData.redraw(String(p.pad.cost - paid), paid / p.pad.cost); }
-      p.m.scale.setScalar(sim.activePad === id ? 1.1 : sim.money >= p.pad.cost - paid ? 1 + Math.sin(t * 5) * 0.035 : 0.94);
-      p.m.material.opacity = sim.activePad === id || sim.money >= p.pad.cost - paid ? 1 : 0.72;
+      const cost = sim.costOf(p.pad);
+      if (p.shown !== paid) { p.shown = paid; p.tex.userData.redraw((cost - paid).toLocaleString('vi'), paid / cost); }
+      p.m.scale.setScalar(sim.activePad === id ? 1.1 : sim.money >= cost - paid ? 1 + Math.sin(t * 5) * 0.035 : 0.94);
+      p.m.material.opacity = sim.activePad === id || sim.money >= cost - paid ? 1 : 0.72;
     }
 
     // Bong bóng gọi món của khách đứng đầu
@@ -832,7 +950,7 @@ export class View {
       const b = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true })); b.renderOrder = 10; b.center.set(0.5, 0); this.scene.add(b); this.bubbles.push(b);
     }
     this.bubbles.forEach((bub, k) => {
-      const head = sim.queue[k]; const show = head && head.ready && k < sim.lanes;
+      const head = sim.queue[k]; const show = T1 && head && head.ready && k < sim.lanes;
       bub.visible = !!show; if (!show) return;
       const key = head.noSeat ? 'full' : (head.want - head.got) + '|' + (head.skus || []).slice(head.got).join('');
       if (bub.userData.key !== key) { bub.material.map = this.tex['b' + key] ||= this.makeBubble(key); bub.material.needsUpdate = true; bub.userData.key = key; }
@@ -840,7 +958,7 @@ export class View {
     });
 
     // Chữ bay lên (tiền, bỏ về, VIP)
-    for (const f of this.floats) { f.t += dt / 1.3; f.s.position.y += dt * 0.9; f.s.material.opacity = Math.min(1, (1 - f.t) * 3); }
+    for (const f of this.floats) { f.t += dt / 1.3; f.s.visible = f.f === vf; f.s.position.y += dt * 0.9; f.s.material.opacity = Math.min(1, (1 - f.t) * 3); }
     for (const f of this.floats) if (f.t >= 1) { this.scene.remove(f.s); f.s.material.dispose(); }
     this.floats = this.floats.filter((f) => f.t < 1);
 
@@ -852,15 +970,25 @@ export class View {
       a.needsUpdate = true;
     }
     // Mũi tên
-    const h = sim.hint(); this.arrow.visible = !!h && h.x != null;
-    if (this.arrow.visible) { this.arrow.position.set(h.x, 0.75 + Math.abs(Math.sin(t * 4)) * 0.4, h.z); this.arrow.rotation.y = t * 2; }
+    const h = sim.hint(); this.arrow.visible = !!h && h.x != null && (h.f === 2 ? 2 : 1) === vf; const H = T1 ? 0 : F2.h;
+    if (this.arrow.visible) { this.arrow.position.set(h.x, H + 0.75 + Math.abs(Math.sin(t * 4)) * 0.4, h.z); this.arrow.rotation.y = t * 2; }
 
-    const p = sim.player; this.ring.position.set(p.x, 0.02, p.z);
-    this.look.lerp(v.set(p.x, 0, p.z), 1 - Math.exp(-dt * 7));
-    this.cam.position.set(this.look.x + 30, 33, this.look.z + 30); this.cam.lookAt(this.look.x, 0.4, this.look.z);
-    this.sun.position.set(this.look.x - 7, 17, this.look.z + 8); this.sun.target.position.copy(this.look);
-    this.renderer.render(this.scene, this.cam);
+    const p = sim.player; const py = sim.floorY(p); this.ring.position.set(p.x, py + 0.02, p.z); this.ring.visible = this.shows(p, py);
+    // Camera theo nhân vật; đang xem tầng nào thì nâng theo độ cao tầng đó
+    this.look.lerp(v.set(p.x, this.peek ? (this.peek === 2 ? F2.h : 0) : py, p.z), 1 - Math.exp(-dt * 7)); const ly = this.look.y;
+    this.cam.position.set(this.look.x + 30, 33 + ly, this.look.z + 30); this.cam.lookAt(this.look.x, 0.4 + ly, this.look.z);
+    this.sun.position.set(this.look.x - 7, 17 + ly, this.look.z + 8); this.sun.target.position.copy(this.look);
+    this.dimK += ((T1 ? 0 : 1) - this.dimK) * Math.min(1, dt * 6);
+    const r = this.renderer; const L = this.cam.layers;
+    if (T1) { L.set(0); r.render(this.scene, this.cam); return; }
+    // Tầng 1 không tính bóng đổ, phủ màng tối; rồi vẽ tầng 2 đè lên
+    const bg = this.scene.background; r.shadowMap.autoUpdate = false; L.set(0); r.render(this.scene, this.cam);
+    r.autoClear = false; this.dim.material.opacity = 0.68 * this.dimK; r.render(this.dimScene, this.dimCam); r.clearDepth();
+    this.scene.background = null; r.shadowMap.autoUpdate = true; L.set(1); r.render(this.scene, this.cam);
+    this.scene.background = bg; r.autoClear = true;
   }
+  // Người này có hiện ở tầng đang xem không (đang đi cầu thang thì chỉ hiện đoạn thuộc tầng đó)
+  shows(a, y) { return a.climb ? (this.vf === 2 ? y > MID : y < MID) : fl(a) === this.vf; }
 
   // Nông trại, xe tải, tủ đệm, ngày/đêm, du thuyền
   renderFarm(dt, t) {
@@ -954,11 +1082,13 @@ export class View {
           s.position.y = 1.72; s.scale.set(1.35, 0.45, 1); g.add(s); g.userData.tag = s;
         }
       }
-      const u = g.userData; const sit = a.state === 'eat';
+      const u = g.userData; const H = sim.floorY(a); const on = g.visible = this.shows(a, H); if (!on) { g.rotation.y = a.dir; continue; } // ở tầng đang ẩn
+      if (u.layer !== this.vf) { u.layer = this.vf; g.traverse((o) => o.layers.set(this.vf - 1)); }
+      const vip2 = a.state === 'wait2' || a.state === 'eat2' || a.state === 'sit2'; const sit = a.state === 'eat' || vip2;
       let d = a.dir - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); g.rotation.y += d * Math.min(1, dt * 14);
       if (a.moving) u.ph += dt * sim.speedOf(a) * 2.9;
       const sw = a.moving ? Math.sin(u.ph) * 0.75 : 0;
-      g.position.set(a.x, (sit ? 0.13 : a.moving ? Math.abs(Math.cos(u.ph)) * 0.06 : 0) + sim.bridgeY(a.x, a.z), a.z); // trên cầu qua đường thì nâng lên
+      g.position.set(a.x, (sit ? (vip2 && sim.map === 1 ? -0.1 : 0.13) : a.moving ? Math.abs(Math.cos(u.ph)) * 0.06 : 0) + (H || a.f === 2 ? H : sim.bridgeY(a.x, a.z)), a.z); // trên cầu qua đường thì nâng lên
       const work = !a.moving && ((a.kind === 'player' && ((sim.prep.on && sim.here.has(sim.prep)) || (sim.mixer.on && sim.here.has(sim.mixer)))) || a.busy);
       u.legs[0].rotation.x = sit ? -1.45 : sw; u.legs[1].rotation.x = sit ? -1.45 : -sw;
       const carry = a.n > 0;
@@ -970,11 +1100,14 @@ export class View {
       }
       if (u.icon) {
         // Đang ngồi chờ món phụ → hiện món; xếp hàng hoặc đứng dậy ra về → hiện mặt theo độ vui
-        const want = a.state === 'eat' && a.side && !a.sideOk;
+        // Khách VIP ngồi chờ: luân phiên hiện pizza / đồ uống còn thiếu; sắp giận thì hiện mặt cau
+        const w2 = a.state === 'wait2' ? [a.got < a.want && 'pizza', a.drink && !a.drinkOk && a.drink].filter(Boolean) : [];
+        const dish2 = a.state === 'wait2' && !(a.mood < 35 && t % 2 < 0.8) ? w2[Math.floor(t / 1.3) % (w2.length || 1)] : null;
+        const want = dish2 || (a.state === 'eat' && a.side && !a.sideOk);
         const head = sim.queue.indexOf(a) < sim.lanes && sim.queue.includes(a) && a.ready; // người đầu mỗi quầy đã có bong bóng số bánh
-        u.icon.visible = !a.passer && (want || (a.state === 'queue' && !head) || a.state === 'leave' || a.angry);
+        u.icon.visible = !a.passer && !!(want || (a.state === 'queue' && !head) || a.state === 'leave' || a.state === 'wait2' || a.state === 'down' || a.angry);
         if (u.icon.visible) {
-          const key = want ? 'd:' + a.side : moodKey(a.mood);
+          const key = want ? 'd:' + (dish2 || a.side) : moodKey(a.mood);
           if (u.iconKey !== key) { u.iconKey = key; u.icon.material.map = this.headTex(key); u.icon.material.needsUpdate = true; }
           u.icon.scale.setScalar(want ? 0.8 + Math.sin(t * 6) * 0.05 : 0.55);
         }

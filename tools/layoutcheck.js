@@ -22,7 +22,7 @@ function check(view, S, G, only1) {
   const V = view.cam.position.constructor; const items = []; const v = new V(); const sim = view.sim;
   view.world.updateMatrixWorld(true);
   const moving = new Set([...view.people.values(), ...view.cows, view.busMesh, view.tramMesh, view.planeMesh, view.ferryMesh, view.truckMesh, view.yachtMesh, ...view.bikes.filter((b) => b.b.drone).map((b) => b.g)]);
-  const flat = new Set([view.floorMesh, view.roadMesh, view.homesMesh, view.decor, ...view.zones.map((z) => z.m), ...[...view.pads.values()].map((p) => p.m)]);
+  const flat = new Set([view.floorMesh, view.roadMesh, view.homesMesh, view.decor, view.f2, ...view.zones.map((z) => z.m), ...[...view.pads.values()].map((p) => p.m)]);
   const add = (o, tag) => {
     if (only1) { // chỉ soi 1 ô mua: bỏ qua hình có khung bao nằm xa ô
       const bb = new THREE.Box3().setFromObject(o); if (bb.min.x > only1.at[0] + 2 || bb.max.x < only1.at[0] - 2 || bb.min.z > only1.at[1] + 2 || bb.max.z < only1.at[1] - 2) return;
@@ -42,6 +42,8 @@ function check(view, S, G, only1) {
   };
   for (const o of view.world.children) if (!moving.has(o) && !flat.has(o) && !o.isSprite && o.visible) add(o, 'v');
   for (const o of view.decor.children) if (!o.isSprite && o.visible) add(o, 'd');
+  // Tầng 2: mọi vật đặt trên sàn tầng 2 (sàn + tường là f2.children[0], đo riêng bằng va chạm trong sim), trừ ô mua / vòng tròn
+  if (view.f2 && (!only1 || only1.f === 2)) for (const o of view.f2.children) if (o !== view.f2.children[0] && !flat.has(o) && !o.isSprite && o.visible) for (const q of o === view.f2Decor ? o.children : [o]) add(q, 't2');
   if (view.homesMesh) for (const o of view.homesMesh.children) if (o.visible) add(o, 'h');
   const label = (it) => { const near = (x, z) => Math.hypot(x - it.x, z - it.z) < 1.3; const st = [...S.PADS].find((p) => sim.has(p.id) && near(p.at[0], p.at[1])); return `${it.tag}(${it.x}, ${it.z})${st ? ' ~' + st.id : ''}`; };
   // Chỗ cố ý nối liền nhau: băng chuyền – máy, các quầy bán nối dài, ống bột, hàng rào ở góc, khăn / tranh / biển trên bàn, tường
@@ -54,6 +56,7 @@ function check(view, S, G, only1) {
   };
   const bad = [];
   for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    if ((items[i].tag === 't2') !== (items[j].tag === 't2')) continue; // khác tầng
     const [a, b] = items[i].cells.size < items[j].cells.size ? [items[i], items[j]] : [items[j], items[i]]; let n = 0;
     for (const k of a.cells.keys()) if (b.cells.has(k)) n++;
     if (n > 3 && !kin(a, b)) bad.push(`${label(a)} × ${label(b)}: ${n}`);
@@ -69,8 +72,8 @@ function check(view, S, G, only1) {
   const inPad = (p, x, z) => { const dx = x - p.at[0]; const dz = z - p.at[1]; return Math.abs((dx - dz) * Math.SQRT1_2) < 1.05 && Math.abs((dx + dz) * Math.SQRT1_2) < 1.4; };
   const shown = only1 ? [only1] : [...view.pads.values()].map((p) => p.pad);
   for (let i = 0; i < shown.length; i++) {
-    for (let j = i + 1; j < shown.length; j++) if (Math.hypot(shown[i].at[0] - shown[j].at[0], shown[i].at[1] - shown[j].at[1]) < 2.4) bad.push(`ô ${shown[i].id} × ô ${shown[j].id}`);
-    for (const it of items) { let n = 0; for (const k of it.cells.keys()) { const [x, y, z] = k.split(',').map(Number); if (y < 3 && inPad(shown[i], (x + 0.5) * G, (z + 0.5) * G)) n++; } if (n > 6) bad.push(`ô ${shown[i].id} × ${label(it)}: ${n}`); }
+    for (let j = i + 1; j < shown.length; j++) if (Math.hypot(shown[i].at[0] - shown[j].at[0], shown[i].at[1] - shown[j].at[1]) < 2.4 && shown[i].f === shown[j].f) bad.push(`ô ${shown[i].id} × ô ${shown[j].id}`);
+    for (const it of items) { let n = 0; for (const k of it.cells.keys()) { const [x, y, z] = k.split(',').map(Number); if ((shown[i].f === 2 ? y >= 11 && y < 14 : y < 3) && inPad(shown[i], (x + 0.5) * G, (z + 0.5) * G)) n++; } if (n > 6) bad.push(`ô ${shown[i].id} × ${label(it)}: ${n}`); }
   }
   return only1 ? bad.filter((t) => t.startsWith('ô ')) : bad;
 }
@@ -78,7 +81,7 @@ export async function runPads(map, game = globalThis.__game) {
   const S = await import('/sim.js'); const mine = (p) => (!p.maps || p.maps.includes(map)) && !(p.noMaps || []).includes(map);
   const pads = S.PADS.filter(mine); const by = Object.fromEntries(S.PADS.map((p) => [p.id, p])); const needs = (id, t, seen = new Set()) => { if (seen.has(id)) return false; seen.add(id); return ((by[id] || {}).need || []).some((n) => n === t || needs(n, t, seen)); };
   const bad = [];
-  for (let i = 0; i < pads.length; i++) for (let j = i + 1; j < pads.length; j++) { const [a, b] = [pads[i], pads[j]]; const d = Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]); if (d < 2.6 && !needs(a.id, b.id) && !needs(b.id, a.id)) bad.push(`ô ${a.id} × ô ${b.id} (cách ${d.toFixed(1)})`); }
+  for (let i = 0; i < pads.length; i++) for (let j = i + 1; j < pads.length; j++) { const [a, b] = [pads[i], pads[j]]; const d = Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]); if (a.f === b.f && d < 2.6 && !needs(a.id, b.id) && !needs(b.id, a.id)) bad.push(`ô ${a.id} × ô ${b.id} (cách ${d.toFixed(1)})`); }
   for (const p of pads) {
     const list = []; const ok = (q) => q.id !== p.id && !needs(q.id, p.id) && q.lv <= p.lv;
     for (let n = -1; n !== list.length;) { n = list.length; for (const q of [...S.PADS, ...S.DISHES].filter(mine)) if (!list.includes(q.id) && ok(q) && (q.need || []).every((k) => list.includes(k))) list.push(q.id); }

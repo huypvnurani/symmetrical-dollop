@@ -18,6 +18,7 @@ Game tiệm pizza 3D nhàn rỗi: https://yuhpizza.web.app
 | [09-ban-do-code.md](09-ban-do-code.md) | File nào làm gì, bảng dữ liệu, hàm chính, toạ độ, quy tắc khi sửa |
 | [10-cau-hoi-gop-y.md](10-cau-hoi-gop-y.md) | Điểm yếu đã biết và câu hỏi cần chuyên gia góp ý |
 | [12-mo-rong-10-cap.md](12-mo-rong-10-cap.md) | Mở rộng cấp tiệm 6 → 10: khung đã có, chia việc A–D |
+| [13-tang-2.md](13-tang-2.md) | Tầng 2 (VIP Lounge & Skybar): cầu thang, thang máy đồ ăn, bàn VIP, quầy bar, đặt bàn trước |
 | [11-ke-hoach-cho-dev.md](11-ke-hoach-cho-dev.md) | Kế hoạch chuyển góp ý thành việc cho đội phát triển (ưu tiên, phạm vi code, tiêu chí nghiệm thu) |
 
 **Cập nhật tài liệu**: thêm tính năng mới thì sửa file chủ đề tương ứng trong cùng commit, để tài liệu luôn khớp với game.

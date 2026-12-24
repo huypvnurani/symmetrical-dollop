@@ -37,6 +37,8 @@ Bột ──► Máy nhào ──► Bàn topping ──► Lò nướng ──�
 - **Khách VIP** (khoảng 6%, từ máy bay khoảng 18%) trả nhiều hơn nhưng mất kiên nhẫn nhanh gấp 1,8.
 - Khách ngồi ăn có thể gọi thêm **món phụ**. Máy món phụ chỉ làm khi có người đứng ở máy (hoặc đã nâng cấp "Máy tự động"), và chỉ làm khi có khách đã gọi mà chưa có món. Món phụ phải bưng tới tận bàn.
 
+- Từ cấp 8 có **tầng 2** cho khách VIP (giá ×3, boa cao): xem [13-tang-2.md](13-tang-2.md).
+
 ## 1.3 Tiền
 
 - Tiền nằm thành chồng ở quầy, ở bàn (tiền boa), ở quầy giao hàng và ở bãi xe. Người chơi đi ngang qua để nhặt.

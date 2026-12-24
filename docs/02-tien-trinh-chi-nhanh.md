@@ -2,7 +2,7 @@
 
 ## 2.1 Ô mở khoá trên sàn (PADS)
 
-Người chơi đứng lên ô để trả tiền dần, đủ tiền thì mở. **Mỗi lúc chỉ hiện tối đa 3 ô** để chọn. Ô lớn phải chờ tiệm đủ cấp. Hiện có 63 ô (tính cả ô riêng bản đồ); tới cấp 10 mỗi bản đồ có 59–68 ô/món (Phố cổ ít nhất vì không có xe):
+Người chơi đứng lên ô để trả tiền dần, đủ tiền thì mở. **Mỗi lúc chỉ hiện tối đa 3 ô** để chọn. Ô lớn phải chờ tiệm đủ cấp. Hiện có 63 ô ở tầng 1 (tính cả ô riêng bản đồ) và 15 ô của tầng 2; tới cấp 10 mỗi bản đồ có 59–68 ô/món (Phố cổ ít nhất vì không có xe):
 
 | Nhóm | Các ô (cấp tiệm cần · giá xu) |
 |---|---|
@@ -17,6 +17,7 @@ Người chơi đứng lên ô để trả tiền dần, đủ tiền thì mở.
 | Cấp 7–10 (người) | Dọn bàn 3 (7 · 9.500), Bưng bánh 3 (7 · 11.000), Phục vụ bàn 3 (8 · 14.000), Phụ bếp (8 · 15.000: đầu bếp thứ 2 cùng phủ topping ở bàn topping chính) |
 | Cấp 7–10 (bán & giao) | Xe giao 3 (7 · 13.000; đỗ phía bắc xe 1), Quầy bán 4 (10 · 45.000: đoạn quầy ngắn nối tiếp, thêm 1 hàng khách) |
 | Cấp 7–10 (kéo khách) | Biển quảng cáo lớn (9 · 32.000: khách +15%, biển 2 cột bên kia đường in tên tiệm), Phòng VIP (9 · 38.000, cần Mở sân: khách VIP tới nhiều gấp rưỡi, VIP boa thêm 40%; nhà kính mái tím ngoài sân bên trái), Linh vật pizza (10 · 52.000, cần Mở sân: khách +10%, vui +3; linh vật bơm hơi to ở góc sân) |
+| Tầng 2 (cấp 8–10) | 15 ô, bắt đầu từ Xây Tầng 2 (8 · 125.000 ở chi nhánh 1). Mỗi tầng hiện tối đa 3 ô riêng. Chi tiết và giá ở [13-tang-2.md](13-tang-2.md) |
 | Riêng bản đồ Phố cổ | Xe đẩy pizza (7 · 12.000: khách +20%, xe đẩy + dù sọc trên bãi cỏ giữa cầu đi bộ và bãi ô tô). Phố cổ có xe máy giao, bãi xe, ô tô, khu dân cư như mọi bản đồ (bỏ cấm 12/2026; ô Xe đạp giao đã bỏ, ai mua rồi được hoàn tiền) |
 
 ## 2.2 Cấp tiệm (1 → 10)
@@ -39,7 +40,7 @@ Số ô/món cần: 3 / 7 / 11 / 16 / 22 / 30 / 38 / 46 / 52 cho cấp 2 → 10.
 
 Màn hình luôn hiện một dòng **mục tiêu kế tiếp** (còn thiếu gì, cần bao nhiêu xu để mở gì).
 
-## 2.3 Nâng cấp theo cấp độ (6 tab)
+## 2.3 Nâng cấp theo cấp độ (7 tab)
 
 | Tab | Nâng cấp |
 |---|---|
@@ -48,6 +49,7 @@ Màn hình luôn hiện một dòng **mục tiêu kế tiếp** (còn thiếu g�
 | Người | Bưng nhiều (10), Chạy nhanh (8), Đào tạo nhân viên (10), Xe giao (8). Danh sách **Nhân viên** nằm ở bảng riêng (nút hình 2 người cạnh nút Nguyên liệu, có chấm vàng khi đủ tiền nâng ai đó): mỗi người thuê có tên riêng và cấp riêng (Cấp 1 → 5), mỗi cấp đi/làm nhanh thêm 12% và bưng thêm 1 món. Đầu bếp cấp cao phủ topping nhanh hơn, thu ngân cấp cao bán nhanh hơn. Giá tăng ×2,1 mỗi cấp, ô thuê ở cấp tiệm cao thì đắt hơn. Trên đầu mỗi nhân viên có bảng tên + cấp. Còn nhân viên chưa max thì tiệm chưa tính là "đã nâng hết" |
 | Trong | Sơn tường, Đèn treo, Cây cảnh, Loa nhạc: mỗi món 3 cấp, tăng độ vui. Bên dưới là mục **Trang trí**: mua 1 lần, mỗi món vui +N và boa +N% (vẫn có ích khi khách đã vui tối đa), giá nhân theo chi nhánh: Tranh treo tường (600, +3), Khăn trải bàn (900, +3), Sàn gỗ (1.000, +2), Bể cá (1.500, +4), Sàn đá hoa (1.800, +2), Đàn piano (2.600, +5), Sàn gạch bông (2.600, +2), Đài phun nước (3.800, +5, cần Mở sân trước). Sàn đã mua đổi qua lại miễn phí ("Lát sàn"), có cả sàn ca-rô ban đầu. Còn đồ trang trí chưa mua thì tiệm chưa tính là "đã nâng hết" |
 | Ngoài | Biển hiệu (4), Bồn hoa (4), Đèn đường (4), Tờ rơi (5), Bãi đỗ (3, thêm hàng xe máy), Mở rộng bãi ô tô (3, mỗi cấp +4 chỗ), Mở rộng cầu đi bộ (2), Nâng cấp cảng tàu (2, Bến lớn → Cảng du lịch), Quảng cáo ở trạm (5), Đèn neon (4, chỉ Phố đêm): tăng lượng khách |
+| Tầng 2 | Thang máy (tốc độ, sức chứa), Pha chế, Bếp Lộ Thiên, Ban công & đèn chùm, Điều hoà. Hiện sau khi xây tầng 2 |
 | Chi nhánh | Mở chi nhánh mới và cây kỹ năng chuỗi |
 
 Cấp nâng cấp và cấp tiệm: các cấp có từ trước (số cũ ở bảng `max0` trong `UPGRADES`) chia đều theo cấp tiệm 1–6 như cũ; các cấp thêm từ 12/2026 mở ở cấp tiệm 7–10 (thêm 2 cấp → cấp tiệm 7 và 9; thêm 1 cấp → cấp tiệm 7; Công thức 16–18 → cấp tiệm 7, 8, 9). Nội thất trong tiệm (Sơn, Đèn treo, Cây cảnh, Loa) vẫn 3 cấp vì hết cấp khách đã vui 110 (vượt mức tối đa 100); Bãi đỗ vẫn 3 cấp vì không còn chỗ cho hàng xe thứ 5.

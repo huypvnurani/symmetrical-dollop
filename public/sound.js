@@ -17,6 +17,8 @@ const S = {
   pay: () => note(620, 0, 0.05, 0.035, 'triangle', 480),
   sale: () => { note(880, 0, 0.09, 0.05, 'triangle'); note(1320, 0.07, 0.16, 0.05, 'triangle'); },
   unlock: () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.08, 0.26, 0.08, 'triangle')),
+  lift: () => { note(784, 0, 0.12, 0.05, 'sine'); note(1047, 0.1, 0.2, 0.05, 'sine'); },
+  stairs: () => [392, 494, 587].forEach((f, i) => note(f, i * 0.06, 0.12, 0.05, 'sine')),
   upgrade: () => [659, 988].forEach((f, i) => note(f, i * 0.07, 0.2, 0.07, 'triangle')),
 };
 export function play(name, n = 0) {

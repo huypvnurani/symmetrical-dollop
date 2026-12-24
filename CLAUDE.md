@@ -22,4 +22,5 @@ Tài liệu game ở `docs/` (bắt đầu từ `docs/README.md`; bản đồ co
   Khách gọi nhiều loại bánh (`SKUS`, `pickSkus`/`sellSkus`); hết nguyên liệu thì loại đó "hết hàng". `this.press` là bộ đếm "lên báo", không phải máy ép.
 - Chi nhánh có 5 bản đồ (`MAPS`, lưu ở `map`; bản cũ chưa có thì suy từ `branch`): Phố thường, Phố cổ (khách đông, xe đẩy pizza; xe cộ như mọi bản đồ), Bãi biển (du thuyền VIP),
   Phố đêm (ngày/đêm), Đồi thông (lò sưởi). Ô/món riêng bản đồ dùng `maps` / `noMaps`.
+- Tầng 2 (VIP Lounge & Skybar, `docs/13-tang-2.md`): luật ở `sim.js` (mọi thứ thuộc tầng 2 có `f: 2`, lưới `grid2`), hình ở `floor2.js`, giá ô = `cost × F2_K × hệ số chi nhánh` qua `sim.costOf(pad)` — đừng đọc thẳng `pad.cost`.
 - `public/firebase-config.js` do `deploy.sh` sinh, không commit. Luật Firestore ở `firestore.rules`.

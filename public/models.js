@@ -67,7 +67,7 @@ export function pizzaGeo(baked, tier = 2) {
 }
 export const ITEM_H = { dough: 0.23, raw: 0.115, pizza: 0.115, trash: 0.16, coin: 0.075, drink: 0.36, icecream: 0.36, chicken: 0.24, wheat: 0.2, flour: 0.28,
   tomato: 0.2, grass: 0.2, milk: 0.34, sauce: 0.3, cheese: 0.2, cold: 0.32, mush: 0.24, egg: 0.22, garlic: 0.16, coconut: 0.38, fruitice: 0.36, cocoa: 0.3,
-  coffee: 0.34, lotustea: 0.24, smoothie: 0.4, pumpkin: 0.18, tiramisu: 0.2, skewer: 0.16, lava: 0.24 };
+  coffee: 0.34, lotustea: 0.24, smoothie: 0.4, pumpkin: 0.18, tiramisu: 0.2, skewer: 0.16, lava: 0.24, deluxe: 0.125, juice2: 0.4, shake2: 0.42, macc2: 0.36 };
 export function itemGeos() {
   const dough = new THREE.SphereGeometry(0.27, 12, 8); dough.scale(1, 0.5, 1);
   return {
@@ -105,6 +105,12 @@ export function itemGeos() {
     tiramisu: new Build().box(0.36, 0.05, 0.3, 0xe9d8b4, 0, 0, 0, 0, 0.02).box(0.36, 0.04, 0.3, 0x6b3f22, 0, 0.05, 0, 0, 0.01).box(0.36, 0.06, 0.3, 0xf4ead2, 0, 0.09, 0, 0, 0.02).box(0.36, 0.03, 0.3, 0x5a3420, 0, 0.15, 0, 0, 0.01).geo(),
     skewer: new Build().box(0.48, 0.03, 0.22, C.white, 0, 0, 0, 0, 0.01).box(0.5, 0.02, 0.02, C.woodL, 0, 0.07, 0, 0, 0.005)
       .ball(0.05, 0x8a4a2a, -0.15, 0.08, 0, 7).ball(0.045, C.red, -0.05, 0.08, 0, 7).ball(0.05, 0x8a4a2a, 0.05, 0.08, 0, 7).ball(0.045, 0x7cc94a, 0.15, 0.08, 0, 7).geo(),
+    // Tầng 2: Pizza Thượng Hạng (viền vàng, lá thơm, đĩa đen) + 3 món Skybar
+    deluxe: new Build().cyl(0.43, 0.4, 0.03, 0x2a2228, 0, 0, 0, 18).cyl(0.38, 0.37, 0.06, C.crust, 0, 0.03, 0, 18).add(new THREE.TorusGeometry(0.355, 0.045, 6, 18), C.gold, 0, 0.09, 0, Math.PI / 2).cyl(0.32, 0.32, 0.03, 0xffe08a, 0, 0.08, 0, 18)
+      .ball(0.06, C.sauce, 0.14, 0.12, 0.08, 7).ball(0.06, C.sauce, -0.15, 0.12, 0.04, 7).ball(0.06, 0xf4f1ea, 0, 0.12, -0.16, 7).box(0.12, 0.02, 0.06, C.basil, -0.02, 0.115, 0.03, 0.6, 0.008).box(0.1, 0.02, 0.05, C.basil, 0.1, 0.115, -0.1, 1.8, 0.008).geo(),
+    juice2: new Build().cyl(0.09, 0.1, 0.02, 0xdfeef5, 0, 0, 0, 12).cyl(0.02, 0.02, 0.14, 0xdfeef5, 0, 0.02, 0, 6).cyl(0.16, 0.05, 0.16, 0xe8453a, 0, 0.15, 0, 14).box(0.02, 0.24, 0.02, C.basil, 0.06, 0.25, 0, 0, 0.005).ball(0.05, 0xff6b5a, -0.12, 0.33, 0, 7).geo(),
+    shake2: new Build().cyl(0.13, 0.09, 0.28, 0xffc6d9, 0, 0, 0, 12).cyl(0.14, 0.13, 0.03, C.white, 0, 0.27, 0, 12).ball(0.12, 0xfff8ee, 0, 0.32, 0, 9).ball(0.04, C.red, 0, 0.45, 0, 6).box(0.025, 0.26, 0.025, 0x3b82c4, 0.07, 0.3, 0, 0, 0.005).geo(),
+    macc2: new Build().cyl(0.13, 0.1, 0.2, 0xb07a4a, 0, 0, 0, 12).cyl(0.135, 0.13, 0.08, 0xfff3d6, 0, 0.2, 0, 12).cyl(0.1, 0.1, 0.01, 0xffcf4d, 0, 0.28, 0, 10).box(0.03, 0.24, 0.03, C.dark, 0.05, 0.22, 0, 0, 0.005).geo(),
     lava: new Build().cyl(0.18, 0.18, 0.03, C.white, 0, 0, 0, 12).cyl(0.1, 0.12, 0.13, 0x4a2a18, 0, 0.03, 0, 12).cyl(0.07, 0.1, 0.02, 0x6b3a1f, 0, 0.16, 0, 10).ball(0.04, C.red, 0.03, 0.2, 0, 6).geo(),
   };
 }
@@ -251,7 +257,7 @@ const SHIRTS = [0x4d7fd0, 0xe0a030, 0x7a5bb5, 0x46a06b, 0xd86a8b, 0x50697d];
 const HAIRS = [0x3b2a22, 0x6b3f22, 0x1f1b1e, 0xa8652e, 0x7d7571];
 const SKINS = [0xf3bd94, 0xe3a274, 0xb97a50, 0xf7cfae];
 const pick = (a, s) => a[Math.floor(s * 997) % a.length];
-const OUTFIT = { shipper: C.red, waiter: 0x2b2b33, farmer: 0x6f8f3a, guard: 0x2f5d9c, mascot: C.red, stocker: 0x3f6fa8 };
+const OUTFIT = { shipper: C.red, waiter: 0x2b2b33, farmer: 0x6f8f3a, guard: 0x2f5d9c, mascot: C.red, stocker: 0x3f6fa8, vipwaiter: 0x5b2a7a, bartender: 0xf4f1ea, grillchef: 0x2a2228 };
 // Đồng phục người trên xe ưu tiên (person(..., vip = 'police' | 'fire' | 'medic'))
 const UNIFORM = {
   police: { shirt: 0x2f4f8f, pants: 0x1f2f55, hat: (b) => b.cyl(0.3, 0.27, 0.14, 0x1f2f55, 0, 1.36, -0.02, 16).box(0.36, 0.04, 0.2, 0x111111, 0, 1.36, 0.22, 0, 0.02).ball(0.05, 0xffd23f, 0, 1.46, 0.25, 8) },
@@ -288,6 +294,8 @@ export function person(kind, seed, vip) {
     if (kind === 'stocker') b.ball(0.31, 0xf2a93b, 0, 1.25, -0.04, 14).box(0.36, 0.04, 0.2, 0xf2a93b, 0, 1.3, 0.24, 0, 0.02).box(0.42, 0.3, 0.06, 0xf2c14e, 0, 0.2, 0.24, 0, 0.02); // mũ + yếm kho
     if (kind === 'guard') b.cyl(0.3, 0.3, 0.12, 0x23477a, 0, 1.38, 0, 14).box(0.3, 0.04, 0.2, C.dark, 0, 1.37, 0.24, 0, 0.02);
     if (kind === 'waiter') b.box(0.12, 0.08, 0.04, C.red, 0, 0.82, 0.22, 0, 0.02).box(0.38, 0.32, 0.06, C.white, 0, 0.18, 0.24, 0, 0.02);
+    if (kind === 'vipwaiter' || kind === 'bartender') b.box(0.14, 0.08, 0.05, C.gold, 0, 0.82, 0.22, 0, 0.02).box(0.4, 0.34, 0.06, 0x2a2228, 0, 0.18, 0.24, 0, 0.02); // nơ vàng + tạp dề đen
+    if (kind === 'grillchef') b.box(0.4, 0.4, 0.08, C.gold, 0, 0.34, 0.235, 0, 0.03).cyl(0.25, 0.25, 0.3, 0x2a2228, 0, 1.33, 0, 16).cyl(0.255, 0.255, 0.05, C.gold, 0, 1.33, 0, 16);
     if (kind === 'mascot') b.add(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 16), C.crust, 0, 0.55, 0.3, Math.PI / 2).add(new THREE.CylinderGeometry(0.35, 0.35, 0.02, 16), C.cheese, 0, 0.55, 0.34, Math.PI / 2);
   }
   g.add(b.mesh());

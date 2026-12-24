@@ -1,5 +1,5 @@
 import { registerPWA } from './pwa.js';
-import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_ROLE, STAFF_MAX, staffName, profileOf, DECOR, ING_IDS } from './sim.js';
+import { Sim, UPGRADES, DISHES, TABS, PADS, NAME_MAX, newSave, cleanName, STAFF_ROLE, STAFF_MAX, staffName, profileOf, DECOR, ING_IDS, LIFT_PRI } from './sim.js';
 import { levelLink, forkBox, forkSheet, questSheet, branchBody, questChip, eventChip, toastText, profileBody, cropSheet, stockBox, importChip, markImport } from './quests.js';
 import { icon, coin } from './icons.js';
 import { View } from './view.js';
@@ -59,6 +59,10 @@ const zoomLit = () => { $('zoomBox').classList.replace('opacity-40', 'opacity-10
 $('zoomIn').onclick = () => { zoomLit(); view.setZoom(view.zoom / 1.25); };
 $('zoomOut').onclick = () => { zoomLit(); view.setZoom(view.zoom * 1.25); };
 
+// Xem tầng 1F / 2F bất cứ lúc nào; nút ưu tiên bánh của thang máy
+for (const f of [1, 2]) $('f' + f).onclick = () => { unlockSound(); view.peek = f === (sim.player.f === 2 ? 2 : 1) ? null : f; };
+$('btnPri').onclick = () => { unlockSound(); sim.setLiftPri((sim.liftPri + 1) % 3); saveLocal(); play('pop', 6); toast(['Ưu tiên T1: thang máy chỉ chở bánh khi tầng 1 đã đủ', 'Cân bằng: chia đều bánh cho 2 tầng', 'Ưu tiên T2: bánh lên tầng 2 trước'][sim.liftPri]); };
+
 stage.addEventListener('pointerdown', (e) => {
   unlockSound(); if (joy.id !== null || pinch) return;
   Object.assign(joy, { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: 0, y: 0 });
@@ -84,6 +88,7 @@ function input() {
   let { x, y } = joy;
   for (const k of keys) { x += DIR[k][0]; y += DIR[k][1]; }
   const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+  if (m > 0.05) view.peek = null; // bắt đầu đi thì camera về lại tầng của nhân vật
   // Camera nhìn chéo 45° → xoay hướng màn hình về hướng sàn
   return { x: (x + y) * Math.SQRT1_2, z: (y - x) * Math.SQRT1_2 };
 }
@@ -116,6 +121,7 @@ const FX = {
 };
 const FX_OF = {
   mixer: ['fast'], prepSpd: ['fast'], beltSpd: ['fast'], oven: ['fast'], farmSpd: ['fast'], sideAuto: ['fast'], machine: ['fast'], speed: ['fast'], scooter: ['fast'],
+  liftSpd: ['fast'], liftCap: ['carry'], barSpd: ['fast'], grillSpd: ['fast'], f2decor: ['guest'], f2ac: ['mood'],
   price: ['price'], side: ['price'], cap: ['carry'], staff: ['carry', 'fast'],
   paint: ['mood'], lamp: ['mood'], plants: ['mood'], music: ['mood'], decor: ['mood', 'tip'], crew: ['fast', 'carry'],
   sign: ['guest'], flowers: ['guest'], lights: ['guest'], flyer: ['guest'], neon: ['guest', 'tip'], lot: ['guest'], carLot: ['guest'], port: ['guest'], bridgeW: ['guest'], stopAd: ['guest'],
@@ -130,6 +136,7 @@ const fxLegend = (ids) => { const ks = [...new Set(ids.flatMap((id) => FX_OF[id]
 const lockNote = (n) => `<span class="w-24 shrink-0 flex items-center justify-center gap-1 text-sm font-semibold text-[#8a6a55]">${icon('lock', 'w-5 h-5')}${n.startsWith('shop:') ? `Cấp ${n.slice(5)}` : esc(NEED[n] || n)}</span>`;
 // Nhận xét nhanh, ngắn gọn: đang thiếu gì
 function advice() {
+  if (sim.has('floor2') && sim.lift.jam && sim.alertOf(2)) return ['floor2', 'Tầng 2 dồn bánh → Tầng 2'];
   const pile = sim.counterN + sim.ovens.reduce((a, o) => a + o.out.n, 0);
   if (sim.queue.length >= 5 && sim.counterN < 2) return ['kitchen', 'Thiếu bánh → Bếp'];
   if (pile > 25 && sim.queue.length <= 2) return ['outside', 'Dư bánh → Ngoài'];
@@ -142,9 +149,11 @@ function rateText() {
   if (!(m >= 1)) return '';
   return m >= 120 ? `~${fmt(Math.round(m))} xu/phút` : `~${Math.round(m)} xu/phút (~${(m / 60).toFixed(1)} xu/giây)`;
 }
+const upTabs = () => TABS.filter(([id]) => id !== 'branch' && (id !== 'floor2' || sim.has('floor2'))); // tab Tầng 2 hiện sau khi xây
 function showUpgrades() {
+  if (tab === 'floor2' && !sim.has('floor2')) tab = 'kitchen';
   if (tab === 'branch') tab = 'kitchen'; // Chi nhánh giờ là bảng riêng (nút cạnh Nâng cấp)
-  const tabs = TABS.filter(([id]) => id !== 'branch').map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="relative min-w-0 flex flex-col items-center justify-center gap-0.5 h-16 rounded-xl text-[11px] leading-tight font-bold text-center ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}"><span class="rounded-lg ${tab === id ? 'bg-white' : ''}">${icon(id, 'w-7 h-7')}</span><span class="w-full px-0.5 break-words">${name}</span></button>`).join('');
+  const tabs = upTabs().map(([id, name]) => `<button data-tab="${id}" role="tab" aria-selected="${tab === id}" class="relative min-w-0 flex flex-col items-center justify-center gap-0.5 h-16 rounded-xl text-[11px] leading-tight font-bold text-center ${tab === id ? 'bg-brand text-white' : 'bg-[#f3e2c6] text-[#3a2018]'}"><span class="rounded-lg ${tab === id ? 'bg-white' : ''}">${icon(id, 'w-7 h-7')}</span><span class="w-full px-0.5 break-words">${name}</span></button>`).join('');
   let body = '';
   {
     let rows = UPGRADES.filter((u) => u.tab === tab && !sim.upHidden(u.id)).map((u) => {
@@ -177,7 +186,7 @@ function showUpgrades() {
     ${sim.freeUp > 0 ? `<p class="mt-2 rounded-xl bg-[#dff1d8] px-3 py-1.5 text-sm font-bold text-[#2f7a3f]">Còn ${sim.freeUp} lượt nâng cấp miễn phí: nâng mục nào cũng không mất xu</p>` : ''}
     ${adv ? `<button data-tab="${adv[0]}" class="mt-2 w-full flex items-center gap-2 rounded-xl bg-[#f3e2c6] px-3 py-1.5 text-sm font-semibold text-[#3a2018]">${icon(adv[0], 'w-6 h-6')}${adv[1]}</button>` : ''}
     <div id="upTabsAt"></div>
-    <div class="sticky top-0 z-10 -mx-5 px-5 pt-3 pb-2 bg-[#fff7ea]"><div role="tablist" class="grid grid-cols-5 gap-1.5 rounded-2xl border border-[#ead4b2] bg-white p-1.5 shadow-sm">${tabs}</div></div>
+    <div class="sticky top-0 z-10 -mx-5 px-5 pt-3 pb-2 bg-[#fff7ea]"><div role="tablist" class="grid ${upTabs().length > 5 ? 'grid-cols-6 gap-1' : 'grid-cols-5 gap-1.5'} rounded-2xl border border-[#ead4b2] bg-white p-1.5 shadow-sm">${tabs}</div></div>
     <div class="rounded-2xl border border-[#ead4b2] bg-white px-3 py-1 shadow-sm">${body}</div>`);
 }
 $('btnUp').onclick = () => { unlockSound(); showUpgrades(); };
@@ -353,6 +362,15 @@ function hud() {
     $('btnBrand').classList.toggle('blink', full);
     $('btnBrand').setAttribute('aria-label', `Điểm Thương Hiệu sẽ nhận: ${sim.brandGain} trên tối đa ${sim.brandCap}${full ? ', đã đạt tối đa, nên mở chi nhánh mới' : ''}`);
   });
+  const f2 = sim.has('floor2');
+  set('f2', f2, (v) => { $('floorBox').classList.toggle('hidden', !v); $('btnPri').classList.toggle('hidden', !v); $('btnPri').classList.toggle('flex', v); });
+  if (f2) {
+    set('pri', sim.liftPri, (v) => { $('priText').textContent = LIFT_PRI[v]; $('btnPri').setAttribute('aria-label', `Thang máy đồ ăn: ${LIFT_PRI[v]}. Bấm để đổi`); });
+    for (const f of [1, 2]) {
+      const on = view.vf === f; set('fv' + f, on, (v) => { $('f' + f).style.background = v ? '#d9432f' : ''; $('f' + f).style.color = v ? '#fff' : ''; $('f' + f).setAttribute('aria-pressed', v); });
+      set('fa' + f, (!on && sim.alertOf(f)) || '', (v) => { $('f' + f).querySelector('.dot').classList.toggle('hidden', !v); $('f' + f).setAttribute('aria-label', `Xem tầng ${f}${v ? ', đang có việc: ' + v : ''}`); });
+    }
+  }
   set('rush', sim.rush > 0, (v) => $('rush').classList.toggle('hidden', !v));
   set('quest', questChip(sim), (v) => { $('questText').textContent = v; $('btnQuest').classList.toggle('hidden', !v); });
   set('imp', importChip(sim), (v) => { $('importText').textContent = v; $('btnImport').classList.toggle('hidden', !v); });
@@ -364,7 +382,10 @@ function sounds(e) {
   else if (e.type === 'coin' && e.auto) { /* Quản lý gom tiền từ xa: im lặng, khỏi kêu liên tục */ }
   else if (e.type === 'coin' || e.type === 'pay' || e.type === 'sale' || e.type === 'unlock' || e.type === 'upgrade') play(e.type);
   else if (e.type === 'rush' || e.type === 'vip' || e.type === 'squad' || e.type === 'shopUp' || e.type === 'achievement' || e.type === 'partyStart' || e.type === 'press' || e.type === 'bigStart') play('unlock');
-  else if (e.type === 'reward') play('sale');
+  else if (e.type === 'reward' || e.type === 'resvOk' || e.type === 'resvLateOk') play('sale');
+  else if (e.type === 'floor') play('stairs');
+  else if (e.type === 'lift' && sim.player.f === 2) play('lift');
+  else if (e.type === 'live' || e.type === 'resvWarn' || e.type === 'resvCome') play('unlock');
 }
 
 let view;

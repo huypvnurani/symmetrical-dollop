@@ -233,6 +233,8 @@ export const STAIR2 = { x: 12.3, z0: 6.6, z1: 9.6, w: 1.8, a: [12.3, 10.4], b: [
 export const LIFT2 = { x: 0.85, z: -10.2 }; // thang máy đồ ăn, giữa tủ đệm và lò nướng, thẳng hàng cả 2 tầng
 export const F2_TABLES = [[-4, -2.6], [2.2, -2.6], [8.4, -2.6], [8.4, 3]];
 export const F2_AT = { grill: [5, -10], bar: [-9.6, -4.5], bin: [11.4, -10.2], resv: [-2, 4.4], stage: [-10, 6.8] };
+export const F2_SOFAS = [[-4.6, 9.45], [1.5, 9.45], [7.6, 9.45]]; // sofa dọc lan can trước
+export const F2_FEATURE = [-4.6, -10.4]; // tủ rượu / tủ trà / ván lướt / kệ neon / lò sưởi sát tường sau, tuỳ bản đồ
 // Quầy Skybar: mỗi món cần 1 nguyên liệu từ nông trại (thang máy tự chở lên): sốt cà chua, sữa (máy làm phô mai), phô mai
 export const BAR_DRINKS = [
   { id: 'juice2', name: 'Cocktail cà chua', price: 30, ing: 'sauce', t: 2.4 },
@@ -2587,7 +2589,8 @@ export class Sim {
   rebuildGrid2() {
     this.solid2 = [];
     if (!this.has('floor2')) { this.grid2 = null; return; }
-    this.solid2 = [[STAIR2.x, (STAIR2.z0 + STAIR2.z1) / 2, STAIR2.w + 0.2, STAIR2.z1 - STAIR2.z0], ...[this.liftTop, this.grill, this.bar, this.bin2, this.resv, this.stage, ...this.tables2].filter(Boolean).map((s) => s.box)];
+    this.solid2 = [[STAIR2.x, (STAIR2.z0 + STAIR2.z1) / 2, STAIR2.w + 0.2, STAIR2.z1 - STAIR2.z0], ...[this.liftTop, this.grill, this.bar, this.bin2, this.resv, this.stage, ...this.tables2].filter(Boolean).map((s) => s.box),
+      ...F2_SOFAS.map(([x, z]) => [x, z, 3, 0.9]), [...F2_FEATURE, 3, 1]];
     const g = this.grid2 = { x0: F2.x0, z0: F2.z0, w: Math.round((F2.x1 - F2.x0) * 2) + 1, h: Math.round((F2.z1 - F2.z0) * 2) + 1 };
     g.block = new Uint8Array(g.w * g.h); g.slow = new Uint8Array(g.w * g.h);
     for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) {

@@ -9,6 +9,7 @@
 | `sim.js` | **Toàn bộ luật chơi**, không đụng DOM hay Three.js, chạy được trong Node. Chứa mọi bảng dữ liệu (xem bên dưới) và class `Sim` |
 | `view.js` | Vẽ 3D bằng Three.js: dựng cảnh, thêm mô hình khi mở ô (`addUnlocked`), vòng vẽ mỗi khung hình (`render`), trang trí (`buildDecor`), zoom |
 | `models.js` | Mô hình 3D dựng bằng code (class `Build` ghép khối): máy móc, nhân vật, xe, đồ vật (`itemGeos`, `ITEM_H`) |
+| `floor2.js` | Hình 3D của tầng 2 theo 5 chủ đề (sàn, cầu thang, thang máy, bàn VIP, quầy bar, bếp, sân khấu). Xem [13-tang-2.md](13-tang-2.md) |
 | `app.js` | Điều khiển và giao diện: cần gạt, bảng nâng cấp, thanh trên cùng, lưu trên máy, vòng game |
 | `quests.js` | Giao diện phần mở rộng: nhiệm vụ, thành tích, chuyên môn hoá, điều kiện lên cấp, bảng Chi nhánh và cây kỹ năng chuỗi, câu thông báo sự kiện |
 | `icons.js` | Icon SVG cho nâng cấp và tab (`icon(id)`, `coin()`). Không dùng emoji |
@@ -30,6 +31,7 @@
 | `STAFF_ROLE`, `STAFF_MAX`, `staffName` | Nhân viên có tên (theo id ô thuê, không trùng) và cấp. Agent có `pad` = id ô; cấp lưu trong `up['n.<id ô>']`; `staffLv`, `staffBoost`, `staffCost`, `buyStaff`, `crew`. Bảng tên trên đầu: `tagTex` trong view.js |
 | `DISHES`, `SIDE_Z` | Máy món phụ (kể cả món riêng của từng bản đồ; `need` = ô cần có, món cấp 7+ cần `yard`). `SIDE_Z` = các chỗ đặt máy trong cột trái; món riêng thế chỗ theo `z` gốc (`dishShown` so `s.dish.z`) |
 | `RECIPES`, `SKUS`, `INGS` | Loại bánh, nguyên liệu mỗi loại cần, nguồn nguyên liệu (thêm vào cuối: `egg` từ `coop`, SKU 6 Trứng bacon) |
+| `F2`, `F2_K`, `F2_AT`, `STAIR2`, `LIFT2`, `BAR_DRINKS`, `RESV`, `LIVE` | Tầng 2: mặt bằng, hệ số giá (`costOf`), đồ uống, bàn đặt trước, Giờ Nhạc Sống. Vật thuộc tầng 2 có `f: 2` |
 | `CROPS` | Cây trồng ở ruộng (lúa mì, cà chua, cỏ, nấm); `maps` = chỉ trồng ở các bản đồ này (`cropOk`) |
 | `SHOP_LV`, `SHOP_REQ` | Điều kiện lên cấp tiệm |
 | `CHAPTERS`, `CONTRACTS`, `ACHIEVEMENTS` | Nhiệm vụ chương, hợp đồng ngắn hạn, thành tích |
