@@ -65,11 +65,16 @@
     </div>
     <!-- Cột thông tin bên trái: nhiệm vụ, giờ cao điểm, nhập gấp, sự kiện, gợi ý (gọn 1 cột, không che giữa màn hình) -->
     <div class="px-4 mt-2 flex flex-col items-start gap-1.5 max-w-[min(24rem,80vw)]">
-      <!-- Mục tiêu chính: bấm để xem bảng nhiệm vụ / thành tích -->
-      <button id="btnQuest" class="hidden pointer-events-auto max-w-full flex items-center gap-1.5 rounded-2xl bg-[#3a2018]/80 pl-2 pr-3 h-10 text-left text-sm font-semibold text-white active:opacity-70">
-        <svg viewBox="0 0 40 40" class="w-6 h-6 shrink-0" aria-hidden="true"><rect x="8" y="5" width="24" height="31" rx="3" fill="#fff"/><rect x="14" y="2" width="12" height="6" rx="2" fill="#d9432f"/><path d="M13 16l3 3 5-6M13 27l3 3 5-6" stroke="#2f8a45" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span id="questText" class="truncate"></span>
-      </button>
+      <div class="max-w-full flex items-center gap-1.5">
+        <button id="btnBoard" aria-label="Bảng xếp hạng" class="pointer-events-auto shrink-0 w-12 h-10 grid place-items-center rounded-2xl bg-[#3a2018]/80 active:opacity-70">
+          <svg viewBox="0 0 40 40" class="w-7 h-7" aria-hidden="true"><path d="M11 9H5c0 7 3 11 8 12M29 9h6c0 7-3 11-8 12" stroke="#e09a12" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 5h20v10c0 7-4 11-10 11S10 22 10 15z" fill="#ffc22e"/><path d="M20 26v6" stroke="#e09a12" stroke-width="4"/><rect x="12" y="31" width="16" height="5" rx="1.5" fill="#ffc22e"/></svg>
+        </button>
+        <!-- Mục tiêu chính: bấm để xem bảng nhiệm vụ / thành tích -->
+        <button id="btnQuest" class="hidden pointer-events-auto min-w-0 flex items-center gap-1.5 rounded-2xl bg-[#3a2018]/80 pl-2 pr-3 h-10 text-left text-sm font-semibold text-white active:opacity-70">
+          <svg viewBox="0 0 40 40" class="w-6 h-6 shrink-0" aria-hidden="true"><rect x="8" y="5" width="24" height="31" rx="3" fill="#fff"/><rect x="14" y="2" width="12" height="6" rx="2" fill="#d9432f"/><path d="M13 16l3 3 5-6M13 27l3 3 5-6" stroke="#2f8a45" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="questText" class="truncate"></span>
+        </button>
+      </div>
       <p id="rush" role="status" class="hidden rounded-2xl bg-brand px-3 py-1 text-sm font-bold text-white shadow animate-pulse">Giờ cao điểm: khách đông gấp đôi</p>
       <button id="btnImport" class="hidden pointer-events-auto flex items-center gap-1.5 rounded-2xl bg-[#d9432f] pl-2 pr-3 h-9 text-sm font-bold text-white shadow active:opacity-70">
         <svg viewBox="0 0 40 40" class="w-6 h-6 shrink-0" aria-hidden="true"><rect x="5" y="12" width="30" height="20" rx="3" fill="#fff"/><path d="M5 18h30" stroke="#d9432f" stroke-width="3"/><path d="M20 3v10m-5-5l5 5 5-5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>

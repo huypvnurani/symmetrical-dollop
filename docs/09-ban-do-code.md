@@ -13,7 +13,8 @@
 | `app.js` | Điều khiển và giao diện: cần gạt, bảng nâng cấp, thanh trên cùng, lưu trên máy, vòng game |
 | `quests.js` | Giao diện phần mở rộng: nhiệm vụ, thành tích, chuyên môn hoá, điều kiện lên cấp, bảng Chi nhánh và cây kỹ năng chuỗi, câu thông báo sự kiện |
 | `icons.js` | Icon SVG cho nâng cấp và tab (`icon(id)`, `coin()`). Không dùng emoji |
-| `cloud.js` | Lưu lên Firestore `saves/{mã tiệm}`. Tab thử ở `localhost` không đẩy lên mây |
+| `board.js` | Giao diện bảng xếp hạng (`boardBody`); đọc / ghi ở `cloud.js` (`pushBoard`, `boardPage`, `boardCount`), điều khiển ở `app.js` (`sendBoard`, `showBoard`) |
+| `cloud.js` | Lưu lên Firestore `saves/{mã tiệm}`, bảng xếp hạng `board/{SHA-256 của mã}`. Tab thử ở `localhost` không đẩy lên mây |
 | `sound.js` | Âm thanh |
 | `fx.js` | Hiệu ứng toàn màn hình (canvas + chữ nổi, không chặn bấm): `confetti()` pháo giấy khi xong nhiệm vụ thưởng (sự kiện `questDone`), `levelUp()` pháo hoa + huy hiệu vàng khi tiệm lên cấp (`shopUp`); hai hiệu ứng xếp hàng chờ nhau |
 | `sw.js` | Service worker. **Thêm file mới phải thêm vào `SHELL`** |

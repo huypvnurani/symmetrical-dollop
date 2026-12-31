@@ -5,7 +5,8 @@ import { icon, coin } from './icons.js';
 import { View } from './view.js';
 import { confetti, levelUp } from './fx.js';
 import { play, unlockSound, soundOn, setSound } from './sound.js';
-import { newCode, showCode, cleanCode, pull, push } from './cloud.js';
+import { newCode, showCode, cleanCode, pull, push, pushBoard, boardPage, boardCount, boardId } from './cloud.js';
+import { boardBody } from './board.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'yuhpizza.save'; const KEY_CODE = 'yuhpizza.code';
@@ -23,7 +24,15 @@ function saveLocal() { localStorage.setItem(KEY, JSON.stringify(sim.toSave())); 
 function load(save) { sim = new Sim(save); view.setSim(sim); saveLocal(); shown = {}; if (sim.offline) showAway(sim.offline); }
 
 const TEST = location.hostname === 'localhost'; // tab thử khi dev: không đẩy tiệm thử lên mây
-async function sync() {
+// Bảng xếp hạng: ghi 5 phút một lần cho đỡ tốn lượt; đổi tên / đổi tiệm / mở bảng (now) thì ghi ngay
+let boardSent = ''; let boardWho = ''; let boardAt = 0;
+async function sendBoard(mine, s, now) {
+  const r = { name: cleanName(s.name), earned: s.earned, lv: s.shopLv, branch: s.branch };
+  const key = mine + JSON.stringify(r); const who = mine + '|' + r.name;
+  if (key === boardSent || (!now && who === boardWho && Date.now() - boardAt < 300000)) return;
+  try { await pushBoard(mine, r); boardSent = key; boardWho = who; boardAt = Date.now(); } catch (e) { console.warn('Ghi bảng xếp hạng lỗi', e); }
+}
+async function sync(now = false) {
   if (busy || TEST) return; busy = true;
   const mine = code;
   try {
@@ -33,6 +42,7 @@ async function sync() {
     if (c && c.earned > sim.earned) { load(c); }
     const s = sim.toSave();
     if (s.earned > 0 && s.earned !== pushed) { await push(mine, s); pushed = s.earned; }
+    if (s.earned > 0) await sendBoard(mine, s, now);
     cloudState = 'Đã lưu lên mây';
   } catch (e) { console.warn('Lưu lên mây lỗi', e); cloudState = 'Chưa lưu được lên mây, tiến trình vẫn còn trên máy này'; } finally {
     busy = false; const el = $('cloudState'); if (el) el.textContent = cloudState;
@@ -256,7 +266,8 @@ function showMenu() {
     <form id="codeForm" class="mt-4 flex gap-2"><input id="codeInput" aria-label="Mã tiệm muốn mở" autocomplete="off" autocapitalize="characters" placeholder="Nhập mã tiệm khác" class="flex-1 min-w-0 rounded-xl border border-[#d8c09c] bg-white px-3 h-12" />
       <button class="h-12 px-5 rounded-xl bg-brand text-white font-semibold active:opacity-80">Mở tiệm</button></form>
     <p id="codeMsg" class="mt-1 text-sm text-[#b3271a]" role="alert"></p>
-    <button data-act="profile" class="${BTN} mt-3 bg-[#3b82c4] text-white">Hồ sơ tiệm</button>
+    <button data-act="board" class="${BTN} mt-3 bg-[#ffc22e] text-[#3a2018]">Bảng xếp hạng</button>
+    <button data-act="profile" class="${BTN} mt-2 bg-[#3b82c4] text-white">Hồ sơ tiệm</button>
     <button data-act="sound" class="${BTN} mt-2 bg-[#f3e2c6] text-[#3a2018]">${soundOn() ? 'Tắt âm thanh' : 'Bật âm thanh'}</button>
     <button data-act="reset" class="${BTN} mt-2 text-[#b3271a]">Mở tiệm mới từ đầu</button>`);
 }
@@ -270,6 +281,28 @@ function showProfile() {
       <button class="h-12 px-5 rounded-xl bg-brand text-white font-semibold active:opacity-80">Xem</button></form>
     <p id="friendMsg" class="mt-1 text-sm text-[#b3271a]" role="alert"></p><div id="friendBox" class="mt-2"></div>`);
 }
+// Bảng xếp hạng toàn bộ người chơi
+let board = null;
+function drawBoard(b) { if (b !== board || sheetKind !== 'board') return; const y = $('sheetBody').scrollTop; $('sheetBody').innerHTML = boardBody(b); $('sheetBody').scrollTop = y; }
+async function showBoard() {
+  const b = board = { state: 'load' };
+  openSheet('board', 'Bảng xếp hạng', boardBody(b));
+  try {
+    await sync(true); // ghi doanh thu mới nhất của mình trước khi xem
+    const me = { name: sim.name, earned: sim.earned }; const mine = code;
+    const [page, count, id] = await Promise.all([boardPage(), boardCount(me.earned), boardId(mine)]);
+    Object.assign(b, page, count, { id, me, listed: boardWho.startsWith(mine + '|'), state: 'ok' });
+  } catch (e) { console.warn('Tải bảng xếp hạng lỗi', e); b.state = 'error'; }
+  drawBoard(b);
+}
+async function moreBoard() {
+  const b = board; if (!b?.last || b.more) return;
+  b.more = true; b.moreErr = false; drawBoard(b);
+  try { const p = await boardPage(b.last); const has = new Set(b.rows.map((r) => r.id)); b.rows.push(...p.rows.filter((r) => !has.has(r.id))); b.last = p.last; }
+  catch (e) { console.warn('Tải thêm bảng xếp hạng lỗi', e); b.moreErr = true; }
+  b.more = false; drawBoard(b);
+}
+$('btnBoard').onclick = () => { unlockSound(); showBoard(); };
 function showAway(v) {
   openSheet('away', 'Mừng bạn quay lại', `<p class="text-[#3a2018]">Nhân viên đã bán được <b>${v.toLocaleString('vi')} xu</b> trong lúc bạn vắng mặt.</p><p class="mt-1 text-sm text-[#7a5f4c]">Tính tối đa ${sim.offlineMax / 3600} giờ. Mua thêm giờ ở kỹ năng chuỗi Ca trực vắng mặt (bảng Chi nhánh).</p><button data-act="close" class="${BTN} mt-4 bg-brand text-white">Vào tiệm</button>`);
 }
@@ -300,6 +333,8 @@ $('sheetBody').addEventListener('click', async (e) => {
     load(sim.branchSave()); closeSheet(); sync();
   }
   if (act === 'profile') { showProfile(); return; }
+  if (act === 'board') { showBoard(); return; }
+  if (act === 'boardMore') { moreBoard(); return; }
   if (act === 'sound') { setSound(!soundOn()); b.textContent = soundOn() ? 'Tắt âm thanh' : 'Bật âm thanh'; }
   if (act === 'copy') { try { await navigator.clipboard.writeText(showCode(code)); b.textContent = 'Đã chép'; } catch { b.textContent = 'Không chép được'; } }
   if (act === 'reset') {
